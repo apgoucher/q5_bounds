@@ -1,0 +1,109 @@
+import Q5Bounds.Q5.Lower.Frontend.CodeFinish
+import Q5Bounds.Q5.Lower.Frontend.CodeRootOpen
+import Q5Bounds.Q5.Lower.Frontend.CodeReturnCheck
+import Q5Bounds.Q5.Lower.Frontend.CodeForceApply
+
+/-! # Price of reading the forced search result directly
+
+The arithmetic conversion is requested only after the proof at the
+root has been used to obtain the forced positive test. Its input is
+the original number, regardless of the two witnesses chosen when
+opening the request.
+-/
+noncomputable section
+namespace Q5Bounds.Frontend.CodeInduction.ForcedFinish
+open Q5Bounds.Q5.Lower
+open LaverWA0 YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder
+open CutoffCompactness ScopeCalculus MoveLive
+open Source (Deduction)
+open Source.Forcing.Realize.Critical
+open Line.Ground (atNames rowCost)
+open GraphKit (depth_rename)
+open private Finish.unpack from Q5Bounds.Q5.Lower.Frontend.CodeFinish
+open private condRank floor splice from Q5Bounds.Q5.Lower.Frontend.CodeForcedFinish
+open private covers from Q5Bounds.Q5.Lower.Frontend.CodeForceVerify
+open private price_attached small spend from Q5Bounds.Q5.Lower.Frontend.CodeForceApply
+
+variable {k b : Nat}
+
+private abbrev lifted : Form Env :=
+  Telescope.lift (Telescope.lift conclusion [.num,.num]) fields
+
+private theorem liftedRank : formulaRank lifted ≤ 28 := by
+  rw [lifted,Telescope.rank_lift,Telescope.rank_lift]
+  exact Answer.answer_rank
+
+/-- Charge the decoder and discharge its local assumptions. The
+arithmetic readout can have arbitrary internal structure. -/
+theorem finishLifted (B : HF.Formula 1) (law : Form Env)
+    (depth : GraphKit.depth B ≤ b) (room : rowCost b ≤ k)
+    (rank : formulaRank law ≤ k)
+    (setup : Deduction start (request B law) k k)
+    (verify : Deduction (localΓ B law) (sound B) k k)
+    (output : Deduction (given B law) (Telescope.lift (Telescope.lift conclusion [.num,.num]) fields)
+      (k+4) (k+14)) :
+    Deduction context conclusion (k+68) (k+68) := by
+  have lo := floor room
+  have h : formulaRank condition ≤ k := condRank.trans (by omega)
+  have c : formulaRank (check B) ≤ k := (Line.Ground.ranks8 depth η).1.trans room
+  have p : formulaRank (packet B law) ≤ k := max_le h (max_le rank c)
+  have r := Answer.answer_rank
+  have q := liftedRank.trans (by omega : 28 ≤ k)
+  have a := accepted B law depth room verify
+  have u : formulaRank target ≤ k := (Line.Ground.ranks8 depth η).2.2.trans room
+  have hit := splice lo (le_refl 100) u liftedRank a
+    (output.enlarge le_rfl (by omega))
+  have row := Finish.unpack (Γ:=Telescope.extend start fields) (k:=k+8)
+    (h:=condition) (l:=law) (v:=check B) (q:=lifted)
+    (by omega) (by omega) (by omega) (q.trans (by omega)) hit
+  have hr : formulaRank (Telescope.lift conclusion [.num,.num]) + 1 ≤ k+12 := by
+    rw [Telescope.rank_lift]; omega
+  have inner := Telescope.consume (Γ:=start) _ hr fields (packet B law)
+    (by omega) (setup.enlarge (by omega) (by omega)) row
+  have outer := Root.openPair (Γ:=CodeChecks.opened) .here conclusion
+    (by omega : 16 ≤ k+16) (by omega) inner
+  apply (CodeChecks.discharge (k:=k+54) (outer.enlarge (by omega) _)).enlarge
+  · omega
+  · omega
+  · have u : CodeChecks.opened.length ≤ 100 := by decide +kernel
+    change max _ (k+24+2*11+2)+6 ≤ _
+    omega
+
+/-- The positive name has already been obtained by forcing modus
+ponens. Convert just that assertion in the extended proof context. -/
+theorem fromProgressLifted (links : Form Env) (rank : formulaRank links + 2 ≤ 2^256)
+    (setup : Deduction start (request Line.acceptable (laws (attached links))) (2^256) (2^256))
+    (localStep : Deduction (localΓ Line.acceptable (laws (attached links)))
+      (step Line.acceptable) (2^256) (2^256+19))
+    (output : Deduction (returned links) (Telescope.lift (Telescope.lift conclusion [.num,.num]) fields)
+      (2^256+4) (2^256+6)) :
+    Deduction context conclusion (2^256 + 101) (2^256 + 101) := by
+  have low : 520 ≤ 2^256 := by decide
+  have cap := price_attached rank
+  have cost := certificate_rank low (covers Line.acceptable_depth) cap
+  have test := readLink Line.acceptable Line.Ground.positive links low cost
+  have pos : formulaRank (atNames Line.Ground.positive η) + 2 ≤ 2^256 :=
+    small (by rw [Line.Ground.positive,depth_rename]; exact Line.check_depth.trans (Nat.le_succ _))
+  have v := verify (d:=19) Line.acceptable (attached links) low Line.Ground.paid cost localStep
+  have answer := spend (k:=2^256+8) (by decide) (pos.trans (Nat.le_add_right _ _)) liftedRank
+    (test.enlarge (Nat.le_add_right _ _) le_rfl) (output.enlarge (by decide) (by decide))
+  exact finishLifted Line.acceptable (laws (attached links)) (k:=2^256+33) Line.acceptable_depth
+    (by decide) (le_trans (Nat.le_add_right _ 2) (cost.trans (Nat.le_add_right _ _)))
+    (setup.enlarge (Nat.le_add_right _ _) (Nat.le_add_right _ _))
+    (v.enlarge (Nat.le_add_right _ _) le_rfl)
+    (answer.enlarge (by decide) (by decide))
+
+/-- If the number guard itself is available, no owner of the
+numeral is needed. The bound on the search is quantified locally. -/
+theorem fromProgressGuarded (links : Form Env) (rank : formulaRank links + 2 ≤ 2^256)
+    (setup : Deduction start (request Line.acceptable (laws (attached links))) (2^256) (2^256))
+    (localStep : Deduction (localΓ Line.acceptable (laws (attached links)))
+      (step Line.acceptable) (2^256) (2^256+19))
+    (output : Deduction (returned links) (ReturnCheck.guarded z) (2^256) (2^256)) :
+    Deduction context conclusion (2^256 + 101) (2^256 + 101) := by
+  apply fromProgressLifted links rank setup localStep
+  exact (ReturnCheck.applyOutput (Δ:=returned links) params (by decide : 32 ≤ 2^256) output).enlarge
+    le_rfl (by decide)
+
+end Q5Bounds.Frontend.CodeInduction.ForcedFinish
+end

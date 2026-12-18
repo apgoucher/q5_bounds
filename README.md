@@ -15,6 +15,34 @@ The table at index $d$ has $2^d$ elements. The proof assumes neither
 unbounded periods nor consistency of $T$. It leaves the existence of
 $q(5)$ open.
 
+This proof was developed with the assistance of GPT-6.3 Astra.
+
+## Proof outline
+
+We define a simple many-sorted classical natural deduction calculus
+in which we can prove the following uniform reflection statement:
+
+"If $c$ is a proof code of a Hilbert derivation in $T$ for a sentence
+$\exists n . \delta(n)$ then either the proof is defective or the
+sentence has a witness"
+
+Most of this Lean formalisation is merely constructing this proof
+within the natural deduction calculus: it involves internally proving
+a version of Woodin forcing in order to handle Choice, for example,
+because the natural deduction calculus itself is choiceless.
+
+We show that this statement, when specialised at a proof code within
+the symbol budget, can be compiled into a computation whose progress
+is measured by the finite Laver table and guaranteeably terminates
+with a witness below $q(5)$.
+
+The inspiration for this came from combining hzyhhzy's observation
+in [this repo](https://github.com/hzyhhzy/laver-table-results) that
+gives an lower bound for $q(5)$ in terms of the Bashicu Matrix System
+with an [earlier proof](https://github.com/apgoucher/z2_eq_bm4) that
+the Bashicu Matrix System has the same order type as the proof-theoretic
+ordinal of second-order arithmetic.
+
 ## Checking the proof
 
 This is a standalone Lean project. Run these commands from this directory

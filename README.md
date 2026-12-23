@@ -1,25 +1,34 @@
 # A proof-theoretic lower bound for q(5)
 
-[Q5Bounds.lean](Q5Bounds.lean) proves `Q5Bounds.q5_theory_bound`.
+[Q5Bounds.lean](Q5Bounds.lean) derives `Q5Bounds.q5_theory_bound` from
+the [stronger chain](Q5Bounds/Q5/ThresholdBound.lean).
 
 Let $T$ be ZFC with a proper class of 2-superhuge cardinals. Consider all
 sentences $\exists n\,\delta(n)$ with a bounded arithmetic matrix and a
 $T$-proof of at most $f_{\varepsilon_0}(2^{2046})$ symbols. Suppose that the
 first-row period of some finite Laver table is at least 32.
 
-**Every such sentence has a standard witness. The maximum of their least
-witnesses is strictly smaller than $q(5)$.**
+**Every such sentence has a standard witness.** Writing $W_T(L)$ for the
+maximum of their least witnesses at proof length at most $L$, we prove
 
-Here $q(5)$ is the least index $d$ with first-row period at least 32.
-The table at index $d$ has $2^d$ elements. The proof assumes neither
+$$
+W_T(f_{\varepsilon_0}(2^{2046}))+2 < d_{64} < q_{13}(17) < q_{11}(5) < q(5).
+$$
+
+In the table of index $d$ there are $2^d$ elements. Write $q_a(b)$ for
+the least $d$ where row $a$ has period at least $2^b$, so $q(5)=q_1(5)$.
+At the stated first crossings the periods of rows 13 and 11 are exactly
+$2^{17}$ and 32, respectively. The index $d_{64}$ is the least $d$ where
+$(((13 * 14) * 12) * 7) * 64$ is nonzero, with every multiplication
+performed in that same table. The proof assumes neither
 unbounded periods nor consistency of $T$. It leaves the existence of
 $q(5)$ open.
 
-**Credit.** [hzy (hzyhhzy)](https://github.com/hzyhhzy) proved both
-improvements, strengthening the large cardinal axiom and raising the
-symbol allowance. This repository adapts the graph, forcing, reflection
+**Credit.** [hzy (hzyhhzy)](https://github.com/hzyhhzy) strengthened
+the large cardinal axiom, raised the symbol allowance and established
+the intermediate bounds. This repository adapts the graph, forcing, reflection
 and finite-table arguments from [hzy’s two-superhuge proof](https://github.com/hzyhhzy/laver-table-results/tree/8cc6ae5089caf3f437bc9ed7d7291c00f077227b/two-superhuge)
-to the direct bound on $q(5)$. The original proof was developed with
+to the single hypothesis that $q(5)$ exists. The original proof was developed with
 the assistance of GPT-6.3 Astra.
 
 ## Proof outline
@@ -33,7 +42,8 @@ arguments track two successive images of the critical point.
 
 We specialise this deduction to a proof code within the symbol budget
 and compile it into a computation. The finite Laver table measures its
-progress and guarantees termination with a witness below $q(5)$.
+progress and guarantees termination with a witness below the index of
+that table. A single table of index $m<d_{64}-1$ works for all the proofs.
 
 The inspiration for this came from combining hzyhhzy's observation
 in [this repo](https://github.com/hzyhhzy/laver-table-results) that
@@ -52,7 +62,7 @@ lake exe cache get \
   Batteries.Tactic.OpenPrivate Mathlib.Data.Fin.Basic Mathlib.Data.Fin.Tuple.Basic \
   Mathlib.Data.Nat.Find Mathlib.Data.Nat.Pairing Mathlib.Data.Quot \
   Mathlib.Logic.Equiv.Basic Mathlib.Logic.Godel.GodelBetaFunction Mathlib.Logic.Relation \
-  Mathlib.Order.Bounds.Defs Mathlib.Order.Fin.Basic Mathlib.Order.MinMax \
+  Mathlib.Order.Bounds.Basic Mathlib.Order.Fin.Basic Mathlib.Order.MinMax \
   Mathlib.Order.Monotone.Basic Mathlib.Tactic.ByContra Mathlib.Tactic.Tauto
 LEAN_NUM_THREADS=1 lake build
 ```
@@ -66,6 +76,7 @@ To use the theorem in another Lean file, write
 ```lean
 import Q5Bounds
 
+#check Q5Bounds.q5_theory_chain
 #check Q5Bounds.q5_theory_bound
 ```
 
@@ -119,7 +130,7 @@ $d+3$ for every proof of at most $L$ symbols. It also uses the
 [rank estimate](Q5Bounds/Q5/Lower/ClockRank.lean)
 for the translated matrix, whose rank plus one is at most $2L$.
 Neither estimate needs an advance bound on the witness $n$. The
-[finite table estimate](Q5Bounds/Q5/Lower/Epsilon.lean) pays for both
+[finite table construction](Q5Bounds/Q5/Lower/Two/Small.lean) pays for both
 grade and width at $L=\max(2^{257},f_{\varepsilon_0}(2^{2046}))$. The first
 term covers the fixed deduction and its setup. The second covers the
 requested Hilbert proof lengths. Restricting to the latter gives the
@@ -138,18 +149,17 @@ stated result.
    Most of the source in [the frontend](Q5Bounds/Q5/Lower/Frontend)
    constructs the deduction, including the forcing argument for Choice,
    the large cardinal axiom and the internal proof checker.
-3. [AtlasEntrance](Q5Bounds/Q5/Lower/AtlasEntrance.lean) builds a line
-   of $2^{2048}-1$ links. [Epsilon](Q5Bounds/Q5/Lower/Epsilon.lean)
-   uses it to pay for the diagonal argument $2^{2046}$ and compilation.
-   [Diagram](Q5Bounds/Q5/Lower/Two/Diagram.lean) provides the two
-   agreements needed to run the graph argument on the same table.
-   [Clock](Q5Bounds/Q5/Lower/Clock.lean) extracts a standard witness
-   smaller than the table index. This gives `q5_witness_bound`.
-4. [LeastWitness](Q5Bounds/Q5/Lower/LeastWitness.lean) shows that
-   $q(5)-1$ is an upper bound for the least witnesses. Their least
-   natural upper bound is therefore strictly below $q(5)$, since the
-   table at index zero has period one. This definition gives zero for
-   the empty set.
+3. [Thirteen](Q5Bounds/Q5/Lower/Thirteen.lean) proves $13 * 4=65536$
+   in the table of index 17 and uses projection to compare the first
+   crossings. [Small](Q5Bounds/Q5/Lower/Two/Small.lean) constructs a
+   line of $2^{2048}-1$ links and uses it to cover the
+   [compiler budget](Q5Bounds/Q5/Lower/Epsilon.lean). It projects the
+   [diagram](Q5Bounds/Q5/Lower/Two/Diagram.lean) to the smaller table,
+   preserving both agreements needed by the graph argument.
+4. [Clock](Q5Bounds/Q5/Lower/Clock.lean) extracts a standard witness
+   below $m$. [LeastWitness](Q5Bounds/Q5/Lower/LeastWitness.lean)
+   bounds the maximum by $m-1$, taking zero for the empty set.
+   Since $0<m<d_{64}-1$, this gives the first strict inequality.
 
 ### Inside the reflection deduction
 

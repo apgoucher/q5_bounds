@@ -1,3 +1,4 @@
+import Q5Bounds.Q5.Lower.Thirteen
 import Q5Bounds.Q5.Lower.Frontend.CodeInitialHistoryExclusion
 import Q5Bounds.Q5.Lower.LeastWitness
 import Q5Bounds.Q5.Lower.Frontend.CodeSiteMeasureHuge
@@ -203,11 +204,23 @@ open Frontend.SetProof.GraphCollect.Assemble.Gap.Early.Index.DC in
 theorem bounded_reflection : ReflectionProof :=
   derive_paths_and_rank Exclusion.PathName.Enumeration.exclusion
 
-/-- The table funds the same source deduction for all numerical requests. -/
+/-- One smaller table funds the fixed deduction for every numerical request.
+Its order is strictly below the last zero of the column-64 test. -/
+theorem q5_witness_table (h : ∃ d, 32 ≤ period d 1) :
+    ∃ m, 0 < m ∧ m < Two.Small.bound tables (q5 h) ∧
+      Two.Small.bound tables (q5 h) < q5 h ∧ WitnessBound ZFCsuperTwo m symbolLimit := by
+  have hm := firstTable h
+  obtain ⟨a,b,c,e⟩ := thresholdActions tables (q5 h) hm
+  have live := a.trans (b.trans (c.trans e))
+  obtain ⟨m,low,pay⟩ := Two.Small.belowBound (F := tables) hm live
+  have funds : Two.Pays m symbolLimit := pay
+  exact ⟨m, funds.pos, low, live, Frontend.Source.Forcing.Realize.Critical.positive
+    (k := decoderBudget+101) funds allowance_le_limit decoder_fits bounded_reflection⟩
+
 theorem q5_witness_limit (h : ∃ d, 32 ≤ period d 1) :
-    WitnessBound ZFCsuperTwo (q5 h) symbolLimit :=
-  Frontend.Source.Forcing.Realize.Critical.positive (k:=decoderBudget+101)
-    h decoder_fits bounded_reflection
+    WitnessBound ZFCsuperTwo (q5 h) symbolLimit := by
+  obtain ⟨_,_,a,b,w⟩ := q5_witness_table h
+  exact WitnessBound.mono w (a.trans b).le le_rfl
 
 set_option exponentiation.threshold 2048 in
 /-- Every proof of the specified size supplies a standard witness below

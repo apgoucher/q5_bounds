@@ -31,10 +31,10 @@ theorem boundedScript (small : k + 5 ≤ L) (room : 5960 ≤ L)
     (le_trans (by decide : 33 ≤ 5960) room) depth (setupCost.trans room)
 
 set_option exponentiation.threshold 512 in
-theorem positive (h : ∃ d, 32 ≤ period d 1) (small : k + 5 ≤ allowance)
+theorem positive {m B : Nat} (h : Two.Pays m B) (rise : allowance ≤ B)
+    (small : k + 5 ≤ allowance)
     (valid : Deduction context conclusion k k) :
-    WitnessBound ZFCsuperTwo (q5 h) symbolLimit := by
-  have rise := allowance_le_limit
+    WitnessBound ZFCsuperTwo m B := by
   have room : 5960 ≤ allowance := by decide
   obtain ⟨D,paid⟩ := boundedScript (small.trans rise) (room.trans rise) valid
   intro p hp

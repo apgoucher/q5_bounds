@@ -119,13 +119,15 @@ theorem signature_from_nine (m a y : Nat) (hm : 9 ≤ m)
     (h : signature 9 a = y) (hy : y < 9) : signature m a = y := by
   exact (signature_lift hm (show signature 9 a < 9 by omega)).trans h
 
-theorem next_small (family : BinaryFamily) (m n x : Nat) (hm : 9 ≤ m) (hn : n < 12) :
+theorem mul_next_small (family : BinaryFamily) (m n : Nat) (hm : 9 ≤ m) (hn : n < 511) :
+    (family m).mul n 1 = n + 1 := by
+  have hpow : 512 ≤ 2 ^ m := Nat.pow_le_pow_right (n := 2) (by decide) hm
+  rw [(family m).mul_one, Nat.mod_eq_of_lt (by omega)]
+
+theorem next_small (family : BinaryFamily) (m n x : Nat) (hm : 9 ≤ m) (hn : n < 511) :
     act family m (n + 1) (act family m n x) =
       act family m n (act family m 1 x) := by
-  have hpow : 512 ≤ 2 ^ m := Nat.pow_le_pow_right (n := 2) (by decide) hm
-  have he : (family m).mul n 1 = n + 1 := by
-    rw [(family m).mul_one, Nat.mod_eq_of_lt (by omega : n + 1 < 2 ^ m)]
-  rw [← he]
+  rw [← mul_next_small family m n hm hn]
   exact act_application family m n 1 x
 
 /-- Concrete finite-table version of the guarded double-action lemma. -/
@@ -147,11 +149,6 @@ by
   have hread := congruent_read family m ht hlt
   rw [act_composition] at hread
   exact hread ▸ hlt
-
-theorem mul_next_small (family : BinaryFamily) (m n : Nat) (hm : 9 ≤ m) (hn : n < 12) :
-    (family m).mul n 1 = n + 1 := by
-  have hpow : 512 ≤ 2 ^ m := Nat.pow_le_pow_right (n := 2) (by decide) hm
-  rw [(family m).mul_one, Nat.mod_eq_of_lt (by omega)]
 
 /-- The finite high-point data needed for the explicit fan and feedback terms.
 Every field is proved below from the ordinary finite table and threshold 32. -/

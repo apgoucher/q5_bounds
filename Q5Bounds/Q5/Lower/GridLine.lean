@@ -1,5 +1,7 @@
+import Mathlib.Data.Nat.Basic
+import Mathlib.Order.Basic
 import Q5Bounds.Q5.Lower.AtlasDyadic
-import Q5Bounds.Q5.Lower.Growth
+import Q5Bounds.Q5.Lower.GridBase
 
 /-! # Long lines inside a four-point grid
 

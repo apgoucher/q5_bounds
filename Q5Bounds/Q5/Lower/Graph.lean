@@ -250,12 +250,26 @@ theorem Services.keep {fs} (h : Services A s j rank child d)
 def Ready (A : BinaryFamily) (s : Base m V) (j : Fin (V+1)) (rank child d : Nat) :=
   Reserve A d s ∧ Services A s j rank child d
 
-theorem prepareAt (hm : PeriodAtLeast32 (A m)) (wide : rank+2 ≤ V) (sub : child+2 ≤ V)
-    (cost : last V (d+11) + 1 ≤ gridLimit) :
-    ∃ t : Base m V, Ready A t ⟨rank+2,by omega⟩ rank child d := by
+/-- The table supports every diagram requested by the compiler for
+proofs of length at most B. The same table handles all such requests. -/
+def Two.Pays (m B : Nat) : Prop :=
+  ∀ {n s : Nat}, n ≤ bill B → 2 ≤ s → s < n → Two.Diagram tables m n s
+
+private theorem last_ge_three (v d : Nat) : 3 ≤ last v (cutCost d 18 + 11) + 1 := by
+  unfold last cutCost
+  omega
+
+theorem Two.Pays.pos {B : Nat} (h : Two.Pays m B) : 0 < m := by
+  have w : 3 ≤ bill B := last_ge_three (capCost B) (capCost B)
+  obtain ⟨_,_,_,_,_,_,_,_,g,_⟩ := h w (Nat.le_refl 2) (by decide)
+  exact (Nat.zero_le _).trans_lt g.cap
+
+theorem prepareAt {B : Nat} (hm : Two.Pays m B) (wide : rank+2 ≤ V) (sub : child+2 ≤ V)
+    (cost : last V (d+11) + 1 ≤ bill B) :
+    ∃ t : Base m V, Ready tables t ⟨rank+2,by omega⟩ rank child d := by
   let k : Fin (V+1) := ⟨rank+2,by omega⟩
   have lo : 2 ≤ k.val := by unfold k; simp
-  have data := Two.funded hm cost lo (by unfold last k; simp; omega)
+  have data := hm cost lo (by unfold last k; simp; omega)
   obtain ⟨s,p,w,q,r,J,G,funds,win,relay⟩ := initialise (j := k) data lo
   obtain ⟨t,u,a,fs,run,_,rows,key,fit,slot,_,plan,crit,_⟩ := funds.install wide sub
   exact ⟨t,run,s.coords,a,p,w,q,r,_,_,J,u,key,fit,

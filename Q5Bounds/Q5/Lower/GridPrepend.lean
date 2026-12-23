@@ -99,14 +99,5 @@ theorem pushGrid (g : GridSeed A m n x) (R D : Nat)
       exact Nat.lt_trans (act_strict_below_cap A m U _ _ gap
         (Nat.lt_trans small (im.live ln))) small
 
-/-- Prepare a truncated front grid for the two-step diagram. -/
-theorem prepend (g : GridSeed A m n x) (_hn : 0 < n) (R : Nat)
-    (zero : act A m R 0 = 1) (one : act A m R 1 = 2)
-    (two : 4 < act A m R 2) (live : act A m R (x n) < m)
-    (h0 : act A m 1 0 = 1) (h1 : act A m 1 1 = 2) (h2 : act A m 1 2 = 4) :
-    Grid A m n (fun i => if i = 0 then 0 else act A m R (x (i-1))) :=
-  (g.pushGrid R 1 zero h0 (h1.trans one.symm) (by rw [one, h2]; exact two) live).restrict
-    (Nat.le_succ n)
-
 end GridSeed
 end Q5Bounds.Q5.Lower

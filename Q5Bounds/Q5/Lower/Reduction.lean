@@ -19,13 +19,13 @@ def ProgramAt (p : Matrix) (V d rank child : Nat) (j : Fin (V+1)) (code : Op) : 
     ∀ k, E s (.kont (Clock.result m (translate p))) k →
       Checked tables Clock.Only E s code [k]
 
-theorem ProgramAt.witnessAt {code : Op} {j : Fin (V+1)}
+theorem ProgramAt.witnessAt {B : Nat} {code : Op} {j : Fin (V+1)}
     (prg : ProgramAt p V d rank child j code)
     (hp : RawEndpoint.Bounded p) (wide : 12 ≤ V)
     (fits : formulaRank (translate p) + 1 ≤ V)
     (point : j.val = rank+2) (sub : child+2 ≤ V)
-    (cost : last V (cutCost d 18 + 11) + 1 ≤ gridLimit)
-    (hm : FiniteTable.PeriodAtLeast32 (tables m)) :
+    (cost : last V (cutCost d 18 + 11) + 1 ≤ bill B)
+    (hm : Two.Pays m B) :
     ∃ n, n < m ∧ witnessed p n := by
   have ok : rank+2 ≤ V := by omega
   have eq : j = ⟨rank+2,by omega⟩ := Fin.ext point

@@ -1,6 +1,6 @@
 -- Adapted from hzyhhzy/laver-table-results, laver_table_lower_bounds/lean/
 -- LaverLowerBounds/{DyadicBasics,DyadicBounds,DyadicStep,StandardLine}.lean.
-import Q5Bounds.Q5.Lower.AtlasEntrance
+import Q5Bounds.Q5.Lower.Lift
 
 /-!
 # The dyadic line in a finite Laver table

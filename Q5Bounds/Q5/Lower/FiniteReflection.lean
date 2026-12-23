@@ -69,15 +69,15 @@ private theorem programAt {R : GuardedInput.Relation} {p : Matrix}
 
 /-- The evaluator needs only soundness at the actual input codes. The
     program and its grade are chosen before the proof arrives. -/
-theorem boundFor {R : GuardedInput.Relation}
-    (h : ∃ d, 32 ≤ period d 1) (len : L ≤ symbolLimit) (pr : ProgramFor R L)
+theorem boundFor {m B : Nat} {R : GuardedInput.Relation}
+    (h : Two.Pays m B) (len : L ≤ B) (pr : ProgramFor R L)
     (ar : Arithmetic R) (rankTest : formulaRank (GuardedInput.statement R) + 12 ≤ capCost L)
     (correct : ∀ {p : Matrix}, RawEndpoint.Bounded p → ∀ D : Request T p, proofSize D ≤ L →
       ∀ n, GuardedInput.holds R n (ProofCode.input D) → witnessed p n) :
-    WitnessBound T (q5 h) L := by
+    WitnessBound T m L := by
   intro p hp D short
   obtain ⟨_,_,_,_,wide,rank,entry,sub,cost,prg⟩ :=
     programAt pr ar rankTest hp D short (correct hp D short)
-  exact prg.witnessAt hp wide rank entry sub (cost_up_to len le_rfl cost) (firstTable h)
+  exact prg.witnessAt hp wide rank entry sub (below_bill len le_rfl cost) h
 
 end Q5Bounds.Q5.Lower.FiniteTest

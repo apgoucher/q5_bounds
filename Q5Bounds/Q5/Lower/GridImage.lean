@@ -1,4 +1,4 @@
-import Q5Bounds.Q5.Lower.Growth
+import Q5Bounds.Q5.Lower.Grid
 
 /-! Transport and restriction of interpolating four-point grids. -/
 

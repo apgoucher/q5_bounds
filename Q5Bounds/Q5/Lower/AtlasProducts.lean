@@ -94,6 +94,8 @@ theorem v1_8 : T.mul 1 8 = 256 := correct T 1 (by decide) 8
 
 theorem v1_16 : T.mul 1 16 = 0 := correct T 1 (by decide) 16
 
+theorem v2_2 : T.mul 2 2 = 12 := correct T 2 (by decide) 2
+
 theorem v2_4 : T.mul 2 4 = 304 := correct T 2 (by decide) 4
 
 theorem v3_2 : T.mul 3 2 = 8 := correct T 3 (by decide) 2
@@ -128,8 +130,8 @@ theorem v12_4 : T.mul 12 4 = 464 := correct T 12 (by decide) 4
 
 theorem v13_2 : T.mul 13 2 = 496 := correct T 13 (by decide) 2
 
-theorem v13_4 : T.mul 13 4 = 0 := correct T 13 (by decide) 4
+theorem v14_2 : T.mul 14 2 = 240 := correct T 14 (by decide) 2
 
-theorem v15_2 : T.mul 15 2 = 32 := correct T 15 (by decide) 2
+theorem v15_4 : T.mul 15 4 = 64 := correct T 15 (by decide) 4
 
 end Q5Bounds.FiniteTable.LowProducts

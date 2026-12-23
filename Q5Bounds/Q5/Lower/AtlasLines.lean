@@ -1,4 +1,5 @@
--- Adapted from hzyhhzy/laver-table-results, LaverLowerBounds/{FiniteLines,FanSeed}.lean.
+-- Adapted from hzyhhzy/laver-table-results, LaverLowerBounds/{FiniteLines,FanSeed,
+-- ShortInitialization}.lean and the two-superhuge construction.
 import Q5Bounds.Tables.Actions
 
 namespace Q5Bounds.FiniteTable
@@ -73,6 +74,29 @@ theorem multiply {a b c t u : Nat} (base : Lined family m root t a b)
       exact result
 
 end Lined
+
+/-- Multiplication leaves the initial line in place. Track the tail
+separately so that even after doubling its first vertex stays fixed. -/
+theorem Lined.multiply_tail {A : BinaryFamily} {m r a x b c t u : Nat}
+    (base : Lined A m r (t+1) a b) (tail : Lined A m r t x b)
+    (higher : Lined A m a u b c) (hr : r < a) :
+    Lined A m r ((t + 1) * 2^u - 1) x c := by
+  induction higher generalizing t with
+  | nil _ => simpa using tail
+  | @cons n b d c owner hsig hstart hnext _ rest ih =>
+    have hd := Nat.lt_of_le_of_lt rest.endpoints.1 rest.endpoints.2
+    have hr' := fixes_below_signature A m owner r (by omega)
+    have more := base.map owner (by omega : act A m owner b < m)
+    rw [hr', hstart, hnext] at more
+    have doubled : Lined A m r (t + (t + 1) + 1) a d := by
+      rw [show t + (t + 1) + 1 = (t + 1) + (t + 1) by omega]
+      exact base.append more
+    have extended := ih doubled (tail.append more)
+    rw [Nat.pow_succ, ← Nat.mul_assoc]
+    rw [show (t + (t + 1) + 1) * 2 ^ n = (t + 1) * 2 ^ n * 2 by
+      rw [show t + (t + 1) + 1 = t + 1 + (t + 1) by omega, Nat.add_mul]
+      omega] at extended
+    exact extended
 
 theorem application_at (family : BinaryFamily) (m a b : Nat) {x y z : Nat}
     (ha : act family m a x = y) (hb : act family m b x = z) :

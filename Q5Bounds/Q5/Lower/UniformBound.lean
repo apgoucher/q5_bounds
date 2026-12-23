@@ -43,10 +43,10 @@ theorem width (D : Proof a R) (small : RawKernel.cost D ≤ localLimit L - 6) :
     omega
   omega
 
-theorem bound (h : ∃ m, 32 ≤ period m 1) (len : L ≤ symbolLimit)
+theorem bound {m B : Nat} (h : Two.Pays m B) (len : L ≤ B)
     (test : Reads T R) (ready : FiniteTest.Install a L)
     (D : Proof a R) (small : RawKernel.cost D ≤ localLimit L - 6) :
-    WitnessBound T (q5 h) L :=
+    WitnessBound T m L :=
   FiniteTest.boundFor h len (FiniteTest.install_reply ready D small) test.1
     (width D small) (fun hp E _ => test.2 hp E)
 

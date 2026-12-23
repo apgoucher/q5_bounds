@@ -33,7 +33,7 @@ variable {P Q : HF.Formula 4}
 private def Tagged (Γ : List (HF.Formula n)) (e H : Fin n) (P : HF.Formula 4) (h k : Nat) :=
   depth P ≤ 470 ∧ Sends Γ e H P h k
 
-private theorem splitTest (b : Tags Γ e H h) (t : Tagged Γ e H (branch P Q) h k) :
+private theorem splitTest (b : Tags Γ e H h) (t : Tagged Γ e H (Source.Forcing.Realize.branch P Q) h k) :
     Tagged Γ e H P h (k+2^16) ∧ Tagged Γ e H Q h (k+2^16) := by
   have d := t.1
   simp only [Source.Forcing.Realize.branch,depth_ex,depth_and,orF,
@@ -99,27 +99,27 @@ theorem Tags.rooms {F : Site n} {Z W : Fin n}
   have box : Absolute.Box Γ U h := ⟨b.box.eqs,cl,b.box.paid⟩
   have widen : h ≤ h+30+(122+2*2^16) := by omega
   refine ⟨fun i => Absolute.roomOfBox (box.grow widen) (pay.trans widen)
-    (pad c widen) (pad d widen) (pad s widen) (pad l widen) (pad r widen)
-    (pad eq widen) (pad mem widen) i,?_⟩
+    (Force.pad c widen) (Force.pad d widen) (Force.pad s widen) (Force.pad l widen) (Force.pad r widen)
+    (Force.pad eq widen) (Force.pad mem widen) i,?_⟩
   have i : Force.extend id Γ Γ := by intro v hv; rwa [renameId]
   obtain ⟨ae,am,ac,_⟩ := b.tableTests
   have tv : Pf Γ (closedF V) (h+30+(122+2*2^16)) :=
     ac i (d:=h+30) (x:=U) (x':=V) (y:=U) (y':=V) (z:=U) (z':=V) (w:=U) (w':=V)
-      (by omega) (pad uh (by omega)) (pad uv (by omega)) (pad uv (by omega))
-      (pad uv (by omega)) (pad uv (by omega)) (pad cl (by omega))
+      (by omega) (Force.pad uh (by omega)) (Force.pad uv (by omega)) (Force.pad uv (by omega))
+      (Force.pad uv (by omega)) (Force.pad uv (by omega)) (Force.pad cl (by omega))
   have vb : Absolute.Box Γ V (h+30+(122+2*2^16)) := ⟨b.box.eqs,tv,by have := b.paid; omega⟩
   have pass {x x' : Fin n} (j : Pf Γ (entry e x x') h) (m : Pf Γ (.mem x U) h) :
-      Pf Γ (.mem x' V) (h+30+(122+2*2^16)) := pad (b.graph.member j uv m) (by omega)
+      Pf Γ (.mem x' V) (h+30+(122+2*2^16)) := Force.pad (b.graph.member j uv m) (by omega)
   have xe : Pf Γ (spec atomic.equal F Z) (h+30+(122+2*2^16)) :=
     ae i (d:=h+30) (x:=X) (x':=Z) (y:=E.carrier) (y':=F.carrier)
       (z:=E.order) (z':=F.order) (w:=E.names) (w':=F.names) (by omega)
-      (b.box.below uh l) (pad xz (by omega)) (pad cc (by omega))
-      (pad dd (by omega)) (pad ss (by omega)) (pad eq (by omega))
+      (b.box.below uh l) (Force.pad xz (by omega)) (Force.pad cc (by omega))
+      (Force.pad dd (by omega)) (Force.pad ss (by omega)) (Force.pad eq (by omega))
   have ym : Pf Γ (spec atomic.member F W) (h+30+(122+2*2^16)) :=
     am i (d:=h+30) (x:=Y) (x':=W) (y:=E.carrier) (y':=F.carrier)
       (z:=E.order) (z':=F.order) (w:=E.names) (w':=F.names) (by omega)
-      (b.box.below uh r) (pad yw (by omega)) (pad cc (by omega))
-      (pad dd (by omega)) (pad ss (by omega)) (pad mem (by omega))
+      (b.box.below uh r) (Force.pad yw (by omega)) (Force.pad cc (by omega))
+      (Force.pad dd (by omega)) (Force.pad ss (by omega)) (Force.pad mem (by omega))
   exact fun {_ _ _} i => Absolute.roomOfBox vb (by omega) (pass cc c) (pass dd d) (pass ss s)
     (pass xz l) (pass yw r) xe ym i
 

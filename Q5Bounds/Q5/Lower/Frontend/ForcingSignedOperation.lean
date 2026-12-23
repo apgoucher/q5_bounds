@@ -58,9 +58,9 @@ theorem lower (law : Pf Γ (output i U A B R) 0) : Pf Γ (subF U R) 96 := by
   have l := carry j law
   rw [outputMap] at l
   have h := (outputAt l 0).left.ap (get (d:=0) List.mem_cons_self)
-  exact pad ((done h.left.pf).imp.all (of_decide_eq_true rfl)) (by decide)
+  exact Force.pad ((done h.left.pf).imp.all (of_decide_eq_true rfl)) (by decide)
 
-theorem separate (a : Ready Γ Collection.rules) (i : Basic) (U A B : Fin n) :
+theorem separate (a : GroundRules.Ready Γ Collection.rules) (i : Basic) (U A B : Fin n) :
     Pf Γ (ex (output i U.succ A.succ B.succ 0)) 8 := by
   have h := a.separate (P:=formula i) (a:=by decide) (s:=Collection.Paid.opSmall i)
     (ruleIn i) U (three U A B)
@@ -80,8 +80,8 @@ theorem copy (a : Scope Γ e H U V h) (aa : Pf Γ (entry e A A') h)
   rw [←payloadOp]
   rw [←payloadOp] at law
   exact a.tags.operation i keep (x:=U) (x':=V) (y:=A) (y':=A') (z:=B) (z':=B')
-    (w:=R) (w':=R') le_rfl a.small a.linked aa bb (pad ref (Nat.zero_le _))
-      (pad law (Nat.zero_le _))
+    (w:=R) (w':=R') le_rfl a.small a.linked aa bb (Force.pad ref (Nat.zero_le _))
+      (Force.pad law (Nat.zero_le _))
 
 theorem withSet (a : Scope Γ e H U V h)
     (i : Basic) (aa : Pf Γ (entry e A A') h) (bb : Pf Γ (entry e B B') h)
@@ -120,7 +120,7 @@ theorem withSet (a : Scope Γ e H U V h)
   have b : depth (ex P) ≤ 256 := by
     have c : depth P ≤ 128 := outputSize ..
     rw [depth_ex]; omega
-  exact pad ((separate a.sep i U A B).exE (q:=.bot) done (Order.room (b.trans (by decide)))
+  exact Force.pad ((separate a.sep i U A B).exE (q:=.bot) done (Order.room (b.trans (by decide)))
     (of_decide_eq_true rfl)) (by omega)
 
 end Calc

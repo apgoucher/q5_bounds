@@ -163,9 +163,10 @@ variable {A V : Fin n}
 
 attribute [local irreducible] tr
 
-theorem mapMiddle (u : Universe Γ (middle α L) V W M) (i : Force.extend f Γ Δ) :
-    Universe Δ (middle (f ∘ α) (f L)) (f V) (f W) (f M) :=
-  ⟨u.data.map i,carry i u.name,Decide.CheckSeparation.carryDescription i u.law⟩
+theorem mapMiddle (u : Middle Γ α L V W M) (i : Force.extend f Γ Δ) :
+    Middle Δ (f ∘ α) (f L) (f V) (f W) (f M) := by
+  obtain ⟨θ,k⟩ := u
+  exact ⟨f θ,k.map i⟩
 
 /-- On both tuples all source slots belong to the chosen old domain.
 The relation has its actual graph image J, while the critical arguments
@@ -183,7 +184,7 @@ structure Action (Ω : List (HF.Formula 1)) : Prop where
   negative : ∀ {n} {Γ : List (HF.Formula n)} {α : Fin 19 → Fin n},
     Force.extend α (expanded (target (site Ω))) Γ →
     ∀ {W M A S}, Domain Γ α W M A S → ∀ {U}, Universe Γ α U W M →
-    ∀ {L V}, Universe Γ (middle α L) V W M → ∀ {p R x J},
+    ∀ {L V}, Middle Γ α L V W M → ∀ {p R x J},
     Pf Γ (Force.valid (targetSite α) p) 512 →
     Pf Γ (edge (targetSite α) p (α 13)) (4*T) →
     Pf Γ (.mem R S) T → Pf Γ (.mem x S) T → Pf Γ (.mem U S) T →

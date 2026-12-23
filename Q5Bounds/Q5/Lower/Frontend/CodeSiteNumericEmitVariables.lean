@@ -550,7 +550,7 @@ variable {h j' r' k' u v' i' t' : Fin n}
 variable {p' w o' h' i₀ : Fin n}
 
 open private DecoderArithmetic.Unpair.plusDepth from Q5Bounds.Q5.Lower.Frontend.CodeDecoderUnpairIntro
-private theorem shiftEntry (A : Base Γ) (row : Pf Γ (entryF 0 H x y z) 0)
+private theorem shiftEntryZero (A : Base Γ) (row : Pf Γ (entryF 0 H x y z) 0)
     (ha : Pf Γ (.eq x a) (2^229+20)) (hb : Pf Γ (.eq y b) (2^229+20))
     (hc : Pf Γ (.eq z c) (2^229+20)) : Pf Γ (entryF 0 H a b c) (2^230) := by
   have u : Order.AtRank.Agree K Γ (Source.Forcing.Decoder.four H x y z)
@@ -608,7 +608,7 @@ theorem TermDemand.read {r : Fin n} (s : TermDemand Γ U H η shift slot j k) (A
   obtain ⟨h,u,v,key,left,right,row⟩ := s
   have l := argEq (a:=η j) (b:=u) A left.val atj
   have z := Order.AtRank.symm (x:=η k) (y:=v) (by decide) A.eq right.val
-  have R := shiftEntry A row (pad (Order.AtRank.refl (by decide) A.eq h) (by decide))
+  have R := shiftEntryZero A row (pad (Order.AtRank.refl (by decide) A.eq h) (by decide))
     (pad l (by decide)) (pad z (by decide))
   refine Value.openBinary (op:=.pair) (α:=.bin .add (.var 15) (.lit shift)) (β:=.lit slot)
     (d:=max d (2^230)+404) key ?_

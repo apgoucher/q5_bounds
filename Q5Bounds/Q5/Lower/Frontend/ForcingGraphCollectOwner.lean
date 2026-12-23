@@ -49,6 +49,24 @@ theorem rPromise (ρ : VariableRenaming F G) (g : C F) (a : Idx F) :
   simp only [promise,Q5Bounds.Frontend.Sets.rename_exists,claim,rConj,rSafe,rComplete]
   rfl
 
+private theorem pairOwner {p q : Form F} {k l : Nat}
+    (r : formulaRank p ≤ 384) (s : formulaRank q ≤ 384) (kl : k+1 ≤ l)
+    (x : Deduction Γ p 512 k) (y : Deduction Γ q 6000 l) :
+    Deduction Γ (p.conj q) 6000 (l+1) := by
+  apply (x.andI y).enlarge _ (by omega)
+  simp only [formulaRank]
+  omega
+
+private def rawEx (u : Form (.raw :: F)) : Form F := u.existsFreeTop Kind.raw
+
+private theorem issueOwner {Δ : Assumptions (.raw :: F)}
+    {u : Form (.raw :: F)} (p : Deduction Δ u 6000 1613) (k : formulaRank u ≤ 384) :
+    Deduction Δ ((rawEx u).weakenFree Kind.raw) 6000 1614 := by
+  obtain ⟨r,rr,rh⟩ := p
+  refine ⟨r.exIHere,?_,?_⟩
+  · erw [rank_exIHere]; simp only [sortRank]; omega
+  · erw [height_exIHere]; omega
+
 private theorem realize (h : Inputs Γ d) (e : d ≤ 14)
     (i : Ref Γ (marks g a l)) (v : Ref Γ (law g c)) :
     Deduction Γ (promise g a) 6000 1620 := by
@@ -63,19 +81,13 @@ private theorem realize (h : Inputs Γ d) (e : d ≤ 14)
   have u := completeAt f m w o (j.pairs.enlarge le_rfl (by omega))
   have a₁ := safeRank (up g) (up a) .here
   have a₂ := completeRank (up g) (up a) .here
-  have y : Deduction Δ ((safe (up g) (up a) .here).conj (complete (up g) (up a) .here))
-      6000 1612 := by
-    apply ((safeAt f m).andI u).enlarge _ le_rfl
-    simp only [formulaRank]; omega
-  have p : Deduction Δ (claim g a) 6000 1613 := by
-    apply ((guardOwner f m).andI y).enlarge _ le_rfl
-    simp only [formulaRank,guardRank]; omega
-  obtain ⟨r,rr,rh⟩ := p
-  have k := claimRank g a
-  have z : Deduction Δ ((promise g a).weakenFree Kind.raw) 6000 1614 := by
-    refine ⟨r.exIHere,?_,?_⟩
-    · erw [rank_exIHere]; simp only [sortRank]; omega
-    · erw [height_exIHere]; omega
+  have y := pairOwner (a₁.trans (by decide)) a₂ (by decide : 10+1 ≤ 1611) (safeAt f m) u
+  have pairDepth : formulaRank ((safe (up g) (up a) .here).conj (complete (up g) (up a) .here)) ≤ 384 :=
+    max_le (a₁.trans (by decide)) a₂
+  have p : Deduction Δ (claim g a) 6000 1613 :=
+    pairOwner (by rw [guardRank]; decide) pairDepth (by decide : 36+1 ≤ 1612) (guardOwner f m) y
+  have z : Deduction Δ ((promise g a).weakenFree Kind.raw) 6000 1614 :=
+    issueOwner p (claimRank g a)
   have t := issueAt h.issue a l c
   unfold issue at t
   apply (t.exE (q:=promise g a) z).enlarge _ (by omega)

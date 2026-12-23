@@ -33,8 +33,8 @@ theorem indexLaw : IndexLaw := by
   exact Coverage.indexed C ck (tab.onto C Z co lt ck vv (src.origin Z ord ix))
 
 theorem ofImage (s : Shared Φ) (cost : ∀ p ∈ Φ, price p ≤ K)
-    (len : Φ.length ≤ 2^232) (a : Image Φ) : DC.Exclusion :=
-  provided s cost len (enumerateImage indexLaw a)
+    (len : Φ.length ≤ 2^232) (stable : Stable Φ) (a : Image Φ) : DC.Exclusion :=
+  provided s cost len stable (enumerateImage indexLaw a)
 
 end Q5Bounds.Frontend.SetProof.GraphCollect.Assemble.Gap.Early.Index.DC.Exclusion.PathName.Enumeration
 end

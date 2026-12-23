@@ -1,7 +1,7 @@
 import Q5Bounds.Q5.Lower.Frontend.ForcingBearingStart
 import Q5Bounds.Q5.Lower.Frontend.CodeComposeCut
 
-/-! # One pin step by three cuts, a commuting square and a trigger bound -/
+/-! # Cut existence and assembly of the two supplied pins -/
 noncomputable section
 namespace Q5Bounds.Frontend.SetProof.Prepared.Bearing.Pin
 open Q5Bounds.Q5.Lower
@@ -9,7 +9,7 @@ open LaverWA0 VonNeumannArithmetic
 open CodeInduction CodeInduction.ForcedFinish
 open Source.Forcing Source.Forcing.Realize
 open Q5Bounds.Choice.SetForcing
-open SetArithmetic (rename two three)
+open SetArithmetic (rename two)
 open GraphKit (depth depth_rename depth_and depth_ex)
 open GraphKit.Orders (cutF dep_cut)
 open Force (Pf K get ap pad carry)
@@ -17,159 +17,22 @@ open Order.Compose (Hit Goal done)
 open private Line.rename_comp Line.rename_and Line.rename_ex
   from Q5Bounds.Q5.Lower.Frontend.CodeLineTheory
 
-variable {n m d k : Nat} {Γ : List (HF.Formula n)} {Δ : List (HF.Formula m)}
-    {f : Fin n → Fin m} {A B C D S W e c q p t y : Fin n}
+variable {n d : Nat} {Γ : List (HF.Formula n)} {t y : Fin n}
 
 open Order.Compose (renCut)
-variable {l h : Fin n}
 
 /-- Budget for the individual ground order calculations. -/
 abbrev P := 2^220
-
-/-- The two cuts of an earlier source and its image commute with the
-common graph. A condition below the source is below its restriction. -/
-structure Square (Γ : List (HF.Formula n)) (A B C S e l h : Fin n) : Prop where
-  source {p a} : Pf Γ (.mem p B) 0 → Pf Γ (cutF p l a) 0 → Pf Γ (.mem a A) P
-  weaker {p a r} : Pf Γ (.mem p B) 0 → Pf Γ (cutF p l a) 0 →
-    Pf Γ (.mem r C) P → Pf Γ (entry S r p) P → Pf Γ (entry S r a) (P+32)
-  commute {p a y b} : Pf Γ (.mem p B) 0 → Pf Γ (entry e p y) 0 →
-    Pf Γ (cutF p l a) 0 → Pf Γ (cutF y h b) 0 → Pf Γ (entry e a b) P
-
-/-- The target projection and its interaction with the two inclusions. -/
-structure Projection (Γ : List (HF.Formula n)) (B C D S W e h : Fin n) : Prop where
-  valid {t r} : Pf Γ (.mem t D) 0 → Pf Γ (cutF t h r) 0 → Pf Γ (.mem r C) P
-  mono {t r q c} : Pf Γ (.mem t D) 0 → Pf Γ (.mem q D) P →
-    Pf Γ (entry W t q) 0 → Pf Γ (cutF t h r) 0 →
-    Pf Γ (cutF q h c) P → Pf Γ (entry S r c) (P+32)
-  down {t r p} : Pf Γ (.mem t D) 0 → Pf Γ (.mem p B) 0 →
-    Pf Γ (entry W t p) 0 → Pf Γ (cutF t h r) 0 → Pf Γ (entry S r p) P
-  up {t r p y b} : Pf Γ (.mem t D) 0 → Pf Γ (.mem p B) 0 →
-    Pf Γ (entry e p y) 0 → Pf Γ (cutF t h r) 0 → Pf Γ (cutF y h b) 0 →
-    Pf Γ ((entry S r b).imp (entry W t b)) P
-
-/-- Specialize the projection law before the last two proofs arrive.
-Both may already use the whole ground budget. The two applications
-fit the allowance used by `sees` for the old pin. -/
-theorem applyMono {r : Fin n}
-    (law : Pf Γ ((HF.Formula.mem q D).imp ((cutF q h c).imp (entry S r c))) P)
-    (v : Pf Γ (.mem q D) P) (u : Pf Γ (cutF q h c) P) :
-    Pf Γ (entry S r c) (P+32) :=
-  pad (ap (ap law v) u) (by decide)
-
-/-- The conditional bound of the mixed condition, with its additional
-head hypothesis still required. -/
-def Trigger (Γ : List (HF.Formula n)) (B D W e q h : Fin n) :=
-  ∀ {p t y b}, Pf Γ (.mem p B) 0 → Pf Γ (.mem t D) 0 →
-    Pf Γ (entry W t q) 0 → Pf Γ (entry W t p) 0 → Pf Γ (entry e p y) 0 →
-    Pf Γ (cutF y h b) 0 → Pf Γ ((entry W t b).imp (entry W t y)) P
-
-/-- The old pin sees the head of each shifted condition. This part is
-independent of the existence or validity of the mixed condition. -/
-theorem sees {r a b : Fin n} (old : Pf Γ (test A C S e c) d)
-    (sq : Square Γ A B C S e l h)
-    (vp : Pf Γ (.mem p B) 0) (ep : Pf Γ (entry e p y) 0)
-    (pa : Pf Γ (cutF p l a) 0) (yb : Pf Γ (cutF y h b) 0)
-    (vr : Pf Γ (.mem r C) P) (rc : Pf Γ (entry S r c) (P+32))
-    (rp : Pf Γ (entry S r p) P) : Pf Γ (entry S r b) (max d P+43) := by
-  have more {u : HF.Formula n} (x : Pf Γ u P) := pad x (Nat.le_add_right P 32)
-  exact pad (applyAt old (more (sq.source vp pa)) (more vr) rc
-    (sq.weaker vp pa vr rp) (more (sq.commute vp ep pa yb))) (by omega)
-
-theorem bound {a r b : Fin n} (old : Pf Γ (test A C S e c) d)
-    (sq : Square Γ A B C S e l h) (π : Projection Γ B C D S W e h)
-    (mix : Trigger Γ B D W e q h) (vq : Pf Γ (.mem q D) P)
-    (qc : Pf Γ (cutF q h c) P) (vp : Pf Γ (.mem p B) 0)
-    (vt : Pf Γ (.mem t D) 0) (tq : Pf Γ (entry W t q) 0)
-    (tp : Pf Γ (entry W t p) 0) (ep : Pf Γ (entry e p y) 0)
-    (pa : Pf Γ (cutF p l a) 0) (tr : Pf Γ (cutF t h r) 0)
-    (yb : Pf Γ (cutF y h b) 0) : Pf Γ (entry W t y) (max d P+45) := by
-  have x := sees old sq vp ep pa yb (π.valid vt tr) (π.mono vt vq tq tr qc) (π.down vt vp tp tr)
-  exact pad (ap (mix vp vt tq tp ep yb) (ap (π.up vt vp ep tr yb) x)) (by omega)
 
 /-- The same cuts are needed after introducing arbitrary conditions. -/
 def Cuts (Γ : List (HF.Formula n)) (l : Fin n) :=
   ∀ {m} {Δ : List (HF.Formula m)} {f : Fin n → Fin m}, Force.extend f Γ Δ →
     ∀ x : Fin m, Pf Δ (ex (cutF x.succ (f l).succ 0)) P
 
-def Rules (Γ : List (HF.Formula n)) (A B C D S W e q l h : Fin n) :=
-  ∀ {m} {Δ : List (HF.Formula m)} {f : Fin n → Fin m}, Force.extend f Γ Δ →
-    Square Δ (f A) (f B) (f C) (f S) (f e) (f l) (f h) ∧
-    Projection Δ (f B) (f C) (f D) (f S) (f W) (f e) (f h) ∧
-    Trigger Δ (f B) (f D) (f W) (f e) (f q) (f h)
-
-private def add (Γ : List (HF.Formula n)) (x l : Fin n) :=
-  cutF x.succ l.succ 0 :: Γ.map (rename Fin.succ)
-
-private theorem added (Γ : List (HF.Formula n)) (x l : Fin n) :
-    Force.extend Fin.succ Γ (add Γ x l) :=
-  fun _ i => .tail _ (List.mem_map_of_mem i)
-
-private theorem takeCut (x l : Fin n) :
-    Pf (add Γ x l) (cutF x.succ l.succ 0) 0 := get List.mem_cons_self
-
-private theorem shiftCut {x a : Fin n} (i : Force.extend f Γ Δ) (u : Pf Γ (cutF x l a) d) :
-    Pf Δ (cutF (f x) (f l) (f a)) d := by
-  have j := carry i u
-  rw [renCut] at j
-  exact j
-
-private theorem closeCut {x : Fin n} (v : Pf Γ (ex (cutF x.succ l.succ 0)) P)
-    (k : Pf (add Γ x l) (entry W.succ t.succ y.succ) d) :
-    Pf Γ (entry W t y) (max P d+48) := by
-  have a : depth (ex (cutF x.succ l.succ 0)) ≤ 430 := by
-    have l' := dep_cut x.succ l.succ 0
-    rw [depth_ex]
-    omega
-  exact v.exE k (SetProof.Order.room a) (SetProof.Order.room
-    (show depth (entry W t y) ≤ 430 from of_decide_eq_true rfl))
-
-private theorem shiftEntry {u v w : Fin n} (i : Force.extend f Γ Δ)
-    (a : entry u v w ∈ Γ) : Pf Δ (entry (f u) (f v) (f w)) 0 :=
-  get (i _ a)
-
-private theorem shiftMem {u v : Fin n} (i : Force.extend f Γ Δ)
-    (a : HF.Formula.mem u v ∈ Γ) : Pf Δ (.mem (f u) (f v)) 0 :=
-  get (i _ a)
-
-private theorem closeCosts (d : Nat) :
-    max P (max P (max P (max d P+45)+48)+48)+48 ≤ max d P+189 := by omega
-
-/-- The three cut witnesses are entirely local to the five assumptions
-of the pointwise pin proof. -/
-theorem step (old : Pf Γ (test A C S e c) d)
-    (ord : Rules Γ A B C D S W e q l h)
-    (lo : Cuts Γ l) (hi : Cuts Γ h)
-    (vq : Pf Γ (.mem q D) P) (qc : Pf Γ (cutF q h c) P) :
-    Pf Γ (test B D W e q) (max d P+211) := by
-  apply close (d := max d P+189)
-  intro m Δ f i p t y vp vt tq tp py
-  have a := added Δ p (f l)
-  have r := added (add Δ p (f l)) t.succ (f h).succ
-  have b := added (add (add Δ p (f l)) t.succ (f h).succ) y.succ.succ (f h).succ.succ
-  have j := Force.comp r b
-  have k := Force.comp a j
-  have u := Force.comp i k
-  obtain ⟨sq,π,trig⟩ := ord u
-  have vp' := shiftMem k vp
-  have vt' := shiftMem k vt
-  have tq' := shiftEntry k tq
-  have tp' := shiftEntry k tp
-  have py' := shiftEntry k py
-  have pa := shiftCut j (takeCut (Γ:=Δ) p (f l))
-  have tr := shiftCut b (takeCut (Γ:=add Δ p (f l)) t.succ (f h).succ)
-  have yb := takeCut (Γ:=add (add Δ p (f l)) t.succ (f h).succ) y.succ.succ (f h).succ.succ
-  have w := bound (move old u) sq π trig (carry u vq) (shiftCut u qc)
-    vp' vt' tq' tp' py' pa tr yb
-  have x := closeCut (W:=(f W).succ.succ) (t:=t.succ.succ) (y:=y.succ.succ)
-    (hi (Force.comp i (Force.comp a r)) y.succ.succ) w
-  have v := closeCut (W:=(f W).succ) (t:=t.succ) (y:=y.succ)
-    (hi (Force.comp i a) t.succ) x
-  exact pad (closeCut (W:=f W) (t:=t) (y:=y) (lo i p) v) (closeCosts d)
-
 open Q5Bounds.Frontend.SetProof.Order.Compose
-open GraphKit.Orders (regularF inLevelF dep_in)
+open GraphKit.Orders (regularF dep_in)
 open Q5Bounds.Theory (ordinalFormula)
-variable {s u x b : Fin n}
+variable {s u b : Fin n}
 
 /-- The regular stage need not be a coordinate. The level law follows
 from ordinality alone, so intersection gives the same cut. -/
@@ -298,30 +161,18 @@ def graphFields (g : Fin 19 → Fin n) := (g ∘ shiftSlots 14 5) ∘ firstEight
 
 /-- The two exact heads at the common named conditions. Fields in
 the assignment g follow the order of the matrix of the pin block. -/
-structure Steps (Γ : List (HF.Formula n)) (g : Fin 19 → Fin n) (C S c : Fin n) : Prop where
+structure Steps (Γ : List (HF.Formula n)) (g : Fin 19 → Fin n) : Prop where
   ground : Ground Γ
   graph : Pf Γ (rename (graphFields g) anchor) 0
-  middle : Rules Γ (g 12) (g 0) C (g 1) S (g 2) (g 5) (g 4) (g 6) (g 8)
-  last : Rules Γ (g 0) (g 3) (g 1) (g 14) (g 2) (g 15) (g 5) (g 13) (g 7) (g 10)
-  vd : Pf Γ (.mem (g 4) (g 1)) P
-  dc : Pf Γ (cutF (g 4) (g 8) c) P
+  middle : Pf Γ (test (g 0) (g 1) (g 2) (g 5) (g 4)) P
+  last : Pf Γ (test (g 3) (g 14) (g 15) (g 5) (g 13)) P
   vq : Pf Γ (.mem (g 13) (g 14)) P
   qd : Pf Γ (cutF (g 13) (g 10) (g 4)) P
 
-/-- Two universal pins from the fixed level, the square laws, and
-the conditional trigger bounds for the two mixed conditions. -/
-theorem pair (z : Steps Γ g C S c) :
-    Pf Γ (test (g 0) (g 1) (g 2) (g 5) (g 4)) (P+211) ∧
-    Pf Γ (test (g 3) (g 14) (g 15) (g 5) (g 13)) (P+422) := by
-  obtain ⟨lo,mid,hi,top⟩ := four z.ground z.graph
-  have x : Pf Γ (test (g 12) C S (g 5) c) 556 := start z.ground.equality z.graph C S c
-  have d := step x z.middle lo hi z.vd z.dc
-  exact ⟨d,step d z.last mid top z.vq z.qd⟩
-
-open private Part both one from Q5Bounds.Q5.Lower.Frontend.CodePreparedPack
+open private Prepared.Part Prepared.both Prepared.one from Q5Bounds.Q5.Lower.Frontend.CodePreparedPack
 private theorem join {u v : HF.Formula n} {a b : Nat}
-    (x : Part Γ u d a) (y : Part Γ v d b) :
-    Part Γ (andF u v) d (max a b+24) := both x y
+    (x : Prepared.Part Γ u d a) (y : Prepared.Part Γ v d b) :
+    Prepared.Part Γ (andF u v) d (max a b+24) := Prepared.both x y
 
 open GraphKit.Orders (setF carrierF edgeF)
 
@@ -340,16 +191,15 @@ private theorem cap {m : Nat} {u : HF.Formula m} (f : Fin m → Fin n) (h : dept
   unfold K
   omega
 
-theorem pinRows (z : Steps Γ g C S c) (u : Tables Γ g) :
+theorem pinRows (z : Steps Γ g) (u : Tables Γ g) :
     Pf Γ (rename g pins) (P+566) := by
-  obtain ⟨x,y⟩ := pair z
-  have more {w : HF.Formula n} (a : Pf Γ w P) := one (pad a (Nat.le_add_right P 422))
-  have l : Part Γ (rename g pins) (P+422) 144 := by
+  have more {w : HF.Formula n} (a : Pf Γ w P) := Prepared.one (pad a (Nat.le_add_right P 422))
+  have l : Prepared.Part Γ (rename g pins) (P+422) 144 := by
     simp only [pins,Line.rename_and,Line.rename_comp,SetArithmetic.two_map,Atomic.mapFive,
       Compose.renCut]
     exact join (more u.sourceB) (join (more u.targetD)
       (join (more u.orderD) (join (more u.sourceE)
-      (join (more z.qd) (join (one (pad x (by decide))) (one y))))))
+      (join (more z.qd) (join (more z.middle) (more z.last))))))
   exact l (cap g (pinsDepth.trans (by decide)))
 
 end Pair

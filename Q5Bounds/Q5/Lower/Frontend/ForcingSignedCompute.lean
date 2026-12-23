@@ -56,7 +56,7 @@ private theorem writeValue {u v : HF.Formula n} (a : Reading Γ u v 2200 h) :
     Pf Γ (value u v) (h+24) := by
   have l := a.left
   have r := a.right
-  exact pad (a.read.andI a.write (by simp only [price,K,depth_and,depth]; omega)) (by omega)
+  exact Force.pad (a.read.andI a.write (by simp only [price,K,depth_and,depth]; omega)) (by omega)
 
 private theorem packValues (t : Pf Γ (entry e R R') h)
     (l : Reading Γ P (.mem x R) 2200 d)
@@ -68,7 +68,7 @@ private theorem packValues (t : Pf Γ (entry e R R') h)
   have ent : depth (entry e R R') = 24 := rfl
   have both := (writeValue l).andI (writeValue v) (by
     simp only [price,K,value,depth_and,depth]; omega)
-  exact pad (t.andI both (by simp only [price,K,value,depth_and,depth,ent]; omega)) (by omega)
+  exact Force.pad (t.andI both (by simp only [price,K,value,depth_and,depth,ent]; omega)) (by omega)
 
 private def testPair (P Q : HF.Formula n) (e x y : Fin n) :=
   andF (entry e.succ.succ 1 0)
@@ -94,7 +94,7 @@ private theorem paired {u v : Fin m} (f : Fin n → Fin m)
     (l : Reading Δ (rename f P) (.mem (f x) u) 2200 (h+2^80))
     (r : Reading Δ (rename f Q) (.mem (f y) v) 2200 (h+2^80)) :
     Pf Δ (rename f (ex (ex (testPair P Q e x y)))) (h+2^90) := by
-  refine pad (twoWitnesses (d:=h+2^80+72) f u v s ?_) (by omega)
+  refine Force.pad (twoWitnesses (d:=h+2^80+72) f u v s ?_) (by omega)
   rw [testPairAt]
   exact packValues t l r (Nat.le_add_right ..)
 
@@ -114,7 +114,7 @@ theorem Scope.computeFrom (run : Calc.PointTransfer) (b : Scope Γ e H U V (12*T
     simp only [P,testPair,value,test,depth_and,depth,depth_rename,ent]
     omega
   have s : depth (ex (ex P)) ≤ 8192 := by rw [depth_ex,depth_ex]; omega
-  refine pad (b.proveFrom (P:=ex (ex P)) run (GraphKit.Table.run a) 1 bound (by decide) (Calc.massRun a sa)
+  refine Force.pad (b.proveFrom (P:=ex (ex P)) run (GraphKit.Table.run a) 1 bound (by decide) (Calc.massRun a sa)
     (σ:=args E X Y p σ) (τ:=args F Z W q τ) live links s ?_) (by decide)
   intro m Δ f _ R R' t l v
   exact paired f size t l v

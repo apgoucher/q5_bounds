@@ -54,41 +54,5 @@ theorem MeetTest.same (m : MeetTest Γ g δ τ t y y' z)
   have w := ((Hit.mk a (Order.Compose.small (dep_con ..))).atSlot i).atSlot x
   exact pad (((w.left.ap u).atSlot x').ap v).pf (by decide)
 
-/-- The only local obligation for uniqueness. The higher-rank steps
-are read on graph images. The unverified mixed condition is used only
-in the lower test. -/
-def Meeting (Γ : List (HF.Formula n)) (f : Fin 19 → Fin n) (g u τ t : Fin n) :=
-  ∀ {m} {Δ : List (HF.Formula m)} {j : Fin n → Fin m}, Force.extend j Γ Δ →
-    ∀ i x x' p y p' y',
-      Active Δ (j g) (j (f 8)) (j (f 2)) (j (f 13)) (j (f 10)) (j τ) (j t) i x p y →
-      Active Δ (j g) (j (f 8)) (j (f 2)) (j (f 13)) (j (f 10)) (j τ) (j t) i x' p' y' →
-      Pf Δ (Order.Compose.test (j g) (j u) (j τ) (j t)) 0 →
-      (∀ {v} {Ξ : List (HF.Formula v)} {a : Fin m → Fin v}, Force.extend a Δ Ξ →
-        ∀ z, MeetTest Ξ (a (j g)) (a (j (f 15))) (a (j τ)) (a (j t)) (a y) (a y') z →
-          Pf Ξ (.eq (a x) (a x')) (2^245+140)) →
-      Pf Δ (.eq x x') (2^247)
-
-theorem First.same (z : First Γ f g X U V h u)
-    (lt : Pf Γ (.mem τ (f 15)) 0) (coord : Pf Γ (coordinateF τ) 0)
-    (h₀ : Pf Γ (Order.Compose.test g u τ t) 0) (meet : Meeting Γ f g u τ t)
-    (l : Pf Γ (fires g u τ t i x) 0) (r : Pf Γ (fires g u τ t i x') 0) :
-    Pf Γ (.eq x x') (2^247+1088) := by
-  have E := z.chain.middle.ground.equality
-  refine z.openActive (d:=2^247+544) E lt l (of_decide_eq_true rfl) ?_
-  intro m Δ j v p y a
-  rw [rename]
-  refine (z.map v).openActive (d:=2^247) (E.map v) (carry v lt)
-    (i:=j i) (t:=j t) (x:=j x') (carry v r) (of_decide_eq_true rfl) ?_
-  intro m' Δ' j' v' p' y' b
-  have vv := Force.comp v v'
-  have test := carry vv h₀
-  rw [renTest] at test
-  refine meet vv (j' (j i)) (j' (j x)) (j' (j x')) (j' p) (j' y) p' y' (a.map v') b test ?_
-  intro m'' Δ'' j'' v'' Y h
-  have ext := Force.comp vv v''
-  have c := carry ext coord
-  rw [renCoord] at c
-  exact h.same (carry ext lt) c (a.map (Force.comp v' v'')) (b.map v'')
-
 end Q5Bounds.Frontend.SetProof.Prepared.Bearing.HeadSite.Five.Mixing
 end

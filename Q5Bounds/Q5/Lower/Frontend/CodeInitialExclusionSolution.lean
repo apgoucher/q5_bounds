@@ -114,9 +114,17 @@ private theorem invoke {Φ : List (HF.Formula 7)} (solve : Solve Φ) :
 
 theorem ofSolution {Φ : List (HF.Formula 7)}
     (s : Shared Φ) (cost : ∀ p ∈ Φ, price p ≤ K) (len : Φ.length ≤ 2^238)
-    (solve : Solve Φ) : Exclusion := by
+    (stable : Stable Φ) (solve : Solve Φ) : Exclusion := by
+  have L : Stable (laws (0 : Fin 7)) := by
+    intro m f g h
+    simp only [laws,List.map_cons,List.map_nil,registered,Line.rename_comp,Function.comp_def,h]
+  have O : Stable orderTheory := Stable.closedMap DC.First.ordList id
+  have S : Stable (scopeTests (0 : Fin 7)) := by
+    intro m f g h
+    rw [scopeMap,scopeMap,h]
   refine ofChallenge (Φ:=assumptions Φ)
-    (Shared.append lawsPaid (Shared.append orderPaid (Shared.append scopePaid s))) ?_ ?_ (invoke solve)
+    (Shared.append lawsPaid (Shared.append orderPaid (Shared.append scopePaid s))) ?_ ?_
+      (L.append (O.append (S.append stable))) (invoke solve)
   · intro p h
     rcases List.mem_append.mp h with i|i
     · exact lawsCost _ i

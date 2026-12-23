@@ -25,7 +25,8 @@ variable {n m d : Nat} {Γ : List (HF.Formula n)} {Δ : List (HF.Formula m)}
 
 attribute [local irreducible] Force.tr Force.checkAt
 
-open Superhuge (subset domain orderType both)
+open Superhuge (subset both)
+open Two (domain orderType)
 open Force (edge carryValid carryEdge carryTr)
 open Atoms.EqLogic (memAt eqAt active carryEq carryActive)
 open Collection.Cross (Run ReadyRooms Boxes Up Down)
@@ -59,28 +60,43 @@ private theorem start (c : Frame ps Γ α W M L H t ρ j) :
     obtain rfl := List.mem_singleton.mp i
     decide +kernel) (Listing.basis c.head.origin).order (by decide)
 
-private theorem send (c : TraceFrame ps Γ α W M L H t ρ j S u)
+private theorem oneSend (c : TraceFrame ps Γ α W M L H t ρ j S u)
     (a : Transport ps) (bij : BijUp)
-    (h : Pf Γ (tr (targetSite α) (α 13) (three (ρ 1) (ρ 1) (ρ 1)) (claim 0)) 0) :
-    Pf Γ (tr (targetSite α) (α 13) (three (ρ 2) (ρ 2) (ρ 2)) (claim 0)) (300*T) := by
+    (k : Pf Γ (.mem x S) T) (arrow : Pf Γ (entry (α 5) x y) (21*T))
+    (h : Pf Γ (tr (targetSite α) (α 13) (three x x x) (claim 0)) 0) :
+    Pf Γ (tr (targetSite α) (α 13) (three y y y) (claim 0)) (291*T) := by
   have e := c.frame.head.origin
   have A := Listing.basis e
-  have k := pad (c.dom.old c.frame.head.left) (show 0+0+2^115 ≤ T by decide)
-  have arrow := Boxes.checkEdge a.boxes e c.dom k (pad c.frame.checks.1 (by decide))
-    (pad c.frame.checks.2 (by decide))
-  let P := entry (α 5) (ρ 1) (ρ 2)
+  let P := entry (α 5) x y
   have i := Force.addContext Γ P
   have l : Pf (P::Γ) P T := get List.mem_cons_self
   have live := Collection.Cross.atThree (Q:=fun z => Pf (P::Γ) (.mem z S) T)
-    (x:=ρ 1) (y:=ρ 1) (z:=ρ 1) (Order.extra P k) (Order.extra P k) (Order.extra P k)
-  have links := Collection.Cross.atLinks (x:=ρ 1) (y:=ρ 1) (z:=ρ 1)
-    (x':=ρ 2) (y':=ρ 2) (z':=ρ 2) l l l
+    (x:=x) (y:=x) (z:=x) (Order.extra P k) (Order.extra P k) (Order.extra P k)
+  have links := Collection.Cross.atLinks (x:=x) (y:=x) (z:=x)
+    (x':=y) (y':=y) (z':=y) l l l
   have pin := Force.self A.order c.frame.ready.live
-  have sent := Run.send a.run (σ:=three (ρ 1) (ρ 1) (ρ 1)) (τ:=three (ρ 2) (ρ 2) (ρ 2))
+  have sent := Run.send a.run (σ:=three x x x) (τ:=three y y y)
     (P:=claim 0) a.rooms a.paid (comp e i) (c.dom.map i)
     (Order.extra P c.frame.ready.live) (pad (Order.extra P pin) (by decide))
     live links (by decide +kernel) (downward bij) (by decide) (pad (Order.extra P h) (by decide))
   exact pad (sent.inlineProof arrow) (by decide)
+
+private theorem send (c : TraceFrame ps Γ α W M L H t ρ j S u)
+    (a : Transport ps) (bij : BijUp)
+    (h : Pf Γ (tr (targetSite α) (α 13) (three (ρ 1) (ρ 1) (ρ 1)) (claim 0)) 0) :
+    Pf Γ (tr (targetSite α) (α 13) (three (ρ 2) (ρ 2) (ρ 2)) (claim 0)) (300*T) := by
+  obtain ⟨m,_,_,ms,l,r⟩ := c.checkPair a
+  have k := pad (c.dom.old c.frame.head.left) (show 0+0+2^115 ≤ T by decide)
+  have h₁ := oneSend c a bij k l h
+  let B := tr (targetSite α) (α 13) (three m m m) (claim 0)
+  have i := Force.addContext Γ B
+  have h₂ := oneSend (x:=m) (y:=ρ 2) (c.map i) a bij (Order.extra B ms)
+    (Order.extra B r) (get List.mem_cons_self)
+  have d := lowTr (a:=claim (0 : Fin 3)) (targetSite α) (α 13) (three m m m) (by decide +kernel)
+  have d' := lowTr (a:=claim (0 : Fin 3)) (targetSite (id ∘ α)) ((id ∘ α) 13)
+    (three (ρ 2) (ρ 2) (ρ 2)) (by decide +kernel)
+  apply (h₁.cut h₂).enlarge _ (by decide)
+  simp only [price,Force.K,depth];omega
 
 theorem lift (c : TraceFrame ps Γ α W M L H t ρ j S u)
     (a : Transport ps) (bij : BijUp) :

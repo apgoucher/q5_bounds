@@ -39,7 +39,7 @@ theorem Shared.append {Θ Ψ : List (HF.Formula 7)}
 
 private def relations : List (HF.Formula 7) :=
   [covered 0 2,registered 0 (.move (.mem 0 1 : HF.Formula 2)),
-   entry 0 1 2,entry 0 3 4,sub 1 4,fixedOn 0 3,total 0 2,.mem 4 2,
+   entry 0 1 2,VonNeumannArithmetic.twoStep 0 3 4,sub 1 4,fixedOn 0 3,total 0 2,.mem 4 2,
    binary rankFormula 5 3,binary rankFormula 6 4,
    atIndex GraphKit.Premise.downward 0, atIndex (functional 0) 0,
    atIndex (Binary.law GraphKit.Orders.badF) 2]
@@ -55,7 +55,7 @@ private theorem basic : Shared relations := by
     exact Stored.grow prior.inside
   · rw [registered,Local.ambientRename]; exact Stored.grow prior.tests.relate
   · rw [Stored.readEntry]; exact shortWr
-  · rw [Stored.readEntry]; exact shortLy
+  · rw [Stored.readStep]; exact shortLy
   · have i := belowImage
     rw [show two (nm (arrive W)) (nm target) = nm ∘ two (arrive W) target
         from (SetArithmetic.two_map ..).symm] at i

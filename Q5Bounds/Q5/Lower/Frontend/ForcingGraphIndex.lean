@@ -68,12 +68,26 @@ theorem rBound (f : VariableRenaming F G) (x y : Idx F) :
     Compose.rImp,RawCollect.rMem,RawCollect.rMem,renameAtGraph]
   rfl
 
+private theorem pairRename (f : VariableRenaming F G) {p q : Form F} {u v : Form G}
+    (a : p.renameFree f = u) (b : q.renameFree f = v) :
+    (p.conj q).renameFree f = u.conj v := by
+  rw [Compose.rConj,a,b]
+
+private theorem guardRename (f : VariableRenaming F G) (x : Idx F) :
+    (guard (nm x)).renameFree f = guard (nm (f x)) := rfl
+
 theorem rDescription (f : VariableRenaming F G) (e x y u v a : Idx F) :
     (description e x y u v a).renameFree f =
       description (f e) (f x) (f y) (f u) (f v) (f a) := by
-  simp only [description,Compose.rConj,rBound,Stored.rJ,RawCollect.rMem,rFixed,
-    renameAtGraph,levelLaw,binaryMap]
-  rfl
+  exact pairRename f
+    (pairRename f (guardRename f x) (pairRename f (guardRename f u)
+      (pairRename f (guardRename f v) (guardRename f a))))
+    (pairRename f
+      (pairRename f (rBound f x v) (pairRename f (Stored.rJ f e x y)
+        (pairRename f (RawCollect.rMem f u x) (RawCollect.rMem f v y))))
+      (pairRename f (Stored.rStep f e u v) (pairRename f (renameAtGraph f u dcStage)
+        (pairRename f (binaryMap f levelFormula a u)
+          (pairRename f (rFixed f e a) (renameAtGraph f u aboveOmega))))))
 
 theorem rNames (f : VariableRenaming F G) (e x y a : Idx F) :
     (twoNames e x y a).renameFree f = twoNames (f e) (f x) (f y) (f a) := by

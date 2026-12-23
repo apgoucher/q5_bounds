@@ -20,7 +20,8 @@ variable {n m d : Nat} {Γ : List (HF.Formula n)} {Δ : List (HF.Formula m)}
 
 attribute [local irreducible] Force.tr Force.checkAt
 
-open Superhuge (subset domain orderType both)
+open Superhuge (subset both)
+open Two (domain orderType)
 open Force (edge carryValid carryEdge carryTr)
 open Atoms.EqLogic (memAt eqAt active carryEq carryActive)
 open Collection.Cross (Run ReadyRooms Boxes)
@@ -37,17 +38,17 @@ variable {D : HF.Formula 3} {r a b : Fin n}
 
 def ask (second : Bool) : HF.Formula 3 :=
   ex (andF (.mem 1 0) (andF (.mem 0 3)
-    (if second then Superhuge.hugeAt 2 0 else Superhuge.hugeAt 0 3)))
+    (if second then Two.hugeAt 2 0 else Two.hugeAt 0 3)))
 
 theorem small (second : Bool) : depth (ask second) ≤ 99 := by
   cases second <;> decide +kernel
 
-def Pass : Prop := ∀ (x y : Fin 4), Up (Superhuge.hugeAt x y) (239*T)
+def Pass : Prop := ∀ (x y : Fin 4), Up (Two.hugeAt x y) (239*T)
 
 theorem pass (p : Pass) (second : Bool) : Up (ask second) (240*T) := by
   have h := small second
   simp only [ask,GraphKit.depth_ex,GraphKit.depth_and,depth] at h
-  have q : Up (if second then Superhuge.hugeAt (2:Fin 4) 0 else Superhuge.hugeAt 0 3)
+  have q : Up (if second then Two.hugeAt (2:Fin 4) 0 else Two.hugeAt 0 3)
       (239*T) := by split <;> apply p
   intro n Γ α D S p c σ s t l b
   refine pad (upEx (upAnd (upMem 1 0) (upAnd (upMem 0 3) q ?_) ?_) ?_ s t l b) (by decide)

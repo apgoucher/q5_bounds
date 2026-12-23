@@ -52,26 +52,26 @@ private theorem readPair (a : Pf Γ (empty e) 0) (b : Pf Γ (insertAt e x s) 0)
   have hc : Pf Δ (andF (Z.imp (orF S Y)) ((orF S Y).imp Z)) 2 :=
     c.fresh.enlarge (of_decide_eq_true rfl) le_rfl
   have sx : Pf Δ (S.imp X) 30 := by
-    have k := ap (extra S (hb.left (of_decide_eq_true rfl))) (get (d:=0) List.mem_cons_self)
-    exact (ap k (extra _ ha)).impI.enlarge (of_decide_eq_true rfl) le_rfl
+    have k := ap (AddSeed.extra S (hb.left (of_decide_eq_true rfl))) (get (d:=0) List.mem_cons_self)
+    exact (ap k (AddSeed.extra _ ha)).impI.enlarge (of_decide_eq_true rfl) le_rfl
   have xs : Pf Δ (X.imp S) 30 := by
     have k : Pf (X :: Δ) (orF E X) 2 :=
-      (extra (E.imp .bot) (get (d:=0) List.mem_cons_self)).impI.enlarge (of_decide_eq_true rfl) le_rfl
-    exact (ap (extra _ (hb.right (of_decide_eq_true rfl))) k).impI.enlarge
+      (AddSeed.extra (E.imp .bot) (get (d:=0) List.mem_cons_self)).impI.enlarge (of_decide_eq_true rfl) le_rfl
+    exact (ap (AddSeed.extra _ (hb.right (of_decide_eq_true rfl))) k).impI.enlarge
       (of_decide_eq_true rfl) (by decide)
   have f : Pf Δ (Z.imp (orF X Y)) 64 := by
-    have k := ap (extra Z (hc.left (of_decide_eq_true rfl))) (get (d:=0) List.mem_cons_self)
+    have k := ap (AddSeed.extra Z (hc.left (of_decide_eq_true rfl))) (get (d:=0) List.mem_cons_self)
     have j : Pf (S :: X.imp .bot :: Z :: Δ) X 31 :=
-      ap (extra _ (extra _ (extra _ sx))) (get (d:=0) List.mem_cons_self)
+      ap (AddSeed.extra _ (AddSeed.extra _ (AddSeed.extra _ sx))) (get (d:=0) List.mem_cons_self)
     have no := ap (get (d:=0) (.tail _ List.mem_cons_self)) j
-    exact ((extra (X.imp .bot) k).mp no.impI).impI.impI.enlarge (of_decide_eq_true rfl) (by decide)
+    exact ((AddSeed.extra (X.imp .bot) k).mp no.impI).impI.impI.enlarge (of_decide_eq_true rfl) (by decide)
   have g : Pf Δ ((orF X Y).imp Z) 64 := by
     have k : Pf (orF X Y :: Δ) (orF X Y) 0 := get List.mem_cons_self
     have j : Pf (X :: S.imp .bot :: orF X Y :: Δ) S 31 :=
-      ap (extra _ (extra _ (extra _ xs))) (get (d:=0) List.mem_cons_self)
+      ap (AddSeed.extra _ (AddSeed.extra _ (AddSeed.extra _ xs))) (get (d:=0) List.mem_cons_self)
     have no := ap (get (d:=0) (.tail _ List.mem_cons_self)) j
-    have l := ((extra (S.imp .bot) k).mp no.impI).impI
-    exact ((extra _ (hc.right (of_decide_eq_true rfl))).mp l).impI.enlarge
+    have l := ((AddSeed.extra (S.imp .bot) k).mp no.impI).impI
+    exact ((AddSeed.extra _ (hc.right (of_decide_eq_true rfl))).mp l).impI.enlarge
       (of_decide_eq_true rfl) (by decide)
   exact (f.andI g (of_decide_eq_true rfl)).allI.enlarge (of_decide_eq_true rfl) (by decide)
 

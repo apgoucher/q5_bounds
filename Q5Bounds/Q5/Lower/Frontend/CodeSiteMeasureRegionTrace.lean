@@ -1,6 +1,7 @@
 import Q5Bounds.Q5.Lower.Frontend.CodeSiteMeasureRegionImages
 import Q5Bounds.Q5.Lower.Frontend.CodeSiteMeasureTestRange
 import Q5Bounds.Q5.Lower.Frontend.CodeSiteMeasureTestZero
+import Q5Bounds.Q5.Lower.Frontend.CodeSiteMeasureMovesRows
 
 /-! # What the fixed trace must prove after the two selections
 
@@ -34,7 +35,8 @@ open Measure (down cut low first next)
 open Measure.Seed (defines hit reflects enumerates regression transferRegression fiber slice)
 open Measure.Seed.Support (test)
 open Measure.Seed.Support.Pick (Selections assign afterHeight ordinals ordinalCuts)
-open Superhuge (domain uncountableCardinal subset bijective)
+open Superhuge (uncountableCardinal subset bijective)
+open Two (domain)
 open Q5Bounds.Theory (transitiveFormula)
 
 def other : List (HF.Formula 7) :=
@@ -75,11 +77,10 @@ theorem Tests.bundle (a : Tests Γ α ρ j) (c : Frame ps Γ α W M L H t ρ j) 
   have laws : Force.Laws Γ (targetSite α) := (Listing.basis c.head.origin).order
   have live := pad c.restriction (show 512 ≤ T by decide)
   obtain ⟨enum,cover⟩ := range laws c.ready.live c.ready.names live a.bij a.sub (by decide)
-  have iso := orderTypeAt laws c.ready.live c.ready.names live a.bij a.ord
   refine ⟨fun q h => ?_⟩
   rcases separate q h with rfl | rfl | rfl | rfl | m
   · exact graphRegression laws c.ready.live c.ready.names cover a.reg
-  · exact c.domainHitAt a.images iso
+  · exact c.domainHitAt a.images
   · exact reflectsAt c.head.origin c.head.un c.ready.names a.fn a.zero
   · exact pad enum (by decide)
   exact a.others.lookup q m
@@ -104,7 +105,8 @@ def Trace (ps : List (HF.Formula 5)) : Prop :=
 def Moves (ps : List (HF.Formula 5)) : Prop :=
   ∀ {n} {Γ : List (HF.Formula n)} {α : Fin 19 → Fin n} {W M L H t B k},
     Head ps Γ α W M L H t B k →
-    Pf Γ (tr (targetSite α) (α 13) (slots B k (t 0) B B) (Checked.moves 1 2)) (318*T)
+    ∀ l, Checked.Card.FirstCheck Γ α l → Pf Γ (named (targetSite α) l) 512 →
+    Pf Γ (tr (targetSite α) (α 13) (slots B k l B B) (Checked.moves 1 2)) (318*T)
 
 end Q5Bounds.Frontend.SetProof.Search.Reflection.Operation.Forward.Joint.Lookup.Listing.SeedTests
 end

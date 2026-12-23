@@ -204,7 +204,7 @@ structure Comparison (Ω : List (HF.Formula 1)) : Prop where
   listed : ∀ {n} {Γ : List (HF.Formula n)} {α : Fin 19 → Fin n},
     Force.extend α (expanded (target (site Ω))) Γ →
     ∀ {W M A S}, Domain Γ α W M A S → ∀ {U}, Universe Γ α U W M →
-    ∀ {L V}, Universe Γ (middle α L) V W M → Pf Γ (entry (α 5) U V) (60*T)
+    ∀ {L V}, Middle Γ α L V W M → Pf Γ (entry (α 5) U V) (60*T)
   down : ∀ {n} {Γ : List (HF.Formula n)} {α : Fin 19 → Fin n},
     Force.extend α (expanded (target (site Ω))) Γ →
     ∀ {W M A S}, Domain Γ α W M A S → ∀ {D p c},

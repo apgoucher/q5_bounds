@@ -59,13 +59,15 @@ private theorem replayCopy (A : Base Γ) (nv : AddSeed.Pf Γ (number (f 4)) 0)
     (AddSeed.pad nv (by decide)) t (by decide)
   exact Stage.pick (j:=15) (p:=.eq (.var 15) (.var 8)) (limit ..) s r
 
-theorem report (A : Base Γ)
+private theorem reportTemplate (C : P) (A : Base Γ)
     (b : Bounded Γ L (f 12) (f 11) (f 6) (f 5) (f 4))
     (r : LineData Γ (f 12) (f 16) (f 7) (f 11) (f 6) (f 5) (f 4))
     (a : Parts Γ c (f 10) (f 6))
     (small : Fits Γ (bad low L Z (f 12) l D M (f 11) (f 6) (f 5) (f 4)) (2^232))
-    (no : Fits Γ ((stage.view (slots f L Z l D M c) checks).imp .bot) (2^237+64)) :
-    Pf Γ (bad badLogic L Z (f 12) l D M (f 11) (f 6) (f 5) (f 4)) (2^238) := by
+    (no : Fits Γ ((stage.view (slots f L Z l D M c) C).imp .bot) (2^237+64)) :
+    Fits Γ (bad (.both low (.ex 9 (.ex 10 (.both header (.both copy (.neg C))))))
+      L Z (f 12) l D M (f 11) (f 6) (f 5) (f 4)) (2^238) := by
+  let tail : P := .both header (.both copy (.neg C))
   let τ := slots f L Z l D M c
   let σ := pack (f 4) (f 5) (f 6) (f 11) M D l L Z (f 12)
   have lim : loaded.Limit σ L :=
@@ -75,20 +77,33 @@ theorem report (A : Base Γ)
   have right := smallOf A b.nl a.right sizes.2 (by decide)
   have equality : Fits Γ (stage.view τ header) (2^230) := replayHeader A r.head a
   have copied : Fits Γ (stage.view τ copy) (2^230+60) := replayCopy A r.payload b
-  have denied : Fits Γ (stage.view τ (.neg checks)) (2^237+64) := no
+  have denied : Fits Γ (stage.view τ (.neg C)) (2^237+64) := no
   have test := Stage.both equality (Stage.both copied denied)
-  have u := Stage.pick (j:=10) (p:=rest) (lim.push c 9) right test
-  have v := Stage.pick (j:=9) (p:=.ex 10 rest) lim left u
+  have u := Stage.pick (j:=10) (p:=tail) (lim.push c 9) right test
+  have v := Stage.pick (j:=9) (p:=.ex 10 tail) lim left u
   have bounded : Fits Γ (loaded.view σ low) (2^232) := small
-  have w : Fits Γ (bad badLogic L Z (f 12) l D M (f 11) (f 6) (f 5) (f 4)) (2^238) := by
-    rw [failureShape]
-    exact (Stage.both bounded v).pad (by decide)
+  exact (Stage.both bounded v).pad (by decide)
+
+private theorem finishReport {p : P}
+    (w : Fits Γ (bad p L Z (f 12) l D M (f 11) (f 6) (f 5) (f 4)) (2^238))
+    (s : Trail.Local p) :
+    Pf Γ (bad p L Z (f 12) l D M (f 11) (f 6) (f 5) (f 4)) (2^238) := by
+  let σ := pack (f 4) (f 5) (f 6) (f 11) M D l L Z (f 12)
   apply w
   have ready : Trail.Prepared loaded :=
     (((((((Trail.Prepared.start.push 2).push 3).push 4).push 5).push 6).push 7).push 8)
-  have s := Trail.logicLocal
   unfold Trail.Local at s
-  exact (ready.bound σ badLogic).trans (by omega)
+  exact (ready.bound σ p).trans (by omega)
+
+theorem report (A : Base Γ)
+    (b : Bounded Γ L (f 12) (f 11) (f 6) (f 5) (f 4))
+    (r : LineData Γ (f 12) (f 16) (f 7) (f 11) (f 6) (f 5) (f 4))
+    (a : Parts Γ c (f 10) (f 6))
+    (small : Fits Γ (bad low L Z (f 12) l D M (f 11) (f 6) (f 5) (f 4)) (2^232))
+    (no : Fits Γ ((stage.view (slots f L Z l D M c) checks).imp .bot) (2^237+64)) :
+    Pf Γ (bad badLogic L Z (f 12) l D M (f 11) (f 6) (f 5) (f 4)) (2^238) :=
+  finishReport (p:=badLogic) (f:=f)
+    (reportTemplate checks (f:=f) A b r a small no) Trail.logicLocal
 
 end Q5Bounds.Frontend.SetProof.Row.Rejection.Probe.Logic
 end

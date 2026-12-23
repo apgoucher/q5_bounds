@@ -1,4 +1,5 @@
 import Q5Bounds.Q5.Lower.RecoverUnannotated
+import Q5Bounds.Q5.Lower.Two.Theory
 
 /-! # Exact recognition of theory axioms on Hilbert lines
 
@@ -256,7 +257,7 @@ private theorem lower {p : Nat} (a : Schema n p) : Schema 0 (wrap n p) := by
 
 def FixedAxiom (p : Nat) : Prop :=
   (∃ ax, p = formula (pureSentence (PureZFCore.sentence ax))) ∨
-  p = formula choice ∨ p = formula superhugeSentence
+  p = formula choice ∨ p = formula superTwoSentence
 
 def Accepted (p : Nat) := FixedAxiom p ∨ Schema 0 p
 
@@ -291,12 +292,12 @@ private theorem generates {p : Nat} (s : Schema n p) :
     rw [col_form,h,g]
   | close _ ih => exact ih
 
-theorem accepted_iff (p : Nat) : Accepted p ↔ ∃ s, ZFCsuperhuge s ∧ formula s = p := by
+theorem accepted_iff (p : Nat) : Accepted p ↔ ∃ s, ZFCsuperTwo s ∧ formula s = p := by
   constructor
   · rintro ((⟨ax,e⟩|e|e)|s)
     · exact ⟨_,.inl (.inl (.core ax)),e.symm⟩
     · exact ⟨choice,.inl (.inr rfl),e.symm⟩
-    · exact ⟨superhugeSentence,.inr rfl,e.symm⟩
+    · exact ⟨superTwoSentence,.inr rfl,e.symm⟩
     · obtain ⟨a,h,e⟩ := generates s
       exact ⟨_,.inl (.inl h),e⟩
   · rintro ⟨s,hs,rfl⟩
@@ -355,7 +356,7 @@ theorem fromSentence (s : Sentence lang) :
   | cons i F => exact free_ctx s VariableRenaming.empty (fun i => nomatch i)
 
 theorem line_iff (p : OpenFormula lang F) :
-    Accepted (formula p) ↔ ∃ s, ZFCsuperhuge s ∧ Formula.fromSentence s = p := by
+    Accepted (formula p) ↔ ∃ s, ZFCsuperTwo s ∧ Formula.fromSentence s = p := by
   rw [accepted_iff]
   exact exists_congr fun s => and_congr_right fun _ => by rw [← LineCode.formula_eq,fromSentence]
 

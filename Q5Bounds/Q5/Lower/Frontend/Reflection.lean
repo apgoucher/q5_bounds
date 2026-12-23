@@ -3,7 +3,7 @@ import Q5Bounds.Q5.Lower.Frontend.Scope
 import Q5Bounds.Q5.Lower.GraphBundle
 
 /-!
-# From a proof under the six graph parameters to the finite verifier
+# From a proof under the seven graph parameters to the finite verifier
 
 The author works with the bundle of graph tests and the numeral law as
 ordinary assumptions. The graph witnesses must be the same at every use
@@ -29,7 +29,7 @@ def finish (body : Proof (assumptions ts) (raise Q names)) :
   .intro (withTuple (Γ := [numeralLaw]) (p := bundle ts) (q := Q) body)
 
 theorem height_finish (body : Proof (assumptions ts) (raise Q names)) :
-    body.finish.height = body.height + 14 := by
+    body.finish.height = body.height + 16 := by
   unfold finish
   erw [height,height_withTuple]
   rfl

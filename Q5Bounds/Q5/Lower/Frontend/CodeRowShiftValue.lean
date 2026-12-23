@@ -21,7 +21,7 @@ variable {n m d e : Nat} {Γ : List (HF.Formula n)} {Q : HF.Formula n}
   {i T N a z x U L h τ : Fin n}
 
 open Row.Rejection.Term (total totality law outputLive termCases)
-open private atNext atZero supplyValue from Q5Bounds.Q5.Lower.Frontend.CodeRowShiftOutput
+open private shiftAtNext shiftAtZero supplyValue from Q5Bounds.Q5.Lower.Frontend.CodeRowShiftOutput
 open DecoderArithmetic.Commutative (pred decompose casesF)
 
 private theorem byTerm {j : Fin n} (A : Base Γ) (G : Ground Γ U)
@@ -39,7 +39,7 @@ private theorem byTerm {j : Fin n} (A : Base Γ) (G : Ground Γ U)
   have v : Pf Δ B 0 := get List.mem_cons_self
   have l := outputLive w (carry e live) (MP.numMap e (pad na (by decide))) v
   have r := supplyValue (h:=h.succ) 0 l
-    (atNext (i:=i.succ) (a:=a.succ) (T:=T.succ) (τ:=τ.succ) (MP.numMap e nj) (carry e s) (MP.Tag.mapTag e tag) v)
+    (shiftAtNext (i:=i.succ) (a:=a.succ) (T:=T.succ) (τ:=τ.succ) (MP.numMap e nj) (carry e s) (MP.Tag.mapTag e tag) v)
   refine pad (y.exE (p:=B) (q:=output U T τ h i) (e:=9000) ?_
     (room ((Rejection.Term.totalSize ..).le.trans (by decide)))
     (room ((outputSize ..).trans (by decide)))) (by decide)
@@ -74,7 +74,7 @@ private theorem values (A : Base Γ) (G : Ground Γ U)
     (AddSeed.get List.mem_cons_self)
   have w := (r.enlarge (show AddSeed.K ≤ Strong.K by decide) le_rfl).inlineProof ni
   refine pad (termCases (p:=E) (of_decide_eq_true rfl) (outputSize ..)
-    (atZero (A.map (Force.addContext Γ E)) (extra E head) (get List.mem_cons_self))
+    (shiftAtZero (A.map (Force.addContext Γ E)) (extra E head) (get List.mem_cons_self))
     (e:=2^233) ?_) (by decide)
   have p : Pf (N :: Γ) (pred i) (2^221) :=
     pad (ap (extra N w) (get (d:=0) List.mem_cons_self)) (by decide)

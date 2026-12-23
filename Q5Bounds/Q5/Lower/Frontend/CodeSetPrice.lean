@@ -59,12 +59,16 @@ private theorem total236 : cost MatrixEval.reject ≤ 2^236 := by
 
 end ScreenDepth
 
-theorem acceptable_depth245 : depth acceptable ≤ 2^245 := by
-  have h := ScreenDepth.total236
-  have a := ScreenDepth.search_depth MatrixEval.reject
+private theorem acceptableCore245 (p : MatrixEval.P)
+    (a : depth (searchF p) ≤ 1020 + 400 * 2^236) :
+    depth (VonNeumannArithmetic.andF (VonNeumannArithmetic.number 0) (.imp (searchF p) .bot)) ≤ 2^245 := by
   have b : depth (VonNeumannArithmetic.number (0 : Fin 1)) ≤ 1000 := by decide +kernel
-  rw [acceptable,depth_and,depth,depth]
+  rw [depth_and, depth, depth]
   omega
+
+theorem acceptable_depth245 : depth acceptable ≤ 2^245 :=
+  acceptableCore245 _ ((ScreenDepth.search_depth _).trans
+    (Nat.add_le_add_left (Nat.mul_le_mul_left 400 ScreenDepth.total236) 1020))
 
 theorem acceptable_depth248 : depth acceptable ≤ 2^248 :=
   acceptable_depth245.trans (by decide)

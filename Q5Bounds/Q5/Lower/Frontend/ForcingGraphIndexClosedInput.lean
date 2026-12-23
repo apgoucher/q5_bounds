@@ -62,7 +62,7 @@ private def points : Fin 5 → Idx frame :=
 private def inputs (P : HF.Formula 2) : List (HF.Formula 5) :=
   [rename Fin.elim0 (univalent P), registered 0 (.move P),
     registered 0 (.reflect P), covered 0 2,
-    registered 0 (.move (.mem 0 1 : HF.Formula 2)), entry 0 1 2, entry 0 3 4,
+    registered 0 (.move (.mem 0 1 : HF.Formula 2)), entry 0 1 2, VonNeumannArithmetic.twoStep 0 3 4,
     sub 1 4, fixedOn 0 3]
 
 private def conditions (P : HF.Formula 2) := inputs P ++ Stored.theory 5
@@ -100,7 +100,7 @@ private theorem sites (r : AvailableFunction P) (u : TightAt P) :
       exact Stored.grow prior.inside
     · rw [registered,Local.ambientRename]; exact Stored.grow prior.tests.relate
     · rw [Stored.readEntry]; exact Stored.grow (keepJ (keepJ (keepJ Early.arrow)))
-    · rw [Stored.readEntry]; exact Stored.grow (keepJ (keepJ Third.arrow))
+    · rw [Stored.readStep]; exact Stored.grow (Stored.keepStep (Stored.keepStep Third.arrow))
     · have i := belowImage
       rw [show two (nm (arrive W)) (nm target) = nm ∘ two (arrive W) target
           from (SetArithmetic.two_map ..).symm] at i

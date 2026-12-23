@@ -100,6 +100,16 @@ open Superhuge (bijective)
 open private Union.botAt from Q5Bounds.Q5.Lower.Frontend.CodeSiteRankUnionIntro
 open private Line.Ground.depth_bound from Q5Bounds.Q5.Lower.Frontend.CodeLineGround
 
+/-- The first check is local. Its name need not be one of the public slots. -/
+def FirstCheck (Γ : List (HF.Formula n)) (α : Fin 19 → Fin n) (l : Fin n) : Prop :=
+  ∃ θ, Pf Γ (entry (α 5) (α 6) θ) 192 ∧ Pf Γ (entry (α 5) θ (α 8)) 192 ∧
+    Pf Γ (.mem (α 6) θ) 950 ∧ Pf Γ (.mem θ (α 8)) 1024 ∧ Pf Γ (checkAt l θ) 0
+
+theorem FirstCheck.map {l} (t : FirstCheck Γ α l) (i : Force.extend f Γ Δ) :
+    FirstCheck Δ (f ∘ α) (f l) := by
+  obtain ⟨θ,j,k,q,r,v⟩ := t
+  exact ⟨f θ,carry i j,carry i k,carry i q,carry i r,Decide.carryCheck i v⟩
+
 abbrev bij : HF.Formula 3 := bijective 0 1 2
 abbrev out : HF.Formula 4 := lifted 2 1 3 0
 
@@ -113,7 +123,7 @@ def Lift (Ω : List (HF.Formula 1)) : Prop :=
       Pf Γ (edge (targetSite α) p (α 13)) (2*T) →
       Inside Γ (targetSite α) L R T → Inside Γ (targetSite α) (α 12) x (57+2^120) →
       Pf Γ (named (targetSite α) k) 512 → Pf Γ (checkAt k (α 6)) 512 →
-      Pf Γ (named (targetSite α) l) 512 → Pf Γ (checkAt l (α 8)) 512 →
+      Pf Γ (named (targetSite α) l) 512 → FirstCheck Γ α l →
       Pf Γ (tr (targetSite α) p (three R x k) bij) (34*T) →
       (∀ {m} {Δ : List (HF.Formula m)} {f : Fin n → Fin m}, Force.extend f Γ Δ →
         ∀ J, Pf Δ (named (targetSite (f ∘ α)) J) 512 →
@@ -166,7 +176,7 @@ theorem onNames (jump : Lift (Funded.inputs ps))
     (old : Inside Γ (targetSite α) L R T)
     (sm : Inside Γ (targetSite α) (α 12) x (57+2^120))
     (nk : Pf Γ (named (targetSite α) k) 512) (ck : Pf Γ (checkAt k (α 6)) 512)
-    (nl : Pf Γ (named (targetSite α) l) 512) (cl : Pf Γ (checkAt l (α 8)) 512)
+    (nl : Pf Γ (named (targetSite α) l) 512) (cl : FirstCheck Γ α l)
     (b : Pf Γ (tr (targetSite α) p (three R x k) bij) (34*T)) :
     Pf Γ (tr (targetSite α) p (four l R x k) out) (310*T) := by
   let P := tr (targetSite α) p (four l R x k) out
@@ -178,7 +188,7 @@ theorem onNames (jump : Lift (Funded.inputs ps))
     rw [SetArithmetic.three_map] at h
     refine jump (comp e i) (u.map i) (Upper.move hi i) p R x k l
       (carryValid i vp) (carryEdge i pin) (old.map i) (sm.map i) (carry i nk)
-      (Decide.carryCheck (f:=id) i ck) (carry i nl) (Decide.carryCheck (f:=id) i cl) h ?_
+      (Decide.carryCheck (f:=id) i ck) (carry i nl) (cl.map i) h ?_
     intro m Δ f j J nj rows bj
     have a := comp i j
     have v := carryValid a vp
@@ -229,7 +239,7 @@ theorem onMembers (jump : Lift (Funded.inputs ps))
     (pin : Pf Γ (edge (targetSite α) p (α 13)) (T+10))
     (nr : Pf Γ (named (targetSite α) R) 512) (nx : Pf Γ (named (targetSite α) x) 512)
     (nk : Pf Γ (named (targetSite α) k) 512) (ck : Pf Γ (checkAt k (α 6)) 512)
-    (nl : Pf Γ (named (targetSite α) l) 512) (cl : Pf Γ (checkAt l (α 8)) 512)
+    (nl : Pf Γ (named (targetSite α) l) 512) (cl : FirstCheck Γ α l)
     (hr : Pf Γ (memAt (targetSite α) p R z) (311*T))
     (hx : Pf Γ (memAt (targetSite α) p x U) (21*T))
     (all : Pf Γ (tr (targetSite α) p (three R x k) bij) 512) :
@@ -284,7 +294,7 @@ theorem onMembers (jump : Lift (Funded.inputs ps))
   have high := Upper.move hi io
   have ans := onNames jump (comp e io) u high vt (pad tp (by decide))
     ⟨pad old'.low (by decide),pad old'.live (by decide)⟩ sm
-    (carry io nk) (Decide.carryCheck (f:=h ∘ g ∘ f) io ck) (carry io nl) (Decide.carryCheck (f:=h ∘ g ∘ f) io cl)
+    (carry io nk) (Decide.carryCheck (f:=h ∘ g ∘ f) io ck) (carry io nl) (cl.map io)
     (pad arg (by decide))
   have rel := extra C vt (carry io nl) names.flip
   have back := rel.transfer (u:=out) C.order C.congruence le_rfl

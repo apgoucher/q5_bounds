@@ -47,7 +47,7 @@ private theorem typed (x y : Idx F) :
   exact congrArg₂ Formula.iff rfl (congrArg₂ Formula.conj rfl (subst_guard top t))
 
 theorem carrySection {ι : VariableRenaming names F} {x y s t : Idx F}
-    (h : TestScope Γ ι (118 + d)) (hd : d ≤ 2)
+    (h : TestScope Γ ι (118 + d)) (hd : d ≤ 4)
     (first : Deduction Γ (edge (.fvar (ι .here)) (nm x) (nm y)) 5961 200)
     (second : Deduction Γ (edge (.fvar (ι .here)) (nm s) (nm t)) 5961 200)
     (law : Deduction Γ (sectionAt x s) 16000 200) :

@@ -36,8 +36,8 @@ theorem Box.below (b : Box Γ U h) (l : Pf Γ (.mem x U) h)
       (.all (.imp (.mem 0 x.succ) (.mem 0 U.succ)))) (h+26) :=
     (g.allE x).enlarge (of_decide_eq_true rfl) le_rfl
   have t : Pf Γ ((HF.Formula.mem y x).imp (.mem y U)) (h+29) :=
-    ((ap z l).allE y).enlarge (of_decide_eq_true rfl) (by omega)
-  exact pad (ap t k) (by omega)
+    ((Force.ap z l).allE y).enlarge (of_decide_eq_true rfl) (by omega)
+  exact Force.pad (Force.ap t k) (by omega)
 
 private theorem threeAt {u : HF.Formula (n+3)}
     (g : Pf Γ (.all (.all (.all u))) h) (x y z : Fin n) (s : depth u ≤ 64) :
@@ -53,10 +53,10 @@ theorem Box.pair (b : Box Γ U h) (l : Pf Γ (.mem x U) h)
   have t : Pf Γ ((HF.Formula.mem x U).imp ((HF.Formula.mem y U).imp
       ((ordered x y z).imp (.mem z U)))) (h+30) :=
     threeAt g x y z (of_decide_eq_true rfl)
-  exact pad (ap (ap (ap t l) k) o) (by omega)
+  exact Force.pad (Force.ap (Force.ap (Force.ap t l) k) o) (by omega)
 
 theorem Box.grow (b : Box Γ U h) (r : h ≤ d) : Box Γ U d :=
-  ⟨b.eqs,pad b.ok r,b.paid.trans r⟩
+  ⟨b.eqs,Force.pad b.ok r,b.paid.trans r⟩
 
 private theorem orMember (b : Box Γ U h) (l : Pf Γ (.mem x U) h)
     (k : Pf Γ (.mem y U) h) (a : Pf Γ (orF (.eq w x) (.eq w y)) 0) :
@@ -65,9 +65,9 @@ private theorem orMember (b : Box Γ U h) (l : Pf Γ (.mem x U) h)
   have move {v : Fin n} (t : Pf Γ (.mem v U) h) :
       Pf (.eq w v :: Γ) (.mem w U) (h+1) := by
     have E := b.eqs.push (.eq w v)
-    exact pad (ap (E.mem (E.symm (get (d:=0) List.mem_cons_self)) (E.refl U))
+    exact Force.pad (Force.ap (E.mem (E.symm (get (d:=0) List.mem_cons_self)) (E.refl U))
       (extra _ t)) (by omega)
-  exact pad (Order.orCases a (move l) (move k) (of_decide_eq_true rfl)
+  exact Force.pad (Order.orCases a (move l) (move k) (of_decide_eq_true rfl)
     (of_decide_eq_true rfl) (of_decide_eq_true rfl)) (by omega)
 
 def smallPair (U x y z : Fin n) := rel (doubleton x y z) U id
@@ -97,9 +97,9 @@ theorem doubleRead (b : Box Γ U h) (l : Pf Γ (.mem x U) h)
     have q : Pf (Q :: Λ) G (h+25) :=
       orMember (x:=x.succ) (y:=y.succ) (w:=0) (b.map (i Q)) (carry (i Q) l)
         (carry (i Q) k) (get List.mem_cons_self)
-    have a := ap ((ap (extra P u) p).left (of_decide_eq_true rfl))
+    have a := Force.ap ((Force.ap (extra P u) p).left (of_decide_eq_true rfl))
       (get (d:=0) List.mem_cons_self)
-    have c := ap ((ap (extra Q u) q).right (of_decide_eq_true rfl))
+    have c := Force.ap ((Force.ap (extra Q u) q).right (of_decide_eq_true rfl))
       (get (d:=0) List.mem_cons_self)
     have a' : Pf Λ (P.imp Q) (h+60) := a.impI.enlarge (of_decide_eq_true rfl) (by omega)
     have c' : Pf Λ (Q.imp P) (h+60) := c.impI.enlarge (of_decide_eq_true rfl) (by omega)
@@ -121,7 +121,7 @@ theorem freshAt {A : HF.Formula (n+1)} {Ξ : List (HF.Formula (n+1))}
       obtain rfl := List.mem_singleton.mp i
       exact List.mem_cons_self
     · simp only [price,K,G,depth]; omega
-  have w := ap (ap r (extra _ a)) (extra _ t)
+  have w := Force.ap (Force.ap r (extra _ a)) (extra _ t)
   apply w.impI.enlarge _ (by omega)
   simp only [price,K,depth,depth_rename,Z,G]; omega
 
@@ -151,8 +151,8 @@ theorem combine {P Q A B : HF.Formula n} (d : depth P ≤ 64) (e : depth Q ≤ 6
   let Z := andF P Q
   have t : Pf (Z :: Γ) (andF P Q) 0 := get List.mem_cons_self
   have k : price (andF P Q) ≤ K := by simp only [price,K,depth_and]; omega
-  have l := ap (extra Z x) (t.left k)
-  have u := ap (extra Z y) (t.right k)
+  have l := Force.ap (extra Z x) (t.left k)
+  have u := Force.ap (extra Z y) (t.right k)
   have a := l.andI u (by simp only [price,K,depth_and]; omega)
   apply a.impI.enlarge _ (by omega)
   simp only [price,K,depth,depth_and,Z]; omega

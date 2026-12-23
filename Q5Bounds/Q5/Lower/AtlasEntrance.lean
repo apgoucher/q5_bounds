@@ -1,37 +1,40 @@
--- The short initial line is adapted from hzyhhzy/laver-table-results,
--- LaverLowerBounds/ShortInitialization.lean.
+-- Adapted from hzyhhzy/laver-table-results, LaverLowerBounds/ShortInitialization.lean
+-- and the two-superhuge construction.
 import Q5Bounds.Q5.Lower.AtlasTerms
+import Q5Bounds.Q5.Lower.Lift
 
 namespace Q5Bounds.FiniteTable
 
-/-- A 16-line (0;1;K(4)), with K=j_11, entirely inside the finite cap. -/
-theorem short_initial_line (family : BinaryFamily) (m : Nat)
-    (hm : PeriodAtLeast32 (family m)) : Lined family m 0 16 1 (act family m 11 4) := by
-  have h9 : 9 ≤ m := Nat.le_of_lt (threshold_gt_nine family m hm)
-  have sig1 : signature m 1 = 0 := signature_from_nine m 1 0 h9 (by decide) (by decide)
-  have sig2 : signature m 2 = 1 := signature_from_nine m 2 1 h9 (by decide) (by decide)
-  have sig3 : signature m 3 = 0 := signature_from_nine m 3 0 h9 (by decide) (by decide)
-  have p10 := act_from_low family m 1 0 2 1 h9 (LowProducts.v1_1 (family 9)) (by decide) (by decide)
-  have p11 := act_from_low family m 1 1 12 2 h9 (LowProducts.v1_2 (family 9)) (by decide) (by decide)
-  have p30 := act_from_low family m 3 0 4 2 h9 ((family 9).mul_one 3) (by decide) (by decide)
-  have p32 := act_from_low family m 3 2 464 4 h9 (LowProducts.v3_4 (family 9)) (by decide) (by decide)
-  have p21 : act family m 2 1 = 2 := by
-    simpa only [p10, p11] using next_small family m 1 0 h9 (by decide)
-  have p22 := act_from_low family m 2 2 304 4 h9 (LowProducts.v2_4 (family 9)) (by decide) (by decide)
-  have k0 := act_from_low family m 11 0 12 2 h9 (LowProducts.v11_1 (family 9)) (by decide) (by decide)
-  have k1 := act_from_low family m 11 1 496 4 h9 (LowProducts.v11_2 (family 9)) (by decide) (by decide)
-  have one : Lined family m 0 1 1 2 :=
-    .cons 1 sig1 p10 p11 (by decide) (.nil (by omega))
-  have two : Lined family m 0 2 1 4 :=
-    .cons 1 sig1 p10 p11 (by decide)
-      (.cons 3 sig3 p30 p32 (by decide) (.nil (by omega)))
-  have middle : Lined family m 1 1 2 4 :=
-    .cons 2 sig2 p21 p22 (by decide) (.nil (by omega))
-  have high := two.map 11 ((fanSeed family m hm).points.below (i := 5) (by decide))
-  rw [k0, k1] at high
-  have four := middle.multiply high (by decide : 1 < 2)
-  have sixteen := one.multiply four (by decide : 0 < 1)
-  exact sixteen
+/-- Two links become eight by mapping along 13, then 2048 by mapping
+along (11 ⋆ 3) ⋆ 1. The last point is strictly below θ₅ = 11[4]. -/
+theorem short_initial_line (A : BinaryFamily) (m : Nat) (hm : PeriodAtLeast32 (A m)) :
+    Lined A m 0 2048 1 (act A m 11 3) := by
+  have l := Q5.Lower.liftRows hm
+  have sig1 := signature_from_nine m 1 0 l.large (by decide) (by decide)
+  have sig3 := signature_from_nine m 3 0 l.large (by decide) (by decide)
+  have h9 := l.large
+  have two : Lined A m 0 2 1 4 :=
+    .cons 1 sig1 l.j0 l.j1 (by decide)
+      (.cons 3 sig3 l.a30 l.a32 (by decide) (.nil (by omega)))
+  have h5 : act A m 11 4 < m := (fanSeed A m hm).points.below (i := 5) (by decide)
+  have a131 := act_from_low A m 13 1 496 4 h9 (LowProducts.v13_2 (A 9)) (by decide) (by decide)
+  have mid := two.map 13 (by rw [l.a134]; exact Nat.lt_trans l.mu_lt h5)
+  rw [l.a130, a131, l.a134] at mid
+  have eight : Lined A m 0 8 1 (act A m 7 2) := two.multiply mid (by decide)
+  let F := (A m).mul 11 3
+  have sigF : signature m F = 2 := by unfold F; rw [signature_mul, sig3, l.k0]
+  have f0 := fixes_below_signature A m F 0 (by omega)
+  have f1 := fixes_below_signature A m F 1 (by omega)
+  have f2 : act A m F 2 = act A m 7 2 := (application_at A m 11 3 l.k0 l.a30).trans l.k2
+  have f4 := application_at A m 11 3 l.k1 l.a31
+  have w0 := (application_at A m F 1 f0 l.j0).trans f1
+  have w1 := (application_at A m F 1 f1 l.j1).trans f2
+  have w2 := (application_at A m F 1 f2 l.j2).trans f4
+  have high := eight.map ((A m).mul F 1) (by
+    rw [w2]
+    exact Nat.lt_trans (act_strict_below_cap A m 11 3 4 (by decide) h5) h5)
+  rw [w0,w1,w2] at high
+  exact eight.multiply high (by decide : 0 < 1)
 
 /-- Multiplication leaves the initial line in place. Track the tail
 separately so that even after doubling its first vertex stays fixed. -/
@@ -56,18 +59,11 @@ theorem Lined.multiply_tail {A : BinaryFamily} {m r a x b c t u : Nat}
       omega] at extended
     exact extended
 
-theorem entrance_actor (A : BinaryFamily) (m : Nat) (hm : PeriodAtLeast32 (A m)) :
-    ∃ f, signature m f = 0 ∧ act A m f 0 = 4 ∧ act A m f 1 = theta A m 5 ∧
-      act A m f (theta A m 5) = theta A m 6 := by
-  let s := fanSeed A m hm
-  have hd := s.termData
-  exact ⟨s.f, hd.f_signature, hd.f0, hd.f1, hd.f5⟩
-
-/-- Start with the link 4 → θ₅ at root 2. Each of the 16 links of the
-image under f doubles the preceding line. Removing the original link
-gives a line on [θ₅, θ₆], wholly above μ. -/
+set_option exponentiation.threshold 2048 in
+/-- Each link of the image under f doubles the preceding line. Removing
+the original link 4 → θ₅ leaves 2^2048-1 links above μ and below θ₆. -/
 theorem entrance_line (A : BinaryFamily) (m : Nat) (hm : PeriodAtLeast32 (A m)) :
-    Lined A m 2 65535 (theta A m 5) (theta A m 6) := by
+    ∃ y, Lined A m 2 (1 * 2^2048-1) (theta A m 5) y ∧ y < theta A m 6 := by
   let s := fanSeed A m hm
   have hd := s.termData
   have h5 : theta A m 5 < m := s.points.below (i := 5) (by decide)
@@ -75,10 +71,16 @@ theorem entrance_line (A : BinaryFamily) (m : Nat) (hm : PeriodAtLeast32 (A m)) 
   have h45 : 4 < theta A m 5 := s.points.strict (i := 3) (j := 5) (by decide) (by decide)
   have first : Lined A m 2 1 4 (theta A m 5) :=
     .cons s.e hd.e_signature hd.e2 hd.e3 h45 (.nil h5)
-  obtain ⟨f, _, f0, f1, f5⟩ := entrance_actor A m hm
-  have low : Lined A m 0 16 1 (theta A m 5) := short_initial_line A m hm
-  have high := low.map f (by rwa [f5])
-  rw [f0, f1, f5] at high
-  exact Lined.multiply_tail (t := 0) first (.nil h5) high (by decide)
+  let f := s.f
+  have f0 : act A m f 0 = 4 := hd.f0
+  have f1 : act A m f 1 = theta A m 5 := hd.f1
+  have f5 : act A m f (theta A m 5) = theta A m 6 := hd.f5
+  have low := short_initial_line A m hm
+  have less : act A m 11 3 < theta A m 5 := act_strict_below_cap A m 11 3 4 (by decide) h5
+  have upper := act_strict_below_cap A m f _ _ less (by rw [f5]; exact h6)
+  rw [f5] at upper
+  have high := low.map f (Nat.lt_trans upper h6)
+  rw [f0, f1] at high
+  exact ⟨_, Lined.multiply_tail (t := 0) first (.nil h5) high (by decide), upper⟩
 
 end Q5Bounds.FiniteTable

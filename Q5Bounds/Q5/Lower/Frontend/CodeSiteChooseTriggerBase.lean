@@ -9,37 +9,24 @@ namespace Q5Bounds.Frontend.SetProof.Prepared.Bearing.HeadSite.Five.Mixing
 open Q5Bounds.Q5.Lower
 open LaverWA0 VonNeumannArithmetic
 open CodeInduction CodeInduction.ForcedFinish
-open SetArithmetic (rename two three)
 open GraphKit
-open Force (Pf get carry pad ap)
-open private Line.rename_comp Line.rename_and Line.rename_ex Line.rename_number
-  from Q5Bounds.Q5.Lower.Frontend.CodeLineTheory
+open Force (Pf get pad)
 open Q5Bounds.Frontend.SetProof.Order
 open Order.Compose
 open Q5Bounds.Theory (ordinalFormula)
 variable {n m d : Nat} {Γ : List (HF.Formula n)} {Δ : List (HF.Formula m)}
   {Ω : List (HF.Formula 1)} {f : Fin 19 → Fin n} {b x c L N : Fin n}
 
-open Q5Bounds.Choice.SetForcing.Term (rowF hasF unionF)
-open Q5Bounds.Choice.SetForcing.Certificate (tripleF)
-open GraphKit.Orders (stepF dep_fire inLevelF cutF dep_cut)
+open GraphKit.Orders (stepF inLevelF cutF dep_cut)
 open Q5Bounds.Frontend.SetProof.Decide
-open Atoms.Equation (Unions)
-open private Q5Bounds.Choice.SetForcing.Term.fireF from Q5Bounds.Choice.TermTest
-local notation "fires" => Q5Bounds.Choice.SetForcing.Term.fireF
 variable {M V H B D η e w τ i p y a δ T g t ρ U C : Fin n} {Q : HF.Formula n}
 
-open GraphKit.Orders (coordinateF dep_coord dep_in regularF dep_step dep_con)
+open GraphKit.Orders (regularF)
 open PinBuild
 variable {s r j u h X q z Y W : Fin n}
-open private Five.inRank Five.fixedLow Five.gaps from Q5Bounds.Q5.Lower.Frontend.CodeSiteChooseRight
-open private Five.currentPair from Q5Bounds.Q5.Lower.Frontend.CodeSiteChooseMono
-
-open Q5Bounds.Choice.SetForcing.Term (consistentF)
-open GraphKit.Orders (limitStage)
+open private Five.inRank Five.fixedLow from Q5Bounds.Q5.Lower.Frontend.CodeSiteChooseRight
 
 open private sendCons from Q5Bounds.Q5.Lower.Frontend.CodeSiteChooseTriggerRows
-open private introduceTest from Q5Bounds.Q5.Lower.Frontend.CodeComposeTrigger
 open private Decide.NameChild.existsLevel from Q5Bounds.Q5.Lower.Frontend.CodeNameChildLevel
 
 variable {o : Fin n}

@@ -56,14 +56,14 @@ private theorem supplyValue (x : Fin n) (live : Pf Γ (.mem x U) 8500)
     rw [depth_and,depth]
     omega))
 
-private theorem atZero (A : Base Γ) (live : Pf Γ (.mem h U) 8192) (z : Pf Γ (empty i) 0) :
+private theorem shiftAtZero (A : Base Γ) (live : Pf Γ (.mem h U) 8192) (z : Pf Γ (empty i) 0) :
     Pf Γ (output U T τ h i) 9000 := by
   refine supplyValue h (pad live (by decide)) ?_
   have a := z.andI (Order.AtRank.refl (by decide) A.eq h) (of_decide_eq_true rfl)
   apply pad _ (show 24+2+13 ≤ 512 by decide)
   exact Fits.left _ (Rejection.Trail.done a) ((shiftTight T τ h i h).trans (by decide))
 
-private theorem atNext {j : Fin n} (nj : Pf Γ (number j) 0)
+private theorem shiftAtNext {j : Fin n} (nj : Pf Γ (number j) 0)
     (s : Pf Γ (successor j i) 0) (tag : Pf Γ (tagged 1 a j) 0)
     (v : Pf Γ (tripleF T a τ x) 0) :
     Pf Γ (shiftValue T τ h i x) 512 := by

@@ -102,7 +102,7 @@ theorem tagDepth : depth tag ≤ 800 := by
 
 theorem responseDepth : depth response ≤ 800 := by
   rw [responseEq,Children.answer,depth_rename]
-  decide +kernel
+  exact Line.satDepth
 
 private theorem casesAt {p q : HF.Formula n}
     (hp : depth p ≤ 800) (hq : depth q ≤ 800)

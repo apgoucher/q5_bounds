@@ -167,7 +167,7 @@ private theorem safeAtStart : Deduction start (hereditary (safe base)) 16000 141
     refine ⟨Proof.hereditaryInduction _,?_,?_⟩
     · apply (rank_hereditaryInduction _).trans
       have r := safeRank base
-      have l : base.length = 9 := rfl
+      have l : base.length ≤ 32 := by decide +kernel
       omega
     · rw [height_hereditaryInduction]
       decide +kernel

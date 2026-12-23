@@ -50,7 +50,7 @@ private theorem join {P Q : Form frame} (a : Paid P d) (b : Paid Q h) :
 structure Boundary : Prop where
   below : D scope (mem kappa (arrive W)) (ceiling+2000)
   high : D scope (mem lambda (arrive R)) (ceiling+2000)
-  edge : D scope (J (arrive E) kappa lambda) (ceiling+2000)
+  edge : D scope (Stored.J2 (arrive E) kappa lambda) (ceiling+2000)
 
 structure SegmentFacts : Prop where
   cut : D scope (boundLaw (arrive W) lambda) ceiling

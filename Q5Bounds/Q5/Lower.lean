@@ -205,14 +205,15 @@ theorem bounded_reflection : ReflectionProof :=
 
 /-- The table funds the same source deduction for all numerical requests. -/
 theorem q5_witness_limit (h : ∃ d, 32 ≤ period d 1) :
-    WitnessBound ZFCsuperhuge (q5 h) symbolLimit :=
+    WitnessBound ZFCsuperTwo (q5 h) symbolLimit :=
   Frontend.Source.Forcing.Realize.Critical.positive (k:=decoderBudget+101)
     h decoder_fits bounded_reflection
 
+set_option exponentiation.threshold 2048 in
 /-- Every proof of the specified size supplies a standard witness below
 the first index where the period reaches 32. -/
 theorem q5_witness_bound (h : ∃ d, 32 ≤ period d 1) :
-    WitnessBound ZFCsuperhuge (q5 h) (Hierarchy.fastEpsilon 120) :=
+    WitnessBound ZFCsuperTwo (q5 h) (Hierarchy.fastEpsilon (2^2046)) :=
   WitnessBound.mono (q5_witness_limit h) le_rfl epsilon_le_limit
 
 end Q5Bounds.Q5

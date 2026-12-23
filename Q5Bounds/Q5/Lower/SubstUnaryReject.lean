@@ -10,7 +10,7 @@ open CodePair (join join_eq)
 open Coding (pair)
 open LineCode (formula term)
 open ProofCode (tree)
-open private header logicalTag from Q5Bounds.Q5.Lower.RejectRule
+open private Q5Bounds.Q5.Lower.MatrixEval.RejectPath.header Q5Bounds.Q5.Lower.MatrixEval.RejectPath.logicalTag from Q5Bounds.Q5.Lower.RejectRule
 
 variable {T : Theory lang} {L h k u f n v x y a l : Nat}
 
@@ -23,7 +23,7 @@ def Shape (k f n a : Nat) : Prop :=
   (k = 29 → n = f+1 ∧ a = 9) ∧ (k = 30 → a = f+1)
 
 def selectTest : P :=
-  let j := fun (a b : E) => pair a b
+  let j := fun (a b : E) => Coding.pair a b
   let h := E.var 6
   let k := E.var 7
   let u := E.var 8
@@ -76,12 +76,12 @@ theorem good_node {F : SortContext lang} {p : OpenFormula lang F}
   obtain ⟨rfl,e⟩ := e
   cases D <;> simp only [join_eq] at e <;> obtain ⟨rfl,rfl⟩ := e
   case logical_axiom ax =>
-    have := logicalTag ax
+    have := Q5Bounds.Q5.Lower.MatrixEval.RejectPath.logicalTag ax
     omega
   case modus_ponens => omega
   case theory_axiom => omega
   case forall_generalization D =>
-    obtain ⟨b,he⟩ := header D
+    obtain ⟨b,he⟩ := Q5Bounds.Q5.Lower.MatrixEval.RejectPath.header D
     rcases read with ⟨_,hp,hu,rfl⟩|⟨no,_⟩|⟨no,_⟩
     · rw [Formula.forallFreeTop,formula,join_eq,join_eq] at hp
       rw [he,join_eq,join_eq] at hu
@@ -90,7 +90,7 @@ theorem good_node {F : SortContext lang} {p : OpenFormula lang F}
       exact ⟨⟨fun _ => ⟨rfl,rfl⟩,fun e => by omega⟩,(generalize_iff _).mpr rfl,fun e => by omega⟩
     all_goals cases no
   case free_strengthening D =>
-    obtain ⟨b,he⟩ := header D
+    obtain ⟨b,he⟩ := Q5Bounds.Q5.Lower.MatrixEval.RejectPath.header D
     rcases read with ⟨no,_⟩|⟨_,hp,hu,rfl,rfl⟩|⟨no,_⟩
     · cases no
     · rw [join_eq] at hp
@@ -100,7 +100,7 @@ theorem good_node {F : SortContext lang} {p : OpenFormula lang F}
       exact ⟨⟨fun e => by omega,fun _ => rfl⟩,(strengthen_iff _).mpr rfl,fun e => by omega⟩
     · cases no
   case free_substitution D σ =>
-    obtain ⟨b,he⟩ := header D
+    obtain ⟨b,he⟩ := Q5Bounds.Q5.Lower.MatrixEval.RejectPath.header D
     rcases read with ⟨no,_⟩|⟨no,_⟩|⟨_,hp,hu⟩
     · cases no
     · cases no

@@ -19,6 +19,8 @@ open MoveGraphRadiusKey (key)
 open MoveEntryDecoder (VectorAt moved)
 open ScopeSupportFibres (Position)
 
+open private LaverWA0.MoveLive.valueHigher from Q5Bounds.Compiler.Operands
+
 variable {F U : Ctx} {Γ : Assumptions F} {c d : Raw F} {rank : Nat}
     {m V : Nat} {s : Base m V} {j : Fin (V+1)} {J G J₀ : Nat}
     {τ υ : Tuple m U} {ρ η : Actual U F} {p w q r D : Position m}
@@ -36,15 +38,13 @@ invocation with fresh raw parameters. -/
 theorem Installed.parameters (h : Installed tables s j p w q r D J G J₀)
     (small : ∀ i : Variable U .raw, Within r (τ i))
     (closed : ∀ _ : Variable U .cls, False) :
-    ∃ υ : Tuple m U, Follows (key D J) τ υ ∧ (env tables m U).live υ D := by
-  let b := fun i : Variable U .raw => h.total (small i)
-  let y : Tuple m U := fun {i} k => by
-    cases i with
-    | raw => exact (b k).choose
-    | num => exact τ k
-    | cls => exact (closed k).elim
-  have ok : Follows (key D J) τ y := ⟨fun i => (b i).choose_spec.1,fun i => rfl,closed⟩
-  exact ⟨y,ok,ok.below (Nat.lt_of_le_of_lt
+    ∃ υ : Tuple m U, Follows (key D G) τ υ ∧ (env tables m U).live υ D := by
+  have ok : Follows (key D G) τ τ := by
+    refine ⟨?_,fun _ => rfl,closed⟩
+    intro i
+    exact ⟨G,rfl,((small i).fix G h.relay.compare.fixes).symm,
+      fun _ => LaverWA0.MoveLive.valueHigher (small i) h.window.rd.le⟩
+  exact ⟨τ,ok,ok.below (Nat.lt_of_le_of_lt
     (h.live.le.trans ((s.rows 0).trans s.bounded)) s.inside)⟩
 
 def graphContext (j : Fin (V+1)) (rank : Nat) (c d : Raw F) (u : ClearArgs ρ)
@@ -82,7 +82,7 @@ private theorem there (P : Form (.raw::U)) (u : ClearArgs ρ) (v : ClearArgs η)
   obtain ⟨a,_,rfl,proof,_⟩ := rest.uncons
   let R : Form U := P.existsFreeTop Kind.raw
   refine Checked.shuffle (ys := [k,a]) rfl ?_
-  exact h.relay.forward R reach ag keep (keep.convert proof (read_inst R ρ u x))
+  exact h.relay.back.forward R reach ag keep (keep.convert proof (read_inst R ρ u x))
     (keep.convert caller (.kont (read_inst R η v x)))
 
 private theorem middle (P : Form (.raw::U)) (u : ClearArgs ρ) (v : ClearArgs η)

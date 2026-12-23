@@ -16,7 +16,7 @@ open private Line.rename_comp Line.rename_and
 
 open private bounds from Q5Bounds.Q5.Lower.Frontend.ForcingHeadSiteDC
 open private Paid Paid.mk Paid.pf Paid.split from Q5Bounds.Q5.Lower.Frontend.CodePrepared
-open private Part both one from Q5Bounds.Q5.Lower.Frontend.CodePreparedPack
+open private Prepared.Part Prepared.both Prepared.one from Q5Bounds.Q5.Lower.Frontend.CodePreparedPack
 open Pin (P)
 namespace Five
 variable {n m : Nat} {Γ : List (HF.Formula n)} {Δ : List (HF.Formula m)}
@@ -94,10 +94,10 @@ theorem All.pins (h : All Γ f) : Pin.Tables Γ (slots f d q N z) :=
 theorem All.lastSets (h : All Γ f)
     (names : Pf Γ (rename (two N (f 16)) NameTests.nameSet) (P-48)) :
     Pf Γ (rename (Pin.fields (slots f d q N z)) terminal) P := by
-  have a : Part Γ (rename (Pin.fields (slots f d q N z)) terminal) (P-48) 48 := by
+  have a : Prepared.Part Γ (rename (Pin.fields (slots f d q N z)) terminal) (P-48) 48 := by
     simp only [terminal,Line.rename_and,Line.rename_comp,SetArithmetic.two_map]
-    exact both (one (pad h.b.carrier (by decide)))
-      (both (one (pad h.b.order (by decide))) (one names))
+    exact Prepared.both (Prepared.one (pad h.b.carrier (by decide)))
+      (Prepared.both (Prepared.one (pad h.b.order (by decide))) (Prepared.one names))
   exact pad (a (by rw [price,depth_rename]; exact
     (Nat.add_le_add_left (Nat.mul_le_mul_left 4 terminalDepth) 24).trans (by decide))) (by decide)
 

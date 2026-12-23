@@ -71,8 +71,8 @@ theorem domain (fn : Pf Γ (functional E) 0) (edge : Pf Γ (entry E U W) 1200)
     (carry i fn) (carry i edge) (renLaw (f:=Fin.succ ∘ Fin.succ) _ i relate)
     (renLaw (f:=Fin.succ ∘ Fin.succ) _ i subsets)
     (carry b sub) (get List.mem_cons_self)
-  have proof : Goal Ξ (rename Fin.succ Q) 1512 := by
-    refine Goal.witness (d:=1500) 0 ?_
+  have proof : Order.Compose.Goal Ξ (rename Fin.succ Q) 1512 := by
+    refine Order.Compose.Goal.witness (d:=1500) 0 ?_
     exact done grant
   have ready := hit.elim (p:=Q) proof
   exact pad (ready.imp.all (of_decide_eq_true rfl)) (by decide)

@@ -1,3 +1,5 @@
+import Q5Bounds.Q5.Lower.Two.Dual
+import Q5Bounds.Q5.Lower.Two.Diagram
 import Q5Bounds.Q5.Lower.ReserveInstall
 import Q5Bounds.Q5.Lower.Relay
 import Q5Bounds.Q5.Lower.Epsilon
@@ -30,9 +32,11 @@ structure Window (A : BinaryFamily) (p w q r D : Position m) (J J₀ : Nat) : Pr
   wq : w < q
   qr : q < r
   first : ScopeSupportFibres.move A m J p = q
-  second : ScopeSupportFibres.move A m J w = r
-  next : r < ScopeSupportFibres.move A m J q
-  inside : ScopeSupportFibres.move A m J q < D
+  mid : q < ScopeSupportFibres.move A m J w
+  step : ScopeSupportFibres.move A m J w < ScopeSupportFibres.move A m J q
+  finish : ScopeSupportFibres.move A m J q < r
+  second : ScopeSupportFibres.move A m J (ScopeSupportFibres.move A m J w) = r
+  rd : r < D
   old : ScopeSupportFibres.move A m J₀ r = D
   agrees : congruent m D.val J J₀
 
@@ -43,13 +47,14 @@ theorem Window.keep (h : Window A p w q r D J J₀)
   have strict {x y : Position m} (xy : x < y) (yd : y ≤ D) :=
     (through_gap_iff A fs xy).2 (Nat.lt_of_le_of_lt (through_mono A fs (xy.le.trans yd)) room)
   refine ⟨MoveDecodedReserve.signatureAfter fs J _ h.crit,
-    strict h.pw (h.wq.trans (h.qr.trans (h.next.trans h.inside))).le,
-    strict h.wq (h.qr.trans (h.next.trans h.inside)).le,
-    strict h.qr (h.next.trans h.inside).le, ?_, ?_, ?_, ?_, ?_, ?_⟩
+    strict h.pw (h.wq.trans (h.qr.trans h.rd)).le,
+    strict h.wq (h.qr.trans h.rd).le,
+    strict h.qr h.rd.le, ?_, ?_, ?_, ?_, ?_, strict h.rd le_rfl, ?_, ?_⟩
   · rw [square,h.first]
-  · rw [square,h.second]
-  · rw [square]; exact strict h.next h.inside.le
-  · rw [square]; exact strict h.inside le_rfl
+  · rw [square]; exact strict h.mid (h.step.trans (h.finish.trans h.rd)).le
+  · rw [square,square]; exact strict h.step (h.finish.trans h.rd).le
+  · rw [square]; exact strict h.finish h.rd.le
+  · rw [square,square,h.second]
   · rw [square,h.old]
   · clear room strict
     induction fs with
@@ -77,30 +82,33 @@ theorem Window.push (h : Window A p w q r D J J₀) (crit : D.val ≤ signature 
     Window A p w q r D ((A m).mul a J) J₀ := by
   have fixes {x : Position m} (lt : x < D) : ScopeSupportFibres.move A m a x = x :=
     Fin.ext (fixes_below_signature A m a _ (Nat.lt_of_lt_of_le lt crit))
-  have fr := fixes (h.next.trans h.inside)
-  have fq := fixes (h.qr.trans (h.next.trans h.inside))
-  have fw := fixes (h.wq.trans (h.qr.trans (h.next.trans h.inside)))
-  have fp := fixes (h.pw.trans (h.wq.trans (h.qr.trans (h.next.trans h.inside))))
+  have fr := fixes h.rd
+  have fq := fixes (h.qr.trans h.rd)
+  have fw := fixes (h.wq.trans (h.qr.trans h.rd))
+  have fp := fixes (h.pw.trans (h.wq.trans (h.qr.trans h.rd)))
+  have fmid := fixes (h.step.trans (h.finish.trans h.rd))
+  have fend := fixes (h.finish.trans h.rd)
   have eq (x : Position m) (fix : ScopeSupportFibres.move A m a x = x) :
       ScopeSupportFibres.move A m ((A m).mul a J) x = ScopeSupportFibres.move A m a (ScopeSupportFibres.move A m J x) := by
     have u := square A [a] J x
     change ScopeSupportFibres.move A m ((A m).mul a J) (ScopeSupportFibres.move A m a x) = _ at u
     rwa [fix] at u
-  refine ⟨?_,h.pw,h.wq,h.qr,?_,?_,?_,?_,h.old,
+  refine ⟨?_,h.pw,h.wq,h.qr,?_,?_,?_,?_,?_,h.rd,h.old,
     congruent_trans (congruent_lower (app_critical A m a J) crit) h.agrees⟩
   · rw [signature_mul, h.crit]; exact congrArg Fin.val fp
   · rw [eq p fp,h.first,fq]
-  · rw [eq w fw,h.second,fr]
-  · rw [eq q fq,fixes h.inside]; exact h.next
-  · rw [eq q fq,fixes h.inside]; exact h.inside
+  · rw [eq w fw,fmid]; exact h.mid
+  · rw [eq w fw,fmid,eq q fq,fend]; exact h.step
+  · rw [eq q fq,fend]; exact h.finish
+  · rw [eq w fw,fmid,eq _ fmid,h.second,fr]
 
 /-- Give row j a spare predecessor, retaining the other coordinates
 and the final budget point. -/
-theorem initialise (input : LiftData A m (last V d + 1) j.val) (lo : 2 ≤ j.val) :
+theorem initialise (input : Two.Diagram A m (last V d + 1) j.val) (lo : 2 ≤ j.val) :
     ∃ (s : Base m V) (p w q r : Position m) (J G : Nat),
       Reserve A d s ∧ Window A p w q r (s.coords 0) J J ∧
-      Relay A s j (s.coords 0) J G := by
-  obtain ⟨z,J,G,w,q,r,g,crit,first,second,pw,wq,qr,rq,qd,rd,gsig,agree⟩ := input
+      Dual A s j r (s.coords 0) J G := by
+  obtain ⟨z,w,q,u,v,r,J,G,g,pw,wq,qu,uv,vr,rz,crit,first,mid,step,second,gsig,jump,rd,agree⟩ := input
   let skip (i : Nat) := if i < j.val then i else i+1
   have inc {i k : Nat} (ik : i < k) (_ : k ≤ last V d) : skip i < skip k := by
     unfold skip; split <;> split <;> omega
@@ -111,27 +119,48 @@ theorem initialise (input : LiftData A m (last V d + 1) j.val) (lo : 2 ≤ j.val
   have row (i) : (s.coords i).val = z (skip i.val) := rfl
   have zero : (s.coords 0).val = z 0 := by rw [row]; exact congrArg z (if_pos (by change 0 < j.val; omega))
   have cap := g.live (i := 0) (Nat.zero_le _)
-  rw [rd] at qd
   let P : Position m := ⟨0,by omega⟩
   let W : Position m := ⟨w,by omega⟩
   let Q : Position m := ⟨q,by omega⟩
   let R : Position m := ⟨r,by omega⟩
-  refine ⟨s,P,W,Q,R,J,G,selected.reserve,
-    ⟨crit,pw,wq,qr,Fin.ext first,Fin.ext second,rq,?_,Fin.ext (rd.trans zero.symm),congruent_refl ..⟩,
-    ⟨le_rfl,by rw [zero,gsig],?_⟩⟩
-  · exact qd.trans_eq zero.symm
-  · let b : Position m := ⟨z j.val,Nat.lt_succ_of_lt (g.live (by omega))⟩
-    refine ⟨b,?_,?_⟩
-    · change z j.val < z (skip j.val)
-      exact g.strict (by simp [skip]) (by simp [skip]; omega)
-    · intro i hi
-      have eq : (s.coords i).val = z i.val := by rw [row]; exact congrArg z (if_pos hi)
-      obtain ⟨same,lt⟩ := agree i.val hi
-      refine ⟨Fin.ext ?_, ?_⟩
-      · change act A m J (s.coords i).val = act A m G (s.coords i).val
-        rwa [eq]
-      · change act A m G (s.coords i).val < z j.val
-        rwa [eq]
+  have rsmall : R < s.coords 0 := Fin.lt_def.mpr (lt_of_lt_of_eq rz zero.symm)
+  have win : Window A P W Q R (s.coords 0) J J := by
+    refine ⟨crit,pw,wq,qu.trans (uv.trans vr),Fin.ext first,?_,?_,?_,?_,rsmall,
+        Fin.ext (rd.trans zero.symm),congruent_refl ..⟩
+    · change q < act A m J w
+      rwa [mid]
+    · change act A m J w < act A m J q
+      rwa [mid,step]
+    · change act A m J q < r
+      rwa [step]
+    · apply Fin.ext
+      change act A m J (act A m J w) = r
+      rwa [mid]
+  let b : Position m := ⟨z j.val,Nat.lt_succ_of_lt (g.live (by omega))⟩
+  have small : b < s.coords j := by
+    change z j.val < z (skip j.val)
+    exact g.strict (by simp [skip]) (by simp [skip]; omega)
+  have common (i : Fin (V+1)) (hi : i < j) :
+      ScopeSupportFibres.move A m ((A m).mul G J) (s.coords i) = ScopeSupportFibres.move A m G (s.coords i) ∧
+      ScopeSupportFibres.move A m ((A m).mul G G) (s.coords i) = ScopeSupportFibres.move A m G (s.coords i) ∧
+      ScopeSupportFibres.move A m G (s.coords i) < b := by
+    have eq : (s.coords i).val = z i.val := by rw [row]; exact congrArg z (if_pos hi)
+    obtain ⟨X,Y,lt⟩ := agree i.val hi
+    refine ⟨Fin.ext ?_,Fin.ext ?_,?_⟩
+    · change act A m ((A m).mul G J) (s.coords i).val = act A m G (s.coords i).val
+      rwa [eq]
+    · change act A m ((A m).mul G G) (s.coords i).val = act A m G (s.coords i).val
+      rwa [eq]
+    · change act A m G (s.coords i).val < z j.val
+      rwa [eq]
+  refine ⟨s,P,W,Q,R,J,G,selected.reserve,win,⟨rsmall.le,gsig.ge,b,small,?_⟩,
+     ⟨le_rfl,?_,b,small,?_⟩,win.old.ge,?_⟩
+  · exact fun i hi => ⟨(common i hi).1,(common i hi).2.2⟩
+  · rw [signature_mul,gsig,jump,zero]
+  · intro i hi
+    obtain ⟨_,e,l⟩ := common i hi
+    exact ⟨e.symm,e.trans_lt l⟩
+  · exact (Fin.ext (jump.trans zero.symm)).ge
 
 /-- Once the first declaration has run, the graph key at the original
 radius is live, and the strong decoder and the relay use the same frame. -/
@@ -139,7 +168,7 @@ structure Installed (A : BinaryFamily) (s : Base m V) (j : Fin (V+1))
     (p w q r D : Position m) (J G J₀ : Nat) : Prop where
   live : D < s.coords 0
   window : Window A p w q r D J J₀
-  relay : Relay A s j D J G
+  relay : Dual A s j r D J G
 
 theorem Installed.keep (h : Installed A s j p w q r D J G J₀) {fs}
     (rows : Rows A fs s t j.val) :
@@ -160,19 +189,28 @@ theorem Installed.total (h : Installed A s j p w q r D J G J₀) {x : Obj m}
 /-- The active relay's private actors move with the frame, while the
 public radius of the newly issued key stays at the old frontier. -/
 theorem publish {fs} (win : Window A p w q r (s.coords 0) J J)
-    (relay : Relay A s j (s.coords 0) J G) (rows : Rows A fs s t V)
+    (relay : Dual A s j r (s.coords 0) J G) (rows : Rows A fs s t V)
     (high : ∀ a ∈ fs, (s.coords 0).val ≤ signature m a) (gap : s.coords 0 < t.coords 0) :
     Installed A t j p w q r (s.coords 0) (rebase A m fs J) (rebase A m fs G) J := by
   have newer := relay.keep (t := t) (fs := fs) fun i _ =>
     rows i (Nat.le_of_lt_succ i.isLt)
-  refine ⟨gap, ?_, gap.le, ?_, newer.margin⟩
+  refine ⟨gap, ?_, ?_⟩
   · clear rows newer
     induction fs with
     | nil => exact win
     | cons a fs ih => exact (ih fun b hb => high b (.tail _ hb)).push (high a (.head _))
-  · apply Nat.le_trans (Fin.le_def.mp gap.le)
-    rw [rows 0 (Nat.zero_le _)]
-    exact newer.fixes
+  · have fix : through A fs r = r := by
+      clear rows newer
+      induction fs with
+      | nil => rfl
+      | cons a fs ih =>
+        change ScopeSupportFibres.move A m a (through A fs r) = r
+        rw [ih (fun b hb => high b (.tail _ hb))]
+        exact Fin.ext (fixes_below_signature A m a _ (Nat.lt_of_lt_of_le win.rd (high a (.head _))))
+    rw [fix] at newer
+    apply newer.shorten
+    rw [← rows 0 (Nat.zero_le _)]
+    exact gap.le
 
 open MoveLiveNest (Strong)
 open MoveEntryDecoder (VectorAt moved)
@@ -217,7 +255,7 @@ theorem prepareAt (hm : PeriodAtLeast32 (A m)) (wide : rank+2 ≤ V) (sub : chil
     ∃ t : Base m V, Ready A t ⟨rank+2,by omega⟩ rank child d := by
   let k : Fin (V+1) := ⟨rank+2,by omega⟩
   have lo : 2 ≤ k.val := by unfold k; simp
-  have data := fundedDiagram hm cost lo (by unfold last k; simp; omega)
+  have data := Two.funded hm cost lo (by unfold last k; simp; omega)
   obtain ⟨s,p,w,q,r,J,G,funds,win,relay⟩ := initialise (j := k) data lo
   obtain ⟨t,u,a,fs,run,_,rows,key,fit,slot,_,plan,crit,_⟩ := funds.install wide sub
   exact ⟨t,run,s.coords,a,p,w,q,r,_,_,J,u,key,fit,

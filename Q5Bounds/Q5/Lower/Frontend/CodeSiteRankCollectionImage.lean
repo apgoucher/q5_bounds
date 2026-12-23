@@ -45,8 +45,22 @@ variable {n d : Nat} {Γ : List (HF.Formula n)} {Ω : List (HF.Formula 1)}
 
 attribute [local irreducible] Force.tr memAt
 
-def middle (α : Fin 19 → Fin n) (L : Fin n) (j : Fin 19) :=
-  if j = 6 then α 8 else if j = 12 then L else α j
+def middle (α : Fin 19 → Fin n) (L θ : Fin n) (j : Fin 19) :=
+  if j = 6 then θ else if j = 12 then L else α j
+
+structure MiddleAt (Γ : List (HF.Formula n)) (α : Fin 19 → Fin n)
+    (L V W M θ : Fin n) : Prop where
+  un : Universe Γ (middle α L θ) V W M
+  arrow : Pf Γ (entry (α 5) (α 6) θ) 192
+  above : Pf Γ (.mem (α 6) θ) 950
+
+def Middle (Γ : List (HF.Formula n)) (α : Fin 19 → Fin n) (L V W M : Fin n) : Prop :=
+  ∃ θ, MiddleAt Γ α L V W M θ
+
+theorem MiddleAt.map {m : Nat} {Δ : List (HF.Formula m)} {f : Fin n → Fin m} {θ} (u : MiddleAt Γ α L V W M θ) (i : Force.extend f Γ Δ) :
+    MiddleAt Δ (f ∘ α) (f L) (f V) (f W) (f M) (f θ) :=
+  ⟨⟨u.un.data.map i,carry i u.un.name,Decide.CheckSeparation.carryDescription i u.un.law⟩,
+    carry i u.arrow,carry i u.above⟩
 
 private theorem place {j : Fin 8 → Fin n} (a : Pf Γ (rename j anchor) 0)
     (low : Pf Γ (.mem W (j 1)) 24) :
@@ -65,13 +79,13 @@ private theorem place {j : Fin 8 → Fin n} (a : Pf Γ (rename j anchor) 0)
   have la := (Upper.positions a low).2.2.2
   exact ⟨reg,trans up h.2.2 la,trans down (Measure.Seed.Support.firstEdge a) low⟩
 
-private theorem listing (e : Force.extend α (expanded (target (site Ω))) Γ)
+private theorem listing (θ : Fin n) (e : Force.extend α (expanded (target (site Ω))) Γ)
     (un : Universe Γ α U W M)
-    (reg : Pf Γ (regularF (α 8)) 24)
-    (rise : Pf Γ (.mem (α 8) (α 11)) 24)
-    (small : Pf Γ (.mem W (α 8)) 24)
+    (reg : Pf Γ (regularF θ) 24)
+    (rise : Pf Γ (.mem θ (α 11)) 24)
+    (small : Pf Γ (.mem W θ) 24)
     (go : ∀ {m} {Δ : List (HF.Formula m)} {f : Fin n → Fin m}, Force.extend f Γ Δ →
-      ∀ L V, Universe Δ (middle (f ∘ α) L) V (f W) (f M) → Pf Δ .bot d) :
+      ∀ L V, Universe Δ (middle (f ∘ α) L (f θ)) V (f W) (f M) → Pf Δ .bot d) :
     Pf Γ .bot (d+2^142+4096) := by
   let Λ := Prepared.Bearing.HeadSite.Five.initial (site Ω)
   have fr := un.data.high.below rise
@@ -79,12 +93,12 @@ private theorem listing (e : Force.extend α (expanded (target (site Ω))) Γ)
   have i := Union.opening t
   have reg' := carry i reg
   rw [Order.Compose.renReg] at reg'
-  have low : CheckRank.Frame _ (α 8).succ 0 :=
+  have low : CheckRank.Frame _ θ.succ 0 :=
     ⟨fr.ground.map i,reg',pad t.opened.pf (by decide)⟩
   have ext := comp e i
   have k := (setupLaws Λ).map (comp (Select.headExtension (setupTheory Λ)) ext)
   have u := un.data.map i
-  have h : FamilySite.Data _ ((targetSite α).map Fin.succ) W.succ (α 8).succ 0 (α 11).succ M.succ :=
+  have h : FamilySite.Data _ ((targetSite α).map Fin.succ) W.succ θ.succ 0 (α 11).succ M.succ :=
     ⟨low,u.high,carry i small,carry i rise,u.nums,u.carrier,u.names⟩
   have res := Listing.choose (q:=.bot) (d:=d) h k (setupSeparation Λ)
     ((headClosed (setupTheory Λ)).map ext) (of_decide_eq_true rfl) (by
@@ -92,36 +106,58 @@ private theorem listing (e : Force.extend α (expanded (target (site Ω))) Γ)
       exact go (comp i j) (f 0) V ⟨h.map j,live,law⟩)
   exact pad (t.elim (p:=.bot) (done res) (of_decide_eq_true rfl)) (by omega)
 
-theorem withMiddle (e : Force.extend α (expanded (target (site Ω))) Γ)
+theorem placeFirst {θ z y : Fin n}
+    (e : Force.extend α (expanded (target (site Ω))) Γ)
     (un : Universe Γ α U W M)
-    (go : ∀ {m} {Δ : List (HF.Formula m)} {f : Fin n → Fin m}, Force.extend f Γ Δ →
-      ∀ L V, Universe Δ (middle (f ∘ α) L) V (f W) (f M) → Pf Δ .bot d) :
-    Pf Γ .bot (d+2^143) := by
+    (r : Prepared.Bearing.Saddle Γ (α ∘ graphSlots) θ z y) :
+    Pf Γ (regularF θ) 512 ∧ Pf Γ (.mem θ (α 11)) 1024 ∧ Pf Γ (.mem W θ) 1024 ∧
+      Pf Γ (.mem (α 6) θ) 950 ∧ Pf Γ (.mem θ (α 8)) 1024 := by
   have a := carry e (Prepared.Bearing.HeadSite.asAnchor (Prepared.Bearing.HeadSite.full _))
   rw [Line.rename_comp] at a
   let P := rename (α ∘ graphSlots) anchor
-  let Q := regularF (α 8)
-  let R := HF.Formula.mem (α 8) (α 11)
-  let S := HF.Formula.mem W (α 8)
-  let Ξ := S :: R :: Q :: P :: Γ
-  have i : Force.extend id Γ Ξ :=
-    Atoms.EqLogic.keep fun _ h => .tail _ (.tail _ (.tail _ (.tail _ h)))
   have h : Pf (P :: Γ) P 0 := get List.mem_cons_self
-  obtain ⟨reg,rise,small⟩ := place (j:=α ∘ graphSlots) h (Order.extra P un.data.small)
-  have j := comp e i
+  obtain ⟨reg,rise,_⟩ := place (j:=α ∘ graphSlots) h (Order.extra P un.data.small)
+  have t := Prepared.Bearing.stageRegular r.ls
+  have ot := Prepared.Bearing.HeadSite.PinBuild.ordinal t
+  have o := Prepared.Bearing.HeadSite.PinBuild.ordinal reg
+  have lt := (trans o (Order.extra P r.yt) (Order.extra P r.ly)).inlineProof a
+  have top := Order.Compose.ordOfReg un.data.high.reg
+  have k := trans ot r.zl r.kz
+  exact ⟨t,pad (trans top (rise.inlineProof a) lt) (by decide),
+    pad (trans ot k un.data.small) (by decide),pad k (by decide),pad lt (by decide)⟩
+
+theorem withMiddle (e : Force.extend α (expanded (target (site Ω))) Γ)
+    (un : Universe Γ α U W M)
+    (go : ∀ {m} {Δ : List (HF.Formula m)} {f : Fin n → Fin m}, Force.extend f Γ Δ →
+      ∀ L V, Middle Δ (f ∘ α) L V (f W) (f M) → Pf Δ .bot d) :
+    Pf Γ .bot (d+2^143) := by
+  refine pad (Prepared.Bearing.withExpandedSaddle (d:=d+2^142+12000) e ?_) (by omega)
+  intro m Δ f i θ z y saddle
   have t := un.map i
-  have r := listing (d:=d) (α:=α) j t (get (.tail _ (.tail _ List.mem_cons_self)))
+  have u := comp e i
+  obtain ⟨reg,rise,small,kl,_⟩ := placeFirst u t saddle
+  let Q := regularF θ
+  let R := HF.Formula.mem θ (f (α 11))
+  let S := HF.Formula.mem (f W) θ
+  let Ξ := S :: R :: Q :: Δ
+  have j : Force.extend id Δ Ξ :=
+    Atoms.EqLogic.keep fun _ h => .tail _ (.tail _ (.tail _ h))
+  have iu := comp u j
+  have tj := t.map j
+  have r := listing θ (d:=d) (α:=f ∘ α) iu tj
+    (get (.tail _ (.tail _ List.mem_cons_self)))
     (get (.tail _ List.mem_cons_self)) (get List.mem_cons_self) (by
-      intro m Δ f k L V v
-      exact go (comp i k) L V v)
+      intro k Θ g a L V v
+      have b := comp j a
+      exact go (comp i b) L V ⟨g θ,v,carry b saddle.low,carry b kl⟩)
   have b := r.inlineProof (Order.extra R (Order.extra Q small))
-  exact pad (((b.inlineProof (Order.extra Q rise)).inlineProof reg).inlineProof a) (by omega)
+  exact pad ((b.inlineProof (Order.extra Q rise)).inlineProof reg) (by omega)
 
 theorem memberAt (e : Force.extend α (expanded (target (site Ω))) Γ)
-    (un : Universe Γ α U W M) (mid : Universe Γ (middle α L) V W M)
+    (un : Universe Γ α U W M) (mid : Middle Γ α L V W M)
     (vp : Pf Γ (Force.valid (targetSite α) p) 512) :
     Pf Γ (memAt (targetSite α) p U V) (4*T) := by
-  have kl : Pf Γ (.mem (α 6) (α 8)) 950 := carry e (Measure.Seed.Support.groundCardEdge _)
+  obtain ⟨θ,mid,_,kl⟩ := mid
   have inside : Inside Γ (targetSite α) L U (2^243) :=
     ⟨pad (CheckRank.subsetIn un.data.low mid.data.low kl (Family.tagSubset un.law)) (by decide),
       pad un.name (by decide)⟩
@@ -142,7 +178,7 @@ def Transfer (Ω : List (HF.Formula 1)) : Prop :=
     Force.extend α (expanded (target (site Ω))) Γ →
     ∀ {U W M}, Universe Γ α U W M →
     ∀ {A H}, Universe Γ (Upper.index α A) H W M →
-    ∀ {L V}, Universe Γ (middle α L) V W M →
+    ∀ {L V}, Middle Γ α L V W M →
     ∀ p R x, Pf Γ (Force.valid (targetSite α) p) 512 →
       Pf Γ (edge (targetSite α) p (α 13)) (2*T) →
       Inside Γ (targetSite α) A R T → Inside Γ (targetSite α) (α 12) x (57+2^120) →

@@ -29,10 +29,14 @@ open Hierarchy.FirstHead (bad)
 
 private def rejection : HF.Formula 1 := (VonNeumannArithmetic.ex container).imp .bot
 
-private theorem readFailure {n} {F : Ctx} (x : Fin n) (ρ : Fin n → Raw F) :
-    ambient ((bad x).imp .bot) ρ = ambient rejection (fun _ => ρ x) := by
-  rw [ambient,bad,Local.ambientRename]
+private theorem readFailureAux {n} {F : Ctx} (x : Fin n) (ρ : Fin n → Raw F) (p : HF.Formula 1) :
+    ambient ((rename (fun _ => x) p).imp .bot) ρ = ambient (p.imp .bot) (fun _ => ρ x) := by
+  rw [ambient,Local.ambientRename]
   rfl
+
+private theorem readFailure {n} {F : Ctx} (x : Fin n) (ρ : Fin n → Raw F) :
+    ambient ((bad x).imp .bot) ρ = ambient rejection (fun _ => ρ x) :=
+  readFailureAux x ρ (VonNeumannArithmetic.ex container)
 
 private theorem finishUp {d : Nat} (b : D scope (atGraph kappa rejection) d)
     (bd : d + 4 ≤ ceiling) : Exclusion := by
@@ -46,11 +50,14 @@ private theorem arithmetic {n : Nat} (l : n ≤ 2^240) :
   unfold ceiling
   omega
 
-private theorem smallGoal : price ((bad (5 : Fin 7)).imp .bot) ≤ K := by
-  have b := Hierarchy.FirstHead.badDepth (5 : Fin 7)
+private theorem smallGoalAux (p : HF.Formula 7) (b : GraphKit.depth p ≤ 623) :
+    price (p.imp .bot) ≤ K := by
   rw [price,GraphKit.depth,GraphKit.depth]
   unfold K
   omega
+
+private theorem smallGoal : price ((bad (5 : Fin 7)).imp .bot) ≤ K :=
+  smallGoalAux _ (Hierarchy.FirstHead.badDepth _)
 
 private theorem applyBound {d : Nat} (a : D scope
     (Line.read ((bad 5).imp .bot) (nm ∘ seven)) d) (l : d + 4 ≤ ceiling) : Exclusion := by
@@ -66,9 +73,9 @@ private theorem moveUp {Θ : List (HF.Formula 7)}
 suffices. The earlier carrier and relation names play no role in this step. -/
 theorem Exclusion.ofChallenge {Φ : List (HF.Formula 7)}
     (s : Shared Φ) (cost : ∀ p ∈ Φ, price p ≤ K) (len : Φ.length ≤ 2^239)
-    (challenge : Exclusion.Challenge Φ) : Exclusion := by
-  obtain ⟨Θ,n,h,t,c,o⟩ := assembleBounded
-  refine moveUp (Shared.append (Shared.append Exclusion.paid s) t) ?_ ?_ (Exclusion.pure c o challenge)
+    (stable : Exclusion.Stable Φ) (challenge : Exclusion.Challenge Φ) : Exclusion := by
+  obtain ⟨Θ,n,h,t,c⟩ := assembleBounded
+  refine moveUp (Shared.append (Shared.append Exclusion.paid s) t) ?_ ?_ (Exclusion.pure c stable challenge)
   · intro p hp
     rcases List.mem_append.mp hp with h'|h'
     · exact (List.mem_append.mp h').elim (Exclusion.priceTests 0 p) (cost p)

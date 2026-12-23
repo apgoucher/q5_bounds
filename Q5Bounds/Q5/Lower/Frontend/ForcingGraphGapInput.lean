@@ -1,4 +1,5 @@
 import Q5Bounds.Q5.Lower.Frontend.ForcingGraphGapTests
+import Q5Bounds.Q5.Lower.Frontend.ForcingGraphDoubleRaw
 
 /-! # Inputs to the two reflections in an arbitrary scope -/
 noncomputable section
@@ -49,7 +50,7 @@ structure Input (Γ : Assumptions F) (E W R κ l L : Idx F) (d : Nat) : Prop whe
   left : D Γ (J E W R) d
   start : D Γ (mem κ W) d
   old : D Γ (mem l R) d
-  sendK : D Γ (J E κ l) d
+  sendK : D Γ (Stored.J2 E κ l) d
   stageK : D Γ (atGraph κ dcStage) d
   levelK : D Γ (levelLaw L κ) d
   fixed : D Γ (fixedLaw E L) d

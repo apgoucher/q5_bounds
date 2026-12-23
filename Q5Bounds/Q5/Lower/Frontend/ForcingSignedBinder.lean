@@ -43,10 +43,10 @@ theorem vector (a : Scope Γ e H U V h) (i : Basic)
   induction r generalizing n with
   | zero =>
     have keep : Force.extend id Γ Γ := Atoms.EqLogic.keep fun _ a => a
-    exact pad (body keep Fin.elim0 Fin.elim0 (fun j => j.elim0) (fun j => j.elim0)
+    exact Force.pad (body keep Fin.elim0 Fin.elim0 (fun j => j.elim0) (fun j => j.elim0)
       (fun j => j.elim0)) (by omega)
   | succ r ih =>
-    refine pad (withSet (d:=max h d+r*2^20) a i (links 0) (links 0) ?_) (by omega)
+    refine Force.pad (withSet (d:=max h d+r*2^20) a i (links 0) (links 0) ?_) (by omega)
     intro m Δ f j R R' edge l t
     refine ih (σ:=f ∘ σ ∘ Fin.succ) (τ:=f ∘ τ ∘ Fin.succ) (a.map j)
       (fun y => carry j (links y.succ)) ?_
@@ -72,7 +72,7 @@ private theorem sameDirection {M P Q : HF.Formula (n+1)}
   have b : Pf Ξ (M.imp P) 2 := by
     apply (t.fresh.weaken (Θ:=Ξ) (fun _ l => .tail _ l)).enlarge _ le_rfl
     simp only [price,K,depth,guard]; omega
-  have act := ap (a.weaken j) (ap b (get (d:=0) List.mem_cons_self))
+  have act := Force.ap (a.weaken j) (Force.ap b (get (d:=0) List.mem_cons_self))
   apply act.impI.allI.impI.enlarge
   · simp only [price,K,depth,H,guard]; omega
   · omega
@@ -100,7 +100,7 @@ theorem throughPair (pair : Order.pairLaw n ∈ Γ)
   refine ⟨sm,b.trans lo,?_,?_⟩
   · let j := Force.comp (Force.addContext Γ P) (Order.added M (P :: Γ))
     have t := body j 0 (get List.mem_cons_self)
-    have a := ap t.read (carry (Order.added M (P :: Γ))
+    have a := Force.ap t.read (carry (Order.added M (P :: Γ))
       (get (u:=P) (d:=0) List.mem_cons_self))
     have row : Goal (M :: (P :: Γ).map (rename Fin.succ))
         (entry A.succ y.succ x.succ) (max 0 (max h 0+1)+24+12) :=
@@ -115,7 +115,7 @@ theorem throughPair (pair : Order.pairLaw n ∈ Γ)
       ⟨get List.mem_cons_self,of_decide_eq_true rfl⟩
     have t := body j 0 u.left.pf
     have orig : Pf (point x y A :: Γ) (ex W) 0 := get List.mem_cons_self
-    have p := orig.exE (q:=P) (ap t.write u.right.pf)
+    have p := orig.exE (q:=P) (Force.ap t.write u.right.pf)
       (of_decide_eq_true rfl) (by simp only [price,K]; omega)
     apply p.impI.enlarge _ (by omega)
     simp only [price,K,depth]; omega

@@ -35,7 +35,7 @@ private theorem contradict (a : Data Γ w) (vp : Pf Γ (valid w p) 512)
   have yl := ap (ap (ap (a.here.trans s y x l) vs) yx) xl
   exact pad (ap no (putFound vs sq (putHit act yl))) (by omega)
 
-private theorem secondWitness (a : Data Γ w) (vp : Pf Γ (valid w p) 512)
+private theorem secondMemberWitness (a : Data Γ w) (vp : Pf Γ (valid w p) 512)
     (vq : Pf Γ (valid w q) 512) (vr : Pf Γ (valid w r₀) 512)
     (qp : Pf Γ (edge w q p) 512) (rq : Pf Γ (edge w r₀ q) 512)
     (xy : Pf Γ (eqAt w p x y) 512) (zt : Pf Γ (eqAt w p z t) 512)
@@ -50,14 +50,14 @@ private theorem secondWitness (a : Data Γ w) (vp : Pf Γ (valid w p) 512)
   exact contradict (a.map i) (carryValid i vp) (carryValid i vq) (carryValid i vr) vs
     (carryEdge i qp) (carryEdge i rq) sr (carryEq i xy) (carryEq i xb) bl lt (denyFound i no)
 
-private theorem firstWitness (a : Data Γ w) (vp : Pf Γ (valid w p) 512)
+private theorem firstMemberWitness (a : Data Γ w) (vp : Pf Γ (valid w p) 512)
     (vq : Pf Γ (valid w q) 512) (qp : Pf Γ (edge w q p) 512)
     (xy : Pf Γ (eqAt w p x y) 512) (zt : Pf Γ (eqAt w p z t) 512)
     (xz : Pf Γ (memAt w p x z) 512)
     (no : Pf Γ ((found w q y t).imp .bot) 512) : Pf Γ .bot (T+608) := by
   apply pad (witness (k:=T+448) xz vq qp ?_) (by unfold T; omega)
   intro m Δ f i r₀ b vr rq act xb
-  exact secondWitness (a.map i) (carryValid i vp) (carryValid i vq) vr
+  exact secondMemberWitness (a.map i) (carryValid i vp) (carryValid i vq) vr
     (carryEdge i qp) rq (carryEq i xy) (carryEq i zt) act xb (denyFound i no)
 
 private theorem meet (a : Data Γ w) (vp : Pf Γ (valid w p) 512)
@@ -65,7 +65,7 @@ private theorem meet (a : Data Γ w) (vp : Pf Γ (valid w p) 512)
     (xy : Pf Γ (eqAt w p x y) 512) (zt : Pf Γ (eqAt w p z t) 512)
     (xz : Pf Γ (memAt w p x z) 512) : Pf Γ (found w q y t) (T+624) := by
   have i := Force.addContext Γ ((found w q y t).imp .bot)
-  have h := firstWitness (a.map i) (carryValid i vp) (carryValid i vq) (carryEdge i qp)
+  have h := firstMemberWitness (a.map i) (carryValid i vp) (carryValid i vq) (carryEdge i qp)
     (carryEq i xy) (carryEq i zt) (carryMem i xz) (get List.mem_cons_self)
   apply h.impI.classical.enlarge _ (by omega)
   have b := foundDepth w q y t

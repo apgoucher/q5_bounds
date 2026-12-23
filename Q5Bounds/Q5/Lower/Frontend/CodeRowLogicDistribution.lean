@@ -71,7 +71,7 @@ theorem distribution {f : Fin 17 → Fin n}
     unfold Strong.K
     omega
   have last := Quantified.introMatrix 1 (by decide) ρ (matrix cost)
-  rw [inherited] at last
+  rw [Distribution.inherited] at last
   exact pad last (by decide)
 
 end Q5Bounds.Frontend.SetProof.Row.Rejection.Probe.Logic

@@ -25,7 +25,7 @@ open GroundMatrix.Translation (S)
 open private Force.trRename from Q5Bounds.Q5.Lower.Frontend.CodeSetForceProof
 variable {h : Nat} {i u : Fin n} {G : HF.Formula 3}
 
-private def advance (R G : HF.Formula 3) : HF.Formula 0 :=
+private def arithmeticStep (R G : HF.Formula 3) : HF.Formula 0 :=
   .all (.all (.all (.all (.all (.imp (rename (three 4 3 2) R)
     (.imp (rename (three 3 4 1) Successor.R)
       (.imp (rename (three 2 4 0) G) (rename (three 4 1 0) R))))))))
@@ -48,7 +48,7 @@ private theorem applyAdvance (s : depth R ≤ 200) (k : depth G ≤ 200)
     (L : Force.Laws Γ w) (vp : Pf Γ (Force.valid w p) T)
     (hx : Pf Γ (named w x) T) (hi : Pf Γ (named w i) T) (hu : Pf Γ (named w u) T)
     (hy : Pf Γ (named w y) T) (hz : Pf Γ (named w z) T)
-    (law : Pf Γ (tr w p Fin.elim0 (advance R G)) h)
+    (law : Pf Γ (tr w p Fin.elim0 (arithmeticStep R G)) h)
     (prev : Pf Γ (tr w p (three x i u) R) d)
     (index : Pf Γ (tr w p (three i x y) Successor.R) d)
     (last : Pf Γ (tr w p (three u x z) G) d) :

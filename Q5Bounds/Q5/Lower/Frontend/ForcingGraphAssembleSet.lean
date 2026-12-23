@@ -35,10 +35,15 @@ def heights (P : HF.Formula 1) := telescope 1 7 (rename rotate (fields P))
 
 variable {P Q : HF.Formula 1}
 
+private theorem pruneDepth {a b c d e f : HF.Formula 8}
+    (h : depth (andF a (andF b (andF c (andF d (andF e f))))) ≤ 680) :
+    depth (andF a (andF b (andF c (andF d e)))) ≤ 680 := by
+  simp only [depth_and] at h ⊢
+  omega
+
 private theorem fieldsDepth (hp : depth P ≤ 580) : depth (fields P) ≤ 680 := by
   have h := Link.graph_bound P .bot hp (by decide)
-  simp only [fields,Premise.data,depth_and] at h ⊢
-  omega
+  exact pruneDepth h
 
 theorem heightsDepth (hp : depth P ≤ 580) : depth (heights P) ≤ 701 := by
   rw [heights,telescopeDepth,depth_rename]

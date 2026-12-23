@@ -38,9 +38,9 @@ private theorem inside (b : Box Γ U h) (mx : Pf Γ (.mem x U) h) (my : Pf Γ (.
     (of_decide_eq_true rfl) (of_decide_eq_true rfl) m.write r.write
   refine ⟨of_decide_eq_true rfl,of_decide_eq_true rfl,?_,?_⟩
   · exact combine (of_decide_eq_true rfl) (of_decide_eq_true rfl)
-      (of_decide_eq_true rfl) (of_decide_eq_true rfl) (pad l.read (by omega)) v
+      (of_decide_eq_true rfl) (of_decide_eq_true rfl) (Force.pad l.read (by omega)) v
   · exact combine (of_decide_eq_true rfl) (of_decide_eq_true rfl)
-      (of_decide_eq_true rfl) (of_decide_eq_true rfl) (pad l.write (by omega)) w
+      (of_decide_eq_true rfl) (of_decide_eq_true rfl) (Force.pad l.write (by omega)) w
 
 set_option maxHeartbeats 840000 in
 theorem ordRead (b : Box Γ U h) (mx : Pf Γ (.mem x U) h) (my : Pf Γ (.mem y U) h)
@@ -65,12 +65,12 @@ theorem ordRead (b : Box Γ U h) (mx : Pf Γ (.mem x U) h) (my : Pf Γ (.mem y U
     have last := (l.right (of_decide_eq_true rfl)).right (of_decide_eq_true rfl)
     have c : Pf Ξ (.mem z.succ.succ U.succ.succ) h := carry i (extra L mz)
     have pay := b.paid
-    have ms := g.below (y:=1) c (pad (g.eqs.leftMem last) (by omega))
-    have mt := g.below (y:=0) c (pad (g.eqs.rightMem last) (by omega))
+    have ms := g.below (y:=1) c (Force.pad (g.eqs.leftMem last) (by omega))
+    have mt := g.below (y:=0) c (Force.pad (g.eqs.rightMem last) (by omega))
     have q := inside (h:=h+30) (x:=x.succ.succ) (y:=y.succ.succ) (g.grow (by omega))
-      (pad (carry i (extra L mx)) (by omega)) (pad (carry i (extra L my)) (by omega))
-      (pad c (by omega)) ms mt
-    have t : Pf Ξ B (h+231) := pad (ap q.read l) (by omega)
+      (Force.pad (carry i (extra L mx)) (by omega)) (Force.pad (carry i (extra L my)) (by omega))
+      (Force.pad c (by omega)) ms mt
+    have t : Pf Ξ B (h+231) := Force.pad (Force.ap q.read l) (by omega)
     have v := freshAt (U:=U.succ) mt t (of_decide_eq_true rfl)
     have r : Pf Λ (ex A) 0 := get List.mem_cons_self
     have one : (1 : Fin (n+2)) = (0 : Fin (n+1)).succ := by
@@ -98,7 +98,7 @@ theorem ordRead (b : Box Γ U h) (mx : Pf Γ (.mem x U) h) (my : Pf Γ (.mem y U
     have mt : Pf Ξ (.mem 0 U.succ.succ) h := get (.tail _ List.mem_cons_self)
     have q := inside (x:=x.succ.succ) (y:=y.succ.succ) (z:=z.succ.succ)
       (b.map i) (carry i mx) (carry i my) (carry i mz) ms mt
-    have t : Pf Ξ A (h+201) := pad (ap q.write (get (d:=0) List.mem_cons_self)) (by omega)
+    have t : Pf Ξ A (h+201) := Force.pad (Force.ap q.write (get (d:=0) List.mem_cons_self)) (by omega)
     have f : Pf Λ D 0 := get List.mem_cons_self
     have g := openAt (v:=ex A) f (t.exFresh (by rw [price,depth_ex]; unfold K; omega))
       (by omega) (by rw [depth_ex]; omega)

@@ -94,6 +94,11 @@ def matrix : HF.Formula 3 :=
 def branch := two start v matrix
 def natural := read (VonNeumannArithmetic.number 0) v
 
+private theorem partRank {p q : Form F}
+    (rank : formulaRank (both p (q.imp .falsum)) ≤ k) : formulaRank q ≤ k := by
+  simp only [both,formulaRank] at rank
+  omega
+
 private theorem screen (a : HF.Formula 1) (b : HF.Formula 3)
     (w : Fin 1 → Raw F)
     (rank : formulaRank (read (andF a (.imp (Line.Ground.numExists
@@ -105,9 +110,7 @@ private theorem screen (a : HF.Formula 1) (b : HF.Formula 3)
   change formulaRank (both (read a w) (q.imp .falsum)) ≤ k at rank
   apply pair rank num
   apply eliminate _ _ _ reject
-  change formulaRank q ≤ k
-  simp only [both,formulaRank] at rank
-  omega
+  exact partRank rank
 
 theorem rank : formulaRank (read Line.acceptable v) ≤ 2^254 :=
   (Line.read_rank _ _).trans ((Nat.add_le_add_left (Nat.mul_le_mul_left 4

@@ -17,7 +17,8 @@ open Force (Pf T Site tr checkAt pad Bundle)
 open Pinned (targetSite)
 open Prepared.Bearing CodeInduction
 open private Line.Ground.depth_bound from Q5Bounds.Q5.Lower.Frontend.CodeLineGround
-open Superhuge (uncountableCardinal domain)
+open Superhuge (uncountableCardinal)
+open Two (domain)
 
 variable {n h : Nat} {Γ : List (HF.Formula n)} {w : Site n}
   {p : Fin n} {ρ : Fin 7 → Fin n} {Ω : List (HF.Formula 1)} {α : Fin 19 → Fin n}
@@ -93,4 +94,3 @@ theorem rankAtHead (i : Force.extend α (HeadSite.expanded (setupTheory Ω)) Γ)
 
 end Q5Bounds.Frontend.SetProof.Measure.Seed.Support
 end
-

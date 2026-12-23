@@ -69,14 +69,15 @@ theorem withRegion (c : Initial.Context Γ E W R L Y κ l)
       Pf Δ (coordinateF σ) 0 → Pf Δ (.mem σ (f l)) 0 →
       Pf Δ (inLevelF (f x) σ) (2^200) → Pf Δ (ordinalFormula σ) 512 → Pf Δ .bot d) :
     Pf Γ .bot (max d (2^247)+2^244) := by
-  have t' : Pf Γ ((HF.Formula.mem T W).imp (.mem T Y)) 2 :=
-    (c.part.includeW.allE T).enlarge (of_decide_eq_true rfl) le_rfl
+  have t' : Pf Γ (.mem T Y) 25 := by
+    rw [← c.part.same]
+    exact Force.pad z.low (by decide)
   have w := Rho.lower (s:=Y) (u:=l) (t:=T) (c.upper.eq.push (.mem T Y))
     (Order.extra _ c.second) (Force.get List.mem_cons_self)
   have size : depth (Rho.gain T l) ≤ 430 := by
     have := Rho.rankSize T.succ 0
     simp only [Rho.gain,depth_ex,depth_and,depth]; omega
-  have g := Hit.mk (w.inlineProof (Force.ap t' z.low)) size
+  have g := Hit.mk (w.inlineProof t') size
   let P := andF (Rho.rank T.succ 0) (.mem 0 l.succ)
   have j := Order.added P Γ
   have ix := containsRange (c.map j) (paid.map j) g.opened.left.pf (carry j z.range)

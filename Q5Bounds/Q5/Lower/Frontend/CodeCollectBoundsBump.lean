@@ -23,7 +23,7 @@ open private Line.rename_and from Q5Bounds.Q5.Lower.Frontend.CodeLineTheory
 variable {n d : Nat} {Γ : List (HF.Formula n)}
   {α β θ j z : Fin n} {Q : HF.Formula n}
 
-private theorem above (e : EqEnv Γ) (r : Rise Γ α j) (o : Pf Γ (ordinalFormula z) 152)
+private theorem aboveBump (e : EqEnv Γ) (r : Rise Γ α j) (o : Pf Γ (ordinalFormula z) 152)
     (m : Pf Γ (.mem j z) 24) : Pf Γ (.mem α z) 182 := by
   cases r with
   | same => exact pad m (by decide)
@@ -50,8 +50,8 @@ private theorem pairBound (e : EqEnv Γ) (reg : Pf Γ (regularF θ) 24)
   have h := carry i (ordOfReg reg)
   rw [renOrd] at h
   have o := ordinalDown h (t:=0) a.opened.right.pf
-  have left := above (e.map i) (l.map i) o a.opened.left.pf
-  have right := above (e.map i) (r.map i) o a.opened.left.pf
+  have left := aboveBump (e.map i) (l.map i) o a.opened.left.pf
+  have right := aboveBump (e.map i) (r.map i) o a.opened.left.pf
   refine pad (a.elim (p:=ex (joint α.succ β.succ θ.succ 0)) (e:=242) ?_
     (of_decide_eq_true rfl)) (by decide)
   exact Goal.witness 0 ((done a.opened.right.pf).leftRight ((done left).leftRight (done right)))

@@ -7,7 +7,7 @@ namespace Q5Bounds.Q5.Lower.MatrixEval.RejectPath.Unary
 
 def full : P := .either combined (report TheoryCode.bad)
 
-theorem full_safe : Rejector ZFCsuperhuge full :=
+theorem full_safe : Rejector ZFCsuperTwo full :=
   combined_safe.either (rejector TheoryCode.safe)
 
 theorem full_depth : Q5Bounds.Frontend.Uniform.testDepth full = 42 := by

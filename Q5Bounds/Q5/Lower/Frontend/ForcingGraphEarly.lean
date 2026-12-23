@@ -1,7 +1,7 @@
 import Q5Bounds.Q5.Lower.Frontend.ForcingGraphGapFrame
 
 /-! # The names for the two initial sections
-The input has p ≺ w ≺ q ≺ r. The graph E and its domain R have
+The input has p ≺ image ≺ w ≺ q ≺ r. The graph E and its domain R have
 already been introduced. We add L at p followed by W at w.
 -/
 noncomputable section
@@ -26,7 +26,8 @@ def located (a c r : Idx F) := (lower a r).conj (sectionAt a c)
 
 def initialP : Idx inputScope := .there (.there (.there (.there (.there (.there .here)))))
 def initialW : Idx inputScope := .there (.there (.there (.there (.there .here))))
-def initialQ : Idx inputScope := .there (.there (.there (.there .here)))
+def initialMid : Idx inputScope := .there (.there (.there (.there .here)))
+def initialQ : Idx inputScope := .there (.there (.there (.there (.there (.there (.there .here))))))
 def initialR : Idx inputScope := .there (.there (.there .here))
 
 abbrev before := Kind.raw :: Kind.raw :: inputScope
@@ -36,6 +37,7 @@ abbrev env := Kind.raw :: afterL
 abbrev raise (a : Idx inputScope) : Idx env := up (up (up (up a)))
 abbrev p : Idx env := raise initialP
 abbrev w : Idx env := raise initialW
+abbrev midPoint : Idx env := raise initialMid
 abbrev q : Idx env := raise initialQ
 abbrev r : Idx env := raise initialR
 abbrev W : Idx env := .here

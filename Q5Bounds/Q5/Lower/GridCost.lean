@@ -6,8 +6,7 @@ import Q5Bounds.Q5.Lower.GridLine
 
 Every pair of grid steps pays for one exponentiation. Sixteen steps
 suffice for both triple exponentials, the intervening polynomial and
-the final frame overhead. The caller can leave the remaining eight
-steps unused.
+the final frame overhead.
 -/
 namespace Q5Bounds.Q5.Lower
 open FiniteTable
@@ -62,10 +61,5 @@ theorem GridSeed.price16 (g : GridSeed A m N x) (lo : 100 ≤ j) (hi : j+16 ≤ 
   cases i with
   | zero => omega
   | succ i => exact g.gap (i := i) (by omega) (by omega)
-
-theorem GridSeed.price (g : GridSeed A m N x) (lo : 100 ≤ j) (hi : j+24 ≤ N)
-    (len : L ≤ x j) (wide : V ≤ capCost L) (deep : d ≤ capCost L) :
-    last V (cutCost d 18+11) + 1 ≤ x (j+24) :=
-  (g.price16 lo (by omega) len wide deep).trans (g.mono (by omega) hi)
 
 end Q5Bounds.Q5.Lower

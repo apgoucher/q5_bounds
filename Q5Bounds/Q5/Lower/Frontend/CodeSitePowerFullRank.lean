@@ -40,7 +40,7 @@ private theorem resolve (u : Pf (P :: Γ) Q d) (v : Pf (P.imp .bot :: Γ) Q e)
   · simp only [t,price,depth,K]; omega
   · omega
 
-private theorem start (reg : Pf Γ (regularF θ) 24) : Hit Γ (ex (.mem 0 θ.succ)) 72 := by
+private theorem startFullRank (reg : Pf Γ (regularF θ) 24) : Hit Γ (ex (.mem 0 θ.succ)) 72 := by
   have h := Hit.mk reg (Order.Compose.small (regDepth ..))
   rw [regularF,GraphKit.Orders.regular,Line.rename_and] at h
   exact h.right.left
@@ -130,7 +130,7 @@ private theorem ranksAt (G : Ground Γ) (s : Pf Γ (doubleton z z t) 0)
     rw [Line.rename_ex,Line.rename_and,renRank]
     exact atRank ((G.equality.push P).map both) (carrySingle both (Order.extra P s))
       bigger.opened.right.pf good
-  · have w := start (Order.extra N reg)
+  · have w := startFullRank (Order.extra N reg)
     have j := added (.mem 0 θ.succ) (N :: Γ)
     have no : Pf (N :: Γ) (P.imp .bot) 0 := get List.mem_cons_self
     have k := carry j no
@@ -193,7 +193,7 @@ private theorem atIndex {j u v : Fin n} (E : EqEnv Γ) (s : Pf Γ (doubleton z z
 private theorem idxOf (E : EqEnv Γ) (s : Pf Γ (doubleton z z t) 0)
     (row : Pf Γ (rowF z σ i y a) 0) (ix : Pf Γ (.mem i σ) 0)
     (m : Pf Γ (.mem b θ) 24) (next : Pf Γ ((HF.Formula.mem i θ).imp (.mem i b)) 256) :
-    Goal Γ (indices t θ) 6700 := by
+    Goal Γ (Order.Compose.indices t θ) 6700 := by
   let p := hasF t.succ.succ.succ θ.succ.succ.succ 2 1 0
   have k := comp (comp (up Γ) (up _)) (added p _)
   have r := atIndex (j:=2) (u:=1) (v:=0) (θ:=θ.succ.succ.succ) (b:=b.succ.succ.succ)
@@ -205,23 +205,23 @@ private theorem idxOf (E : EqEnv Γ) (s : Pf Γ (doubleton z z t) 0)
 
 private theorem indicesAt (E : EqEnv Γ) (s : Pf Γ (doubleton z z t) 0)
     (row : Pf Γ (rowF z σ i y a) 0) (ix : Pf Γ (.mem i σ) 0)
-    (reg : Pf Γ (regularF θ) 24) : Pf Γ (indices t θ) 7000 := by
+    (reg : Pf Γ (regularF θ) 24) : Pf Γ (Order.Compose.indices t θ) 7000 := by
   let P := HF.Formula.mem i θ
   let N := P.imp .bot
-  have hQ : depth (indices t θ) ≤ 430 := of_decide_eq_true rfl
+  have hQ : depth (Order.Compose.indices t θ) ≤ 430 := of_decide_eq_true rfl
   refine pad (resolve (P:=P) (d:=6800) (e:=6800) ?_ ?_ (of_decide_eq_true rfl) hQ) (by decide)
   · have w := supportLimit (Order.extra P reg) (β:=i) (get List.mem_cons_self)
     have k := comp (Force.addContext Γ P) (added (andF (.mem i.succ 0) (.mem 0 θ.succ)) _)
     refine pad (w.elim (e:=6700) ?_ hQ) (by decide)
-    rw [indices,Line.rename_ex,Line.rename_and,renIdx]
+    rw [Order.Compose.indices,Line.rename_ex,Line.rename_and,renIdx]
     exact idxOf (E.map k) (carrySingle k s) (carryRow k row) (carry k ix) w.opened.right.pf
       (pad ((done (Order.extra (.mem i.succ θ.succ) w.opened.left.pf)).imp (of_decide_eq_true rfl)) (by decide))
-  · have w := start (Order.extra N reg)
+  · have w := startFullRank (Order.extra N reg)
     have k := comp (Force.addContext Γ N) (added (.mem 0 θ.succ) _)
     have no : Pf (.mem 0 θ.succ :: (N :: Γ).map (rename Fin.succ)) (rename Fin.succ N) 0 :=
       carry (added (.mem 0 θ.succ) _) (get List.mem_cons_self)
     refine pad (w.elim (e:=6700) ?_ hQ) (by decide)
-    rw [indices,Line.rename_ex,Line.rename_and,renIdx]
+    rw [Order.Compose.indices,Line.rename_ex,Line.rename_and,renIdx]
     exact idxOf (E.map k) (carrySingle k s) (carryRow k row) (carry k ix) (pad w.opened.pf (by decide))
       (pad (fromImpossible (P:=.mem i.succ θ.succ) no (of_decide_eq_true rfl) (of_decide_eq_true rfl)) (by decide))
 
@@ -234,7 +234,7 @@ theorem singletonIndices (G : Ground Γ) (s : Pf Γ (doubleton z z t) 0)
   refine pad ((done ans).imp.all ?_) (by decide)
   rw [depth,depth]
   have a := GraphKit.Orders.dep_coord (0 : Fin (n+1))
-  have b : depth (indices t.succ 0) ≤ 100 := of_decide_eq_true rfl
+  have b : depth (Order.Compose.indices t.succ 0) ≤ 100 := of_decide_eq_true rfl
   omega
 
 end Q5Bounds.Frontend.SetProof.Search.Reflection.Operation.Forward.Joint.Lookup.Listing.Power.Recode.Common.Insert

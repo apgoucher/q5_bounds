@@ -64,9 +64,9 @@ private theorem Output.afterSum (a₀ : Output Γ t f L R l M c v) (hj : j < 31)
   have less := Tree.readLessLong (t:=t) a₀.A total (radius.raise (by decide)) test bound
   let H := HF.Formula.mem y R
   have i := Force.addContext Γ H
-  have out := (a₀.map i).atSum hj (extra H nh) (extra H tag) (az.map i) (aa.map i) (ab.map i)
-    (by rw [avoids]; decide) fa fb (extra H nx) (extra H ny) (extra H radius.numeric)
-    (extra H first) (extra H last) (get List.mem_cons_self) (Issue.map issue i)
+  have out := (a₀.map i).atSum hj (AddSeed.extra H nh) (AddSeed.extra H tag) (az.map i) (aa.map i) (ab.map i)
+    (by rw [avoids]; decide) fa fb (AddSeed.extra H nx) (AddSeed.extra H ny) (AddSeed.extra H radius.numeric)
+    (AddSeed.extra H first) (AddSeed.extra H last) (get List.mem_cons_self) (Issue.map issue i)
   intro size
   refine (less.cut (out size)).enlarge ?_ (by omega)
   change max (max Strong.K (price (H.imp (t.view f (row j (.var 15) β γ))))) Strong.K ≤ Strong.K

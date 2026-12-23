@@ -29,9 +29,6 @@ open Source.Forcing.Realize (checkTest)
 open Prepared.Bearing.HeadSite (graphSlots)
 open Checked.Card (bij)
 open private Line.rename_comp from Q5Bounds.Q5.Lower.Frontend.CodeLineTheory
-open private Prepared.Bearing.HeadSite.Five.Arrows Prepared.Bearing.HeadSite.Five.arrows
-    Prepared.Bearing.HeadSite.Five.Arrows.first
-  from Q5Bounds.Q5.Lower.Frontend.CodeSiteChooseGraph
 open private runAt atThree atLinks
   from Q5Bounds.Q5.Lower.Frontend.CodeSiteRankCollectionCross
 variable {n m d : Nat} {Γ : List (HF.Formula n)} {Δ : List (HF.Formula m)}
@@ -52,15 +49,6 @@ private theorem checkExact (k x : Fin n) :
   rfl
 
 attribute [local irreducible] Force.tr Force.checkAt
-
-private theorem firstArrow (e : Force.extend α (expanded (target (site Ω))) Γ) :
-    Pf Γ (entry (α 5) (α 6) (α 8)) (10*T+30) := by
-  have h := carry e (Prepared.Bearing.HeadSite.full _)
-  rw [Line.rename_comp] at h
-  let P := rename (α ∘ graphSlots) Prepared.Bearing.matrix
-  have a := Prepared.Bearing.HeadSite.Five.arrows (j:=α ∘ graphSlots)
-    (get (Γ:=P :: Γ) List.mem_cons_self)
-  exact pad ((Prepared.Bearing.HeadSite.Five.Arrows.first a).inlineProof h) (by decide)
 
 private theorem checkUnique {Λ : List (HF.Formula 1)}
     (e : Force.extend α (expanded (setupTheory Λ)) Γ) (E : Order.EqEnv Γ) :
@@ -85,10 +73,11 @@ private theorem agree (E : Order.EqEnv Γ) (uq : Decide.CheckUnique.Small Γ)
     pad (ap c (Order.extra P j)) (by decide)
   exact pad (out.inlineProof a) (by decide)
 
-private theorem checkAtBox (e : Force.extend α (expanded (target (site Ω))) Γ)
+private theorem checkAtBox {θ δ : Fin n} (e : Force.extend α (expanded (target (site Ω))) Γ)
     (t : Tags Γ (α 5) H (10*T)) (ls : Pf Γ (.mem S H) (10*T))
     (m : Pf Γ (.mem k S) T)
-    (ck : Pf Γ (checkAt k (α 6)) 512) (cl : Pf Γ (checkAt l (α 8)) 512) :
+    (raw : Pf Γ (entry (α 5) θ δ) 192)
+    (ck : Pf Γ (checkAt k θ) 512) (cl : Pf Γ (checkAt l δ) 512) :
     Pf Γ (entry (α 5) k l) (13*T) := by
   have mk := t.box.below ls (pad m (by decide))
   obtain ⟨Y,im⟩ := t.witness
@@ -96,14 +85,14 @@ private theorem checkAtBox (e : Force.extend α (expanded (target (site Ω))) Γ
   let B := entry (α 5).succ k.succ 0
   have i := Order.added B Γ
   have j : Pf (B :: Γ.map (rename Fin.succ)) B 0 := get List.mem_cons_self
-  have first' := carry i (firstArrow e)
-  have start : Pf Γ (payload checkTest k (α 6) (α 6) (α 6)) 512 := by
+  have first' : Pf _ (entry (α 5).succ θ.succ δ.succ) (10*T+30) := pad (carry i raw) (by decide)
+  have start : Pf Γ (payload checkTest k θ θ θ) 512 := by
     rw [checkExact]; exact ck
   have inp := carry i start
   rw [Measure.Pinned.Signed.renPayload] at inp
   have yes := t.tableTests.2.2.2 i (d:=10*T+30) (x:=k.succ) (x':=0)
-    (y:=(α 6).succ) (z:=(α 6).succ) (w:=(α 6).succ)
-    (y':=(α 8).succ) (z':=(α 8).succ) (w':=(α 8).succ)
+    (y:=θ.succ) (z:=θ.succ) (w:=θ.succ)
+    (y':=δ.succ) (z':=δ.succ) (w':=δ.succ)
     (by decide) (carry i mk) (pad j (by decide)) first' first' first' (pad inp (by decide))
   rw [checkExact] at yes
   have E := t.box.eqs.map i
@@ -112,10 +101,11 @@ private theorem checkAtBox (e : Force.extend α (expanded (target (site Ω))) Γ
   exact pad (img.exE (q:=entry (α 5) k l) right (of_decide_eq_true rfl)
     (of_decide_eq_true rfl)) (by decide)
 
-theorem Boxes.checkEdge (b : Boxes Ω)
+theorem Boxes.checkEdge {θ δ : Fin n} (b : Boxes Ω)
     (e : Force.extend α (expanded (target (site Ω))) Γ)
     (a : Domain Γ α W M L S) (m : Pf Γ (.mem k S) T)
-    (ck : Pf Γ (checkAt k (α 6)) 512) (cl : Pf Γ (checkAt l (α 8)) 512) :
+    (raw : Pf Γ (entry (α 5) θ δ) 192)
+    (ck : Pf Γ (checkAt k θ) 512) (cl : Pf Γ (checkAt l δ) 512) :
     Pf Γ (entry (α 5) k l) (21*T) := by
   let P := (entry (α 5) k l).imp .bot
   have i := Force.addContext Γ P
@@ -123,7 +113,7 @@ theorem Boxes.checkEdge (b : Boxes Ω)
     refine b (comp e i) (a.map i) ?_
     intro m₁ Δ f j H t ls
     have h := comp i j
-    have eq := checkAtBox (comp e h) t ls (carry h m)
+    have eq := checkAtBox (comp e h) t ls (carry h m) (carry h raw)
       (Decide.carryCheck (f:=f ∘ id) h ck) (Decide.carryCheck (f:=f ∘ id) h cl)
     exact ap (carry j (get (u:=P) (d:=0) List.mem_cons_self)) eq
   exact bad.impI.classical.enlarge (of_decide_eq_true rfl) (by decide)
@@ -187,7 +177,8 @@ private theorem forwardBij (paid : Payment Ω) (images : Images Ω) (down : Down
 theorem Images.bijection (images : Images Ω) (paid : Payment Ω) (boxes : Boxes Ω)
     (down : DownBij Ω) : Checked.Card.Bijection Ω := by
   intro n Γ α e W M A S a p R x J k l vp pin r s t j fx _ ck _ cl yes
-  have arrow := boxes.checkEdge e a t ck cl
+  obtain ⟨θ,raw,_,_,_,check⟩ := cl
+  have arrow := boxes.checkEdge (θ:=α 6) (δ:=θ) e a t raw ck (pad check (by decide))
   let P := entry (α 5) k l
   have i := Force.addContext Γ P
   have b := forwardBij (R:=R) (x:=x) (k:=k) (J:=J) (l:=l) (p:=p)

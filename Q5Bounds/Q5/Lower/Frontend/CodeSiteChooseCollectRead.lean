@@ -7,43 +7,32 @@ namespace Q5Bounds.Frontend.SetProof.Prepared.Bearing.HeadSite.Five.Mixing
 open Q5Bounds.Q5.Lower
 open LaverWA0 VonNeumannArithmetic
 open CodeInduction CodeInduction.ForcedFinish
-open SetArithmetic (rename two three)
+open SetArithmetic (rename two)
 open GraphKit
 open Force (Pf get carry pad ap)
-open private Line.rename_comp Line.rename_and Line.rename_ex Line.rename_number
-  from Q5Bounds.Q5.Lower.Frontend.CodeLineTheory
+open private Line.rename_and Line.rename_ex from Q5Bounds.Q5.Lower.Frontend.CodeLineTheory
 open Q5Bounds.Frontend.SetProof.Order
 open Order.Compose
-open Q5Bounds.Theory (ordinalFormula)
 variable {n m d : Nat} {Γ : List (HF.Formula n)} {Δ : List (HF.Formula m)}
   {Ω : List (HF.Formula 1)} {f : Fin 19 → Fin n} {b x c L N : Fin n}
 
-open Q5Bounds.Choice.SetForcing.Term (rowF hasF unionF)
-open Q5Bounds.Choice.SetForcing.Certificate (tripleF)
-open GraphKit.Orders (stepF dep_fire inLevelF cutF dep_cut)
+open GraphKit.Orders (inLevelF)
 open Q5Bounds.Frontend.SetProof.Decide
 variable {M V H B D η e w τ i p y a δ T g t ρ U C : Fin n} {Q : HF.Formula n}
 
-open GraphKit.Orders (coordinateF dep_coord dep_in)
+open GraphKit.Orders (coordinateF)
 open GraphKit.Orders (regularF)
 variable {s r : Fin n}
 variable {θ α β j x' a' b' : Fin n}
-open Greatest.Permutation (openRow)
 
 namespace Collect
 open CollectBounds (atPair below Collected)
 open PinBuild
 open private Five.inRank from Q5Bounds.Q5.Lower.Frontend.CodeSiteChooseRight
-open private renameId from Q5Bounds.Q5.Lower.Frontend.CodeSetBlock
 variable {index : Bool}
 
 def someBound (index : Bool) (y θ : Fin n) :=
   ex (andF (.mem 0 θ.succ) (supportAt index y.succ θ.succ 0))
-
-theorem someSize (index : Bool) (y θ : Fin n) : depth (someBound index y θ) ≤ 430 := by
-  have z := supportSize index y.succ θ.succ 0
-  simp only [someBound,depth_ex,depth_and,depth]
-  omega
 
 theorem carryStage {j : Fin n → Fin m} (u : Force.extend j Γ Δ)
     (h : Pf Γ (stageTest index θ) 0) : Pf Δ (stageTest index (j θ)) 0 := by

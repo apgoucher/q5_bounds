@@ -1,29 +1,15 @@
-import Q5Bounds.Q5.Lower.Frontend.CodeSiteChooseOriginFirst
+import Q5Bounds.Q5.Lower.Frontend.CodeSiteChooseOriginJoint
+import Q5Bounds.Q5.Lower.Frontend.CodeSiteChooseSupported
 import Q5Bounds.Q5.Lower.Frontend.CodeSiteChooseSelector
 
-/-! # The common selector for a pair of active rows
+/-! # Transporting a common selector across one graph edge
 
-For the first mix take s=u, η=λ and δ=v. Both rows come from
-selectors p,p' since the old head is empty. At the test (τ,t),
-the guard inclusions give η∈τ and t below both selectors.
-Restrict to s. Each selector lies in V_s, so j=t|s is below
-both of them in the source order, and in particular j∈B.
-
-Transport the order *table* R using the graph edge s ↦ δ. Its
-definition gives the table S at δ. A second use with the carriers
-gives B ↦ D. Downward closure therefore supplies a single z=Y(j).
-The registered move clause for entry sends each source order edge
-(j,p) to (z,Y(p)) in S. Read both edges on the same history g.
-
-For the first head take a=j|κ. Its rank puts it in the fixed
-region. Moving this cut on the edges j ↦ z, κ ↦ η, a ↦ a gives
-z|η=a. Since a ⊆ j ⊆ t, shrinking the step t≤t shows t≤j and t≤a.
-These are exactly the extra two comparisons in the trigger rule:
-from the lower test on M, the trigger at τ yields the lower test on z.
-Applying the two transported order edges at this common test then
-gives equality of the active values, by MeetTest.same. No upper
-validity of M is assumed anywhere in this argument.
--/
+A common lower bound l of two selectors is sent to a single point z.
+The graph sends the order table at s to the one at δ. Applying its
+transfer clause for entries to an edge (l,p) yields the corresponding
+edge (z,y), where y is the image of p. This works for each of the two
+selectors, so both comparisons have the same lower bound z.
+ -/
 noncomputable section
 namespace Q5Bounds.Frontend.SetProof.Prepared.Bearing.HeadSite.Five.Mixing
 open Q5Bounds.Q5.Lower

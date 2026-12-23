@@ -164,12 +164,12 @@ at each checked predecessor. -/
 theorem Allocated.history (tab : Allocated Γ w t η q Y B F S T)
     (C : Short.Rules Γ w) (vq : Pf Γ (Force.valid w q) 512)
     (parent : Pf Γ (checkAt t η) 512) (cov : Covered Γ w q η Y B F S)
-    (fn : Pf Γ (tr q w.carrier w.order (three T t Y) (functional 0)) (2^248+2^247)) :
+    (fn : Pf Γ (tr q w.carrier w.order (three T t Y) (VonNeumannArithmetic.functional 0)) (2^248+2^247)) :
     Pf Γ (History w q t Y T) (2^248+2^247+10214) := by
   have rest := forceBoth (P:=supply) (S:=noStrays) C.A C.O vq
     (.inl (.every .arrow)) (.every .arrow) (by decide +kernel)
     (tab.supplies C vq parent cov) (tab.noStray C parent q)
-  exact forceBoth (P:=functional 0) (S:=andF supply noStrays)
+  exact forceBoth (P:=VonNeumannArithmetic.functional 0) (S:=andF supply noStrays)
     C.A C.O vq (.inl (.every (.every (.every .arrow)))) .arrow (by decide +kernel) fn rest
 
 end Q5Bounds.Frontend.SetProof.GraphCollect.Assemble.Gap.Early.Index.DC.Exclusion.PathName

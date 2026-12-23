@@ -81,7 +81,7 @@ theorem localize (c : Initial.Core Γ E W R L Y κ l)
     Pf Γ (ex (andF (.mem 0 W.succ) (binary container 0 κ.succ))) 2100 := by
   change Pf Γ (Premise.atIndex (ex container) κ) 0 at src
   rw [Initial.unbounded] at src
-  exact Initial.reflectExists short c.ranks.1 c.ranks.2.2 c.part.wr c.domain c.part.back
+  exact Initial.reflectExists short c.firstMove c.part.stairs c.domain c.part.back
     (get (inc _ (.head _))) (get (inc _ (.tail _ (.head _))))
     (get (inc _ (.tail _ (.tail _ (.head _))))) src
 

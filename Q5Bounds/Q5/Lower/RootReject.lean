@@ -9,7 +9,7 @@ open RejectPath
 
 def combined : P := .either Unary.full bad
 
-theorem combined_safe : Rejector ZFCsuperhuge combined := Unary.full_safe.either safe
+theorem combined_safe : Rejector ZFCsuperTwo combined := Unary.full_safe.either safe
 
 theorem combined_depth : Q5Bounds.Frontend.Uniform.testDepth combined = 42 := by
   rw [combined,Q5Bounds.Frontend.Uniform.testDepth,Unary.full_depth,depth]

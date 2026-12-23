@@ -78,9 +78,16 @@ private theorem eliminate {u : HF.Formula 1}
   rw [rename,Line.rename_number] at b
   exact (b.mp h).enlarge (max_le le_rfl le_rfl) (by omega)
 
+open private Children.witnessDepth from Q5Bounds.Q5.Lower.Frontend.CodeRowActive
+
+private theorem reachBound : depth (pairAt reach (0 : Fin 1) 0) ≤ 2000 := by
+  have a := Children.witnessDepth (0 : Fin 1) 0 0 0 0 0
+  rw [Children.witness,depth_and,depth_and,depth_and,depth_and] at a
+  omega
+
 private theorem Rules.reaches (a : Rules Γ) (h : D Γ (number z) budget) :
     D Γ (pairAt reach z z) (budget+3) := by
-  have b := eliminate (u:=pairAt reach 0 0) a.path (by decide +kernel) h
+  have b := eliminate (u:=pairAt reach 0 0) a.path reachBound h
   rw [Children.renamePairAt] at b
   exact b
 

@@ -12,15 +12,16 @@ open LaverWA0 VonNeumannArithmetic
 open CodeInduction CodeInduction.ForcedFinish
 open Source.Forcing Source.Forcing.Realize
 open Q5Bounds.Choice.SetForcing
-open SetArithmetic (Holds rename holds_rename two three)
+open SetArithmetic (rename)
 open GraphKit
 
 open Force
 open private Link.graph_bound from Q5Bounds.Q5.Lower.Frontend.CodeLinkData
 open private anchorDepth from Q5Bounds.Q5.Lower.Frontend.ForcingBearing
+
 open private Line.rename_and Line.rename_ex Line.rename_comp
   from Q5Bounds.Q5.Lower.Frontend.CodeLineTheory
-open private Part both one from Q5Bounds.Q5.Lower.Frontend.CodePreparedPack
+open private Q5Bounds.Frontend.SetProof.Prepared.Part both one from Q5Bounds.Q5.Lower.Frontend.CodePreparedPack
 open Q5Bounds.Frontend.SetProof.Order
 open private Given
     Given.mk
@@ -80,12 +81,12 @@ theorem projectGraph (h : Pf Γ (rename f matrix) 0) :
     (both (enlarge y.1 (by decide)) (enlarge z.1 (by decide))))))
   have checks := both (enlarge u.2.1 (by decide)) (both (enlarge w.2.1 (by decide))
     (both (enlarge x.2.2 (by decide)) (enlarge z.2.2 (by decide))))
-  have run : Part Γ (rename f anchor) 192 168 := by
+  have run : Q5Bounds.Frontend.SetProof.Prepared.Part Γ (rename f anchor) 192 168 := by
     rw [anchor,Line.rename_and]
-    have stage : Part Γ (rename f (Premise.stages Orders.both)) 192 120 := by
+    have stage : Q5Bounds.Frontend.SetProof.Prepared.Part Γ (rename f (Premise.stages Orders.both)) 192 120 := by
       simp only [Premise.stages,Line.rename_and]
       exact stages
-    have base : Part Γ (rename f (Premise.data Orders.both (Clause.laws tests.clauses))) 192 144 := by
+    have base : Q5Bounds.Frontend.SetProof.Prepared.Part Γ (rename f (Premise.data Orders.both (Clause.laws tests.clauses))) 192 144 := by
       rw [Premise.data,Line.rename_and]
       exact both stage (enlarge (Given.pf (Given.right (Given.split a))) (by decide))
     rw [Line.rename_and,Line.rename_and,Line.rename_and]
@@ -94,8 +95,6 @@ theorem projectGraph (h : Pf Γ (rename f matrix) 0) :
 
 open private fivePrice from Q5Bounds.Q5.Lower.Frontend.CodePrepared
 open private bearingSize from Q5Bounds.Q5.Lower.Frontend.CodePreparedForce
-
-variable {Ω : List (HF.Formula 1)}
 
 private theorem inContext {u : HF.Formula 8} :
     closedAtInput (ex (ex (ex (ex (ex (ex (ex (ex u)))))))) =
@@ -122,28 +121,6 @@ private theorem graphRoom {u : HF.Formula 8} (sm : depth u ≤ 680) :
 /-- After the graph is opened, slot 8 is still the original input. -/
 def withGraph (Ω : List (HF.Formula 1)) :=
   rename Fin.castSucc anchor :: (Line.acceptable :: Ω).map (rename (shiftSlots 1 8))
-
-private theorem consume {p q : HF.Formula 8} {u : HF.Formula 1}
-    (graph : telescope 1 8 (rename Fin.castSucc p) ∈ Ω) (size : depth p ≤ 680)
-    (project' : ∀ {Δ : List (HF.Formula 9)}, Pf Δ (rename Fin.castSucc p) 0 →
-      Pf Δ (rename Fin.castSucc q) 360)
-    (room : price u + 64 ≤ K)
-    (body : Pf (rename Fin.castSucc q :: (Line.acceptable :: Ω).map (rename (shiftSlots 1 8)))
-      (rename (shiftSlots 1 8) u) (2^253-2800)) :
-    Pf (Line.acceptable :: Ω) u (2^253-2048) := by
-  have h : Pf (Line.acceptable :: Ω) (telescope 1 8 (rename Fin.castSucc p)) 0 :=
-    get (.tail _ graph)
-  let Δ := rename Fin.castSucc p :: (Line.acceptable :: Ω).map (rename (shiftSlots 1 8))
-  have x : Pf Δ (rename Fin.castSucc q) 360 := project' (get List.mem_cons_self)
-  have b : Pf (rename Fin.castSucc q :: Δ)
-      (rename (shiftSlots 1 8) u) (2^253-2800) := by
-    apply body.weaken
-    intro v hv
-    rcases List.mem_cons.mp hv with rfl | hv
-    · exact List.mem_cons_self
-    · exact .tail _ (.tail _ hv)
-  exact pad (openBlock (n := 1) (m := 8) (u := rename Fin.castSucc p)
-    (v := u) h (b.inlineProof x) (graphRoom size) room) (by decide)
 
 private theorem chosenRoom {w : HF.Formula 6} (sm : depth w ≤ 2^252) :
     price (chosen w) + 64 ≤ K := by

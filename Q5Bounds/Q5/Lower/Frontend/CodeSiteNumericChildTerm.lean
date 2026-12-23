@@ -38,7 +38,7 @@ open HistoryAgreement.Graph (Ground)
 namespace Proof.Scan.Truth
 variable {U D A : Fin n} {R : HF.Formula 5}
 
-open private next from Q5Bounds.Q5.Lower.Frontend.CodeSiteNumericAnswer
+open private Q5Bounds.Frontend.SetProof.Prepared.Comparison.Root.Proof.Scan.Truth.next from Q5Bounds.Q5.Lower.Frontend.CodeSiteNumericAnswer
 open private live from Q5Bounds.Q5.Lower.Frontend.CodeSiteNumericPairGraph
 open Least (someIn)
 
@@ -51,15 +51,15 @@ theorem applyTerm (sg : depth good ≤ 1000) (gr : Ground Γ U)
   have h := termSize sg
   unfold Strong.test term at ev
   unfold term at h
-  have p := next ev N (live gr (AddSeed.pad nN (by decide))) (h.trans (by decide))
+  have p := Q5Bounds.Frontend.SetProof.Prepared.Comparison.Root.Proof.Scan.Truth.next ev N (live gr (AddSeed.pad nN (by decide))) (h.trans (by decide))
   rw [eachDepth] at h
-  have p := next p w (live gr (AddSeed.pad nw (by decide))) (by omega)
+  have p := Q5Bounds.Frontend.SetProof.Prepared.Comparison.Root.Proof.Scan.Truth.next p w (live gr (AddSeed.pad nw (by decide))) (by omega)
   rw [eachDepth] at h
-  have p := next p x (live gr (AddSeed.pad nx (by decide))) (by omega)
+  have p := Q5Bounds.Frontend.SetProof.Prepared.Comparison.Root.Proof.Scan.Truth.next p x (live gr (AddSeed.pad nx (by decide))) (by omega)
   rw [eachDepth] at h
-  have p := next p σ ls (by omega)
+  have p := Q5Bounds.Frontend.SetProof.Prepared.Comparison.Root.Proof.Scan.Truth.next p σ ls (by omega)
   rw [eachDepth] at h
-  have p := next p a (live gr (AddSeed.pad na (by decide))) (by omega)
+  have p := Q5Bounds.Frontend.SetProof.Prepared.Comparison.Root.Proof.Scan.Truth.next p a (live gr (AddSeed.pad na (by decide))) (by omega)
   rw [termClauseMap] at p
   exact pad p (by decide)
 

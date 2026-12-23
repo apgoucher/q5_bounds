@@ -54,7 +54,7 @@ private theorem inclusion (sm : depth P ≤ 470)
     simp only [price,K,depth,depth_and,binary,depth_rename]; omega) le_rfl
   have l := left.left (by simp only [price,K,depth,depth_and,binary,depth_rename]; omega)
   have r := right.right (by simp only [price,K,depth,depth_and,binary,depth_rename]; omega)
-  have b := ap (Order.extra _ r) (ap (Order.extra _ l) a)
+  have b := Force.ap (Order.extra _ r) (Force.ap (Order.extra _ l) a)
   exact b.impI.enlarge (of_decide_eq_true rfl) (by omega)
 
 theorem Equality.unique (E : Equality Γ) (sm : depth P ≤ 470)
@@ -63,7 +63,8 @@ theorem Equality.unique (E : Equality Γ) (sm : depth P ≤ 470)
   have z := (inclusion sm hx hy).andI (inclusion sm hy hx) (of_decide_eq_true rfl)
   have g := (Deriv.allI (Δ:=Γ) z).enlarge (show _ ≤ K from of_decide_eq_true rfl) le_rfl
   have ext := Decide.CheckUnique.extAt (get (d:=0) E.ext) x y
-  exact Force.pad (ap ext g) (by omega)
+  have v := Force.ap ext g
+  exact Force.pad v (by omega)
 
 theorem Equality.rewriteEntry (E : Equality Γ) (xz : Pf Γ (.eq x z) (h+59))
     (yv : Pf Γ (.eq y v) (h+59)) (xy : Pf Γ (entry e x y) 0) :
@@ -73,7 +74,8 @@ theorem Equality.rewriteEntry (E : Equality Γ) (xz : Pf Γ (.eq x z) (h+59))
   have t := E.eq.substitute Q (d.le.trans (by decide))
     (d:=h+59) (three e x y) (three e z v)
     (Fin.cases (Force.pad (E.eq.refl e) (by omega)) (Fin.cases xz (fun _ => yv)))
-  exact Force.pad (ap t xy) (by rw [d]; omega)
+  have b := Force.ap t xy
+  exact Force.pad b (by rw [d]; omega)
 
 end Q5Bounds.Frontend.SetProof.Measure.Pinned
 end

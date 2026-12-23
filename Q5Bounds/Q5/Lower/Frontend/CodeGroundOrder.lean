@@ -21,8 +21,8 @@ open RawAccessibleNames (guard)
 open Proof
 
 variable {F : Ctx} {Γ : Assumptions F} {k d : Nat}
-
 open private applyLaw from Q5Bounds.Q5.Lower.Frontend.CodeGroundGuard
+
 open private Root.Eqn Root.sym Root.trans Root.comm Root.liftSucc Root.addSucc
   from Q5Bounds.Q5.Lower.Frontend.CodeArithmetic
 open private Numeric.shift from Q5Bounds.Q5.Lower.Frontend.CodeAll
@@ -99,7 +99,7 @@ theorem succAtStart : Deduction start (successorStatement base) 256 207 := by
   have h := successor n (number .here)
   apply h.allI.enlarge <;> decide +kernel
 
-theorem zeroAtStart : Deduction start (I zero) 178 210 := by
+theorem zeroAtStart : Deduction start (I zero) 256 320 := by
   apply (Calibrate.guard_zero Link.Accept.law).enlarge <;> decide +kernel
 
 /-! ## The set-theoretic number predicate for guarded numerals -/

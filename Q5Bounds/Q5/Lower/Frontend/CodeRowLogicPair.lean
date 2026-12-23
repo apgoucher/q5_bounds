@@ -28,7 +28,7 @@ variable {B : SortContext sig} {n m d : Nat} {Γ : List (HF.Formula n)}
   {s : Slots B [] m} {ρ : Nat → Arg B} {f : Fin m → Fin n}
   {x y z : Fin n} {a b : E}
 
-open private operationProof recover twice room room'
+open private operationProof recover twice Q5Bounds.Frontend.SetProof.Row.Rejection.Probe.Calc.room room'
   from Q5Bounds.Q5.Lower.Frontend.CodeRowLimitedInvertPair
 
 theorem openPairFull (A : Base Γ)
@@ -47,7 +47,7 @@ theorem openPairFull (A : Base Γ)
         (graph (wks (wks (wks ρ))) top b)) ≤ 2^245 →
       Pf Δ .bot d) : Pf Γ .bot (d+2^226) := by
   rw [MatrixEval.Limited.graph] at t small
-  refine pad (openBound (d:=d+2^225+240) t small le_rfl ?_) (room d)
+  refine pad (openBound (d:=d+2^225+240) t small le_rfl ?_) (Q5Bounds.Frontend.SetProof.Row.Rejection.Probe.Calc.room d)
   intro n' Δ g j x nx l q sl sq
   refine openBound (d:=d+2^225) q sq le_rfl ?_
   intro n'' Θ u k y ny r op sr _

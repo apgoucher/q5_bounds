@@ -31,11 +31,12 @@ open Measure (down cut low first next)
 open Measure.Seed (defines hit reflects enumerates regression transferRegression fiber slice)
 open Measure.Seed.Support (test)
 open Measure.Seed.Support.Pick (Selections assign afterHeight ordinals ordinalCuts)
-open Superhuge (domain uncountableCardinal subset bijective)
+open Superhuge (uncountableCardinal subset bijective)
+open Two (domain)
 open Q5Bounds.Theory (transitiveFormula)
 open Measure.Seed.Support.Pick (domainAt measureAt coverDomain)
 open Force (carryValid carryTr carryEdge)
-open Superhuge (orderType)
+open Two (orderType)
 open private Union.botAt from Q5Bounds.Q5.Lower.Frontend.CodeSiteRankUnionIntro
 
 /-- Recover the unpadded selection equations, leaving room for subsequent transport. -/
@@ -60,7 +61,9 @@ structure Images (Γ : List (HF.Formula n)) (w : Force.Site n) (p : Fin n)
   liveD : Pf Γ (named w D') T
   liveL : Pf Γ (named w L') T
   image : Pf Γ (tr w p (three (ρ 5) (ρ 4) D') (entry 0 1 2)) (320*T+9000)
-  law : Pf Γ (tr w p (three D' (ρ 2) L') (receives 0 1 2)) (320*T+9000)
+  middle : ∃ m, Pf Γ (named w m) T ∧
+    Pf Γ (tr w p (three D' m L') (receives 0 1 2)) (320*T+9000) ∧
+    Pf Γ (tr w p (two (ρ 6) m) (orderType 0 1)) (320*T+9000)
   sub : Pf Γ (tr w p (two (ρ 6) L') (subset 0 1)) (320*T+9000)
 
 /-- Only the particular domain chosen by the first selection is tested.
@@ -76,8 +79,7 @@ def DenseImages (Γ : List (HF.Formula n)) (w : Force.Site n)
     Pf Δ .bot (320*T+11830)
 
 theorem Frame.domainHitAt (a : Frame ps Γ α W M L H t ρ j)
-    (images : DenseImages Γ (targetSite α) (α 13) ρ)
-    (otp : Pf Γ (tr (targetSite α) (α 13) (two (ρ 6) (ρ 2)) (orderType 0 1)) (320*T+720)) :
+    (images : DenseImages Γ (targetSite α) (α 13) ρ) :
     Pf Γ (tr (targetSite α) (α 13) ρ (hit 5 6 4)) (320*T+11840) := by
   let P := HF.Formula.all ((andF (entry (6 : Fin 8) 5 0) (.mem 7 0)).imp .bot)
   change Pf Γ (tr _ _ ρ (P.imp .bot)) _
@@ -91,12 +93,10 @@ theorem Frame.domainHitAt (a : Frame ps Γ α W M L H t ρ j)
   have v := carryValid u a.ready.live
   have qr := pad (carryValid b vq) (show 512 ≤ T by decide)
   have rp := Force.join A.order v qr vr rq (pad (carryEdge b qp) (by decide))
-  have ord := carryTr u otp
-  rw [SetArithmetic.two_map] at ord
-  have ot := Force.down A.order (by decide +kernel) v vr rp ord
+  obtain ⟨m,nm,law,ot⟩ := data.middle
   have nt := (a.ready.map u).names
   have yes := Inclusion.domainHit (ρ:=g ∘ f ∘ ρ) A.order vr nt data.liveD data.liveL
-    data.image data.law data.sub (pad ot (by decide +kernel)) (by decide)
+    nm data.image law data.sub ot (by decide)
   have denial := Force.down A.order (by unfold P; decide +kernel) qr vr
     (pad rq (by decide)) (carryTr b no)
   have self := Force.self A.order vr

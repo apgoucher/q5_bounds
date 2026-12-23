@@ -52,7 +52,7 @@ theorem taggedOutput (B : Tag.Supplied Γ G s Λ)
     (valid : Pf Γ (Assigned good (s 4) σ N w a) 0)
     (ni : Pf Γ (number i) 0) (m : Pf Γ (.mem i N) 0)
     (sum : Pf Γ (plus i w j) 0) (tx : Pf Γ (tagged 0 x j) 0) :
-    Pf Γ (someIn (s 2) (output good H.succ (s 2).succ (s 4).succ (s 3).succ
+    Pf Γ (Least.someIn (s 2) (output good H.succ (s 2).succ (s 4).succ (s 3).succ
       σ.succ N.succ w.succ x.succ 0)) (2^237) := by
   refine pad (sample (d:=2^236+1000) sg valid m
     (by rw [someDepth]; have := outputSize sg H.succ (s 2).succ (s 4).succ (s 3).succ
@@ -65,7 +65,7 @@ theorem taggedOutput (B : Tag.Supplied Γ G s Λ)
   have a := totalVariable ((context B live).map e) sg (carry e m) v t (pad l (by decide))
   have b := variableEmission (B.map e) (fixed.map e) (carry e live)
     (Row.MP.numMap e ni) (carry e m) l t v
-  simp only [someIn, Line.rename_ex, Line.rename_and, rename, outputMap]
+  simp only [Least.someIn, Line.rename_ex, Line.rename_and, rename, outputMap]
   exact pad (makeOutput sg lu nu a b) (by decide)
 
 attribute [local irreducible] combined Rest.rest
@@ -76,7 +76,7 @@ theorem variableOutput (B : Tag.Supplied Γ G s Λ)
     (valid : Pf Γ (Assigned (combined Rest.rest) (s 4) σ N w a) 0)
     (ni : Pf Γ (number i) 0) (m : Pf Γ (.mem i N) 0)
     (sum : Pf Γ (plus i w j) 0) (zero : Pf Γ (numeralF z 0) 0) (pr : Pf Γ (pairF z j x) 0) :
-    Pf Γ (someIn (s 2) (output (combined Rest.rest) H.succ (s 2).succ (s 4).succ
+    Pf Γ (Least.someIn (s 2) (output (combined Rest.rest) H.succ (s 2).succ (s 4).succ
       (s 3).succ σ.succ N.succ w.succ x.succ 0)) (2^238) := by
   let P := tagged 0 x j
   have e := Force.addContext Γ P

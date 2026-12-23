@@ -69,7 +69,7 @@ theorem Context.levelPair (ox : Pf Γ (ordinalFormula x) 0)
 omit c in
 theorem sizeCase (x κ : Fin n) : depth (binary stageCase x κ) ≤ 500 := by
   rw [binary,depth_rename]
-  decide +kernel
+  exact Source.Forcing.Realize.Critical.caseDepth
 
 private theorem Context.casesAtImage (mx : Pf Γ (.mem x W) 0)
     (ox : Pf Γ (ordinalFormula x) 0) (xy : Pf Γ (entry E x y) 0) :
@@ -103,13 +103,14 @@ private theorem Context.casesAtImage (mx : Pf Γ (.mem x W) 0)
 
 theorem Context.casesIn (mx : Pf Γ (.mem x W) 0) :
     Pf Γ (binary stageCase x κ) (2^237) := by
+  obtain ⟨T,_,_,wt,_⟩ := c.part.stairs
   have a := c.down
   rw [atIndex,Premise.downward] at a
   have b := a.specialise W (of_decide_eq_true rfl)
-  have g := b.specialise R (of_decide_eq_true rfl)
-  have t : Pf Γ ((entry E W R).imp (.all (.imp (.mem 0 W.succ) (image E.succ 0)))) 4 := g
+  have g := b.specialise T (of_decide_eq_true rfl)
+  have t : Pf Γ ((entry E W T).imp (.all (.imp (.mem 0 W.succ) (image E.succ 0)))) 4 := g
   have h : Pf Γ ((HF.Formula.mem x W).imp (image E x)) 7 :=
-    ((ap t c.part.wr).allE x).enlarge (of_decide_eq_true rfl) le_rfl
+    ((ap t wt).allE x).enlarge (of_decide_eq_true rfl) le_rfl
   refine pad (openImage (h:=2^234) (ap h mx) ((sizeCase ..).trans (by decide)) ?_) (by decide)
   intro m Δ f i y xy
   rw [renBinary]

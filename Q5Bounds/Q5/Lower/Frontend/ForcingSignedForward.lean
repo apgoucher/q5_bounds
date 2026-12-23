@@ -52,13 +52,13 @@ theorem forwardOfImages {k h l : Nat} {S x c : Fin n} {a : HF.Formula l} {σ τ 
   have j : Force.extend α (head Ω) Ξ := fun _ m => w _ (i _ m)
   have early := earlyPreorder (R:=R) j (get (.tail _ (.tail _ List.mem_cons_self)))
     (get (.tail _ List.mem_cons_self)) S
-  have cc := ap (early.refl c) (get (d:=0) List.mem_cons_self)
+  have cc := Force.ap (early.refl c) (get (d:=0) List.mem_cons_self)
   have f := crossUp (R:=R) (y:=c) j (get (.tail _ List.mem_cons_self)) (vq.weaken w)
-    (cut.weaken w) (get List.mem_cons_self) (pad cc (by decide))
+    (cut.weaken w) (get List.mem_cons_self) (Force.pad cc (by decide))
   have pos := actionAt i R S (a:=a) room (by omega) sets
   have out := forwardGraph (q:=x) (c:=c) (σ:=σ) (τ:=τ) (a:=a) j
     (setupSite (collectionAtHead col)) R S (vq.weaken w) (qp.weaken w)
-    (get List.mem_cons_self) (pad f high) (pos.weaken w) sm (by omega) high (yes.weaken w)
+    (get List.mem_cons_self) (Force.pad f high) (pos.weaken w) sm (by omega) high (yes.weaken w)
   have p : depth A ≤ 430 := (depth_rename ..).le.trans
     (dep_set carrierF ((dep_relation 1 0 0).trans (by decide)))
   have q : depth B ≤ 430 := (depth_rename ..).le.trans (dep_set _ dep_edge)

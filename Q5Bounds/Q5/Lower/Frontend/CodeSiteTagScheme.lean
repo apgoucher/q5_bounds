@@ -66,7 +66,7 @@ def row (form : Bool) (U T D z a b : Fin n) :=
   else andF (branch false U T D z a b) (branch true U T D z a b)
 
 def onIndex (form : Bool) (i U T D : Fin n) : HF.Formula n :=
-  .all (.all (.all (.imp (index (if form then 1 else 0) i.succ.succ.succ 2 1 0)
+  .all (.all (.all (.imp (Probe.Logic.Special.Alignment.index (if form then 1 else 0) i.succ.succ.succ 2 1 0)
     (row form U.succ.succ.succ T.succ.succ.succ D.succ.succ.succ 2 1 0))))
 
 def member (i U T D : Fin n) := andF (onIndex false i U T D) (onIndex true i U T D)

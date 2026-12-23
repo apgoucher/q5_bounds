@@ -96,7 +96,8 @@ theorem Registry.applyTwo (g : Registry Γ e) (m : Clause.move P ∈ tests.claus
       (bothWays P x u y v)) 560 := t
   have tail := uv.andI (emptyProof Γ) (of_decide_eq_true rfl)
   have inp := xy.andI tail (of_decide_eq_true rfl)
-  exact Force.pad (ap law inp) (by omega)
+  have endPf := Force.ap law inp
+  exact Force.pad endPf (by omega)
 
 theorem Registry.send (g : Registry Γ e) (m : Clause.move P ∈ tests.clauses)
     (sm : depth P ≤ 470) (xy : Pf Γ (entry e x y) h) (uv : Pf Γ (entry e u v) h)
@@ -104,7 +105,8 @@ theorem Registry.send (g : Registry Γ e) (m : Clause.move P ∈ tests.clauses)
   have k := g.applyTwo m sm xy uv
   have p := k.left (capacity (by
     simp only [depth_and,depth,binary,depth_rename]; omega))
-  exact Force.pad (ap p hx) (by omega)
+  have endPf := Force.ap p hx
+  exact Force.pad endPf (by omega)
 
 theorem Registry.obtainSource (g : Registry Γ e) (m : Clause.reflect P ∈ tests.clauses)
     (sm : depth P ≤ 470) (uv : Pf Γ (entry e u v) h) (hx : Pf Γ (binary P x u) h) :
@@ -125,7 +127,8 @@ theorem Registry.obtainSource (g : Registry Γ e) (m : Clause.reflect P ∈ test
     rw [renBinary]
     exact hx
   have pre := dom.andI (emptyProof Γ) (of_decide_eq_true rfl)
-  exact Force.pad (ap (ap law pre) old) (by omega)
+  have endPf := Force.ap (Force.ap law pre) old
+  exact Force.pad endPf (by omega)
 
 end Q5Bounds.Frontend.SetProof.Measure.Pinned
 end

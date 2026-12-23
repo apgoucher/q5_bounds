@@ -21,14 +21,15 @@ variable {n : Nat} {Γ : List (HF.Formula n)} {E W R L Y κ l x y : Fin n}
 
 private theorem identityAt (c : Core Γ E W R L Y κ l) (mx : Pf Γ (.mem x W) 0)
     (ox : Pf Γ (ordinalFormula x) 0) : Pf Γ (Rho.rank x x) 900 := by
-  have t : Pf Γ ((HF.Formula.mem x W).imp (.mem x Y)) 2 :=
-    (c.part.includeW.allE x).enlarge (of_decide_eq_true rfl) le_rfl
+  have t : Pf Γ (.mem x Y) 3 := by
+    rw [← c.part.same]
+    exact pad mx (by decide)
   have w := Rho.lower (s:=Y) (u:=l) (t:=x) (c.upper.eq.push (.mem x Y))
     (Order.extra _ c.second) (get List.mem_cons_self)
   have size : depth (Rho.gain x l) ≤ 430 := by
     have := Rho.rankSize x.succ 0
     simp only [Rho.gain,depth_ex,depth_and,depth]; omega
-  have g := Hit.mk (w.inlineProof (ap t mx)) size
+  have g := Hit.mk (w.inlineProof t) size
   have a := Hit.mk c.ordinalId (by have := Rho.fSize (0 : Fin (n+1)); rw [depth]; omega)
   have atX := a.atSlot x
   rw [Rho.renF] at atX

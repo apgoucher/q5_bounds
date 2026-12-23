@@ -50,7 +50,7 @@ private theorem minDepth (s : depth R ≤ 300) : depth (minTest R) ≤ 2^251 := 
 def minRules (R : HF.Formula (k+2)) (count : k ≤ 8) (size : depth R ≤ 300) : List Rule :=
   [Rule.induct (minTest R) ((Nat.add_le_add_right count 2).trans (by decide)) (minDepth size)]
 
-private theorem chosen (s : depth R ≤ 300)
+private theorem leastChosen (s : depth R ≤ 300)
     (o : Pf Γ (ordinalFormula θ) 48)
     (h : Pf Γ (.mem i θ) 0) (v : Pf Γ (atPair R σ x i) 0)
     (ih : Pf Γ (prior R σ θ x i) 0) :
@@ -82,7 +82,7 @@ private theorem advance (s : depth R ≤ 300) (o : Pf Γ (ordinalFormula θ) 48)
     prior R (Fin.succ ∘ σ) θ.succ x.succ 0 :: Γ.map (rename Fin.succ)
   have j : Force.extend Fin.succ Γ Δ :=
     fun _ h => .tail _ (.tail _ (.tail _ (List.mem_map_of_mem h)))
-  have yes := chosen (Γ:=Δ) (σ:=Fin.succ ∘ σ) (x:=x.succ) (θ:=θ.succ) (i:=0)
+  have yes := leastChosen (Γ:=Δ) (σ:=Fin.succ ∘ σ) (x:=x.succ) (θ:=θ.succ) (i:=0)
     s (carry j o) (get (.tail _ List.mem_cons_self)) (get List.mem_cons_self)
       (get (.tail _ (.tail _ List.mem_cons_self)))
   have a := carry j no

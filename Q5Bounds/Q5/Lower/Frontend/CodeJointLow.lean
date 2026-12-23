@@ -68,7 +68,7 @@ private theorem ofDiagonal (a : Cut Γ q c L r) (hi : Decide.CheckRank.Frame Γ 
   have j := Force.addContext (P :: Γ.map (rename Fin.succ)) Q
   have z : Hit Γ (ex P) 513 := ⟨h,small (dep_relation b q q)⟩
   have k := (a.map (comp f j)).fromSteps (hi.map (comp f j)) (carry (comp f j) lt)
-    (g:=0) (extra Q z.opened.left.pf) (get List.mem_cons_self)
+    (g:=0) (Order.extra Q z.opened.left.pf) (get List.mem_cons_self)
   have w := k.inlineProof z.opened.right.pf
   have size := projectedSize q r b L
   refine ⟨z.elim (e:=24+2^106) ?_ size,size⟩
@@ -113,8 +113,8 @@ theorem withProjection (a : Decide.CheckRank.Frame Γ c L) (hi : Decide.CheckRan
     ⟨a.map i,u.opened.pad (by decide),l⟩
   obtain ⟨inL,valid,edge⟩ := z.projects (w:=w.map Fin.succ) (hi.map i)
     (carry i lt) (o.map i) (i _ pair) (Force.carryValid i v)
-  have g := go (f:=Fin.succ) (comp i k) 0 (z.map k) (extra _ inL)
-    (get List.mem_cons_self) (pad (extra _ edge) (by decide))
+  have g := go (f:=Fin.succ) (comp i k) 0 (z.map k) (Order.extra _ inL)
+    (get List.mem_cons_self) (pad (Order.extra _ edge) (by decide))
   exact pad (u.elim (e:=2^108+d) (done (g.inlineProof valid)) x) (by omega)
 
 end Q5Bounds.Frontend.SetProof.Search.Reflection.Operation.Forward.Joint.LowTag

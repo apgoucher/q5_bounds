@@ -18,7 +18,7 @@ theorem goodOfTriples
         Pf Δ (Atoms.Equation.sides (w.map f) (f G) p x y) (31*T)) :
     Pf Γ (Atoms.Equation.good w G) (31*T+100) := by
   let P := Certificate.tripleF G.succ.succ.succ 2 1 0
-  have i := comp (comp (up Γ) (up _)) (up _)
+  have i := comp (comp (Order.Compose.up Γ) (Order.Compose.up _)) (Order.Compose.up _)
   have j := comp i (Force.addContext _ P)
   have k := h j 2 1 0 (get List.mem_cons_self)
   have a : Goal Γ (Atoms.Equation.good w G) (31*T+14) := (done k).imp.all.all.all

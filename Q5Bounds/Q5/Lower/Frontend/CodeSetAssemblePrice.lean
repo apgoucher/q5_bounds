@@ -28,11 +28,15 @@ private theorem testBound {n : Nat} {P : HF.Formula n} (f : Fin (n+4) → Fin 12
     Line.Ground.depth_bound _ _ _ _ _ _
   exact (a.trans (Nat.add_le_add_left (Nat.mul_le_mul_left 4 h) 86)).trans (by decide)
 
-private theorem inductionDepth :
-    depth (inductionF (invariantF Line.acceptable)) ≤ 2^250+977 := by
+private theorem inductionDepthOf {B : HF.Formula 1} (h : depth B ≤ 2^250) :
+    depth (inductionF (invariantF B)) ≤ 2^250+977 := by
   rw [Line.Ground.depth_induction,invariantF,depth,depth]
   exact Nat.add_le_add_right (Nat.add_le_add_right (Nat.add_le_add_right
-    (Line.Ground.depth_line Line.acceptable_depth) 1) 1) 5
+    (Line.Ground.depth_line h) 1) 1) 5
+
+private theorem inductionDepth :
+    depth (inductionF (invariantF Line.acceptable)) ≤ 2^250+977 :=
+  inductionDepthOf Line.acceptable_depth
 
 private theorem premiseDepth {B : HF.Formula 1} (h : depth B ≤ 2^250) :
     depth (premise B) ≤ 2^250+977 := by
@@ -41,7 +45,7 @@ private theorem premiseDepth {B : HF.Formula 1} (h : depth B ≤ 2^250) :
   omega
 
 private theorem readoutDepth : depth readout ≤ 2^250+977 := by
-  have a : depth Line.satF ≤ 800 := by decide +kernel
+  have a : depth Line.satF ≤ 800 := Line.satDepth
   rw [readout,depth,response,Line.Ground.positive,depth_rename,depth_rename]
   have upper (x y : Nat) (h : x ≤ 800) (l : y ≤ 2^250) : max x y + 1 ≤ 2^250+977 :=
     (Nat.add_le_add_right (max_le (h.trans (by decide)) l) 1).trans (by decide)

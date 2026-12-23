@@ -83,7 +83,7 @@ theorem zeroOutput (B : Tag.Supplied Γ G s Λ) (reg : Registered Λ)
     (fixed : Least.Fixed Γ operator R (s 2) (s 2) (s 2) H)
     (two : Pf Γ (numeralF t 2) 0) (zero : Pf Γ (numeralF u 0) 0)
     (pr : Pf Γ (pairF t u x) 0) (nx : Pf Γ (number x) 0) (nu : Pf Γ (number u) 0) :
-    Pf Γ (someIn (s 2) (output (combined Rest.rest) H.succ (s 2).succ (s 4).succ
+    Pf Γ (Least.someIn (s 2) (output (combined Rest.rest) H.succ (s 2).succ (s 4).succ
       (s 3).succ σ.succ N.succ w.succ x.succ 0)) (2^237+42000) := by
   exact pad (makeOutput (Prefix.sizeGood.trans (by decide)) (Least.liveNum B.ground nu) nu
     (zeroTotal B reg add two zero pr nx nu)
@@ -93,7 +93,7 @@ theorem zeroEval (B : Tag.Supplied Γ G s Λ) (reg : Registered Λ)
     (add : adjoinF ∈ Λ) (paid : Row.Rejection.Term.law ∈ Λ)
     (fixed : Least.Fixed Γ operator R (s 2) (s 2) (s 2) H)
     (v : Index.Eval Γ η (MatrixEval.zero MatrixEval.E) x) :
-    Pf Γ (someIn (s 2) (output (combined Rest.rest) H.succ (s 2).succ (s 4).succ
+    Pf Γ (Least.someIn (s 2) (output (combined Rest.rest) H.succ (s 2).succ (s 4).succ
       (s 3).succ σ.succ N.succ w.succ x.succ 0)) (2^238) := by
   obtain ⟨t,u,two,pr,nu,zero⟩ := zeroData B.basis v
   let P := numeralF u 0

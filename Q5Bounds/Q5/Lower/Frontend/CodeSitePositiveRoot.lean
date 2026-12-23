@@ -89,6 +89,27 @@ private theorem assemble (si : Small Γ L i (2^230)) (sm : Small Γ L m (2^230))
   have a := Stage.pick (j:=7) (p:=.ex 8 (.ex 9 (.ex 6 (.ex 10 final)))) k si y
   exact (reportBad (L:=L) (w:=w) (X:=X) a).pad (by decide)
 
+private theorem finishFacts {p : HF.Formula n}
+    (bad : Pf (p.imp .bot :: Γ) .bot (max (2^230+500) 512+73))
+    (size : depth p ≤ 2^245) : Pf Γ p (2^234) ∧ depth p ≤ 2^245 := by
+  refine ⟨?_,size⟩
+  apply bad.impI.classical.enlarge _ (by decide)
+  simp only [price,Strong.K,depth]
+  omega
+
+private theorem codeFailure (C : P) (f : Fin 8 → Fin n)
+    (l : Fits Γ (stage.view f proofCode) (2^230))
+    (r : Fits Γ (stage.view f bodyCode) (2^230)) :
+    Fits (((stage.view f C).imp .bot)::Γ)
+      (stage.view f (.both proofCode (.both bodyCode (.neg C)))) (2^230+48) := by
+  let R := (stage.view f C).imp .bot
+  have a : Fits (R::Γ) (stage.view f proofCode) (2^230) := fun sz => extra R (l sz)
+  have c : Fits (R::Γ) (stage.view f bodyCode) (2^230) := fun sz => extra R (r sz)
+  have ref : Fits (R::Γ) (stage.view f (.neg C)) 0 := fun _ => get List.mem_cons_self
+  have q := Stage.both (u:=stage) (f:=f) (p:=bodyCode) (q:=.neg C) c ref
+  have p := Stage.both (u:=stage) (f:=f) (p:=proofCode) (q:=.both bodyCode (.neg C)) a q
+  exact p.pad (by decide)
+
 theorem facts (A : Base Γ) (v : Data Γ X x r i m h u b)
     (no : Pf Γ ((rejectAt X).imp .bot) 24) (nw : Pf Γ (number w) 512)
     (nL : Pf Γ (number L) 512)
@@ -100,18 +121,9 @@ theorem facts (A : Base Γ) (v : Data Γ X x r i m h u b)
   let R := (stage.view f test).imp .bot
   let e := Force.addContext Γ R
   obtain ⟨l,r⟩ := codes A v L w
-  have a : Fits (R::Γ) (stage.view f proofCode) (2^230) := fun sz => extra R (l sz)
-  have c : Fits (R::Γ) (stage.view f bodyCode) (2^230) := fun sz => extra R (r sz)
-  have ref : Fits (R::Γ) (stage.view f (.neg test)) 0 := fun _ => get List.mem_cons_self
-  have q := Stage.both (u:=stage) (f:=f) (p:=bodyCode) (q:=.neg test) c ref
-  have p := Stage.both (u:=stage) (f:=f) (p:=proofCode) (q:=.both bodyCode (.neg test)) a q
+  have p := codeFailure test f l r
   have t := assemble (X:=X) (w:=w) (si.map e) (sm.map e) (sh.map e) (su.map e) (sb.map e) p
   have bad := noReport (extra R no) (extra R nw) (extra R nL) t
-  have size := testDepth f
-  refine ⟨?_,size⟩
-  apply bad.impI.classical.enlarge _ (by decide)
-  unfold R
-  simp only [price,Strong.K,depth]
-  omega
+  exact finishFacts bad (testDepth f)
 end Q5Bounds.Frontend.SetProof.Prepared.Comparison.Root
 end

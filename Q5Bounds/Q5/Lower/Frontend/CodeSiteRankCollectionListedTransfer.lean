@@ -26,7 +26,7 @@ open Q5Bounds.DoughertyJech.Embeddings.Relations (subF)
 open Measure.Pinned.Signed (Scope Reading)
 open private Family.tagSubset from Q5Bounds.Q5.Lower.Frontend.CodeFamilyLiveBound
 open private GroundNaturals.emptyIncl from Q5Bounds.Q5.Lower.Frontend.CodeNumeralGround
-variable {A C D N R U V H B F J : Fin n}
+variable {A C D N R U V H B F J θ : Fin n}
 
 def Subsets (Γ : List (HF.Formula n)) (A B : Fin n) : Prop :=
   ∀ {m} {Δ : List (HF.Formula m)} {f : Fin n → Fin m}, Force.extend f Γ Δ →
@@ -69,13 +69,13 @@ abbrev Reads : Prop :=
     Reading Γ (rel clause B σ) (rel clause F τ) 2200 (12*T+T)
 
 theorem identify (read : Reads) (e : Force.extend α (expanded (target (site Ω))) Γ)
-    (a : Domain Γ α W M A S) (u : Universe Γ α U W M) (v : Universe Γ (middle α L) V W M)
-    (k : Slice Γ α W M (α 6) (α 12) C N) (l : Slice Γ α W M (α 8) L D R)
+    (a : Domain Γ α W M A S) (u : Universe Γ α U W M) (v : MiddleAt Γ α L V W M θ)
+    (k : Slice Γ α W M (α 6) (α 12) C N) (l : Slice Γ α W M θ L D R)
     (hz : Pf Γ (empty z) 0) (im : Pf Γ (entry (α 5) U J) 0)
     (w : Scope Γ (α 5) H B F (10*T)) (s : Subsets Γ A B) :
     Pf Γ (entry (α 5) U V) (20*T) := by
   have links : ∀ i, Pf Γ (entry (α 5) (three U N z i) (three J R z i)) (12*T) :=
-    Fin.cases (pad im (by decide)) (Fin.cases (pad (namesMove e k.namesAt l.namesAt) (by decide))
+    Fin.cases (pad im (by decide)) (Fin.cases (pad (namesMove e v.arrow k.namesAt l.namesAt) (by decide))
       (Fin.cases (pad (zeroMove e k.data.low hz) (by decide)) (fun i => i.elim0)))
   have lo := source a s k u hz
   have b := w.grow (d:=12*T) (by decide)
@@ -86,7 +86,7 @@ theorem identify (read : Reads) (e : Force.extend α (expanded (target (site Ω)
   have right := absolute (U:=J) (N:=R) (z:=z) (b.right.grow (by decide)) (hi 0) (hi 1) (hi 2)
   have move := read b (three U N z) (three J R z) lo links
   have start := described (U:=U) e hz k u.law
-  have stop := described (U:=V) e hz l v.law
+  have stop := described (U:=V) e hz l v.un.law
   have h := ap right.write (ap move.read (ap left.read start))
   have g := numbersAt e
   have eq := identical (J:=J) (U:=V) (N:=R) (z:=z) g (pad h (by decide)) (pad stop (by decide))
@@ -101,45 +101,45 @@ smaller name sets come from their own regular levels. Their graph
 link and the fixed empty condition identify the image uniquely. -/
 private theorem refute (read : Reads) (boxes : WithScope Ω)
     (e : Force.extend α (expanded (target (site Ω))) Γ)
-    (a : Domain Γ α W M A S) (u : Universe Γ α U W M) (v : Universe Γ (middle α L) V W M)
-    (k : Slice Γ α W M (α 6) (α 12) C N) (l : Slice Γ α W M (α 8) L D R)
+    (a : Domain Γ α W M A S) (u : Universe Γ α U W M) (v : MiddleAt Γ α L V W M θ)
+    (k : Slice Γ α W M (α 6) (α 12) C N) (l : Slice Γ α W M θ L D R)
     (hz : Pf Γ (empty z) 0) (im : Pf Γ (entry (α 5) U J) 0)
     (bad : Pf Γ (Force.N (entry (α 5) U V)) 0) : Pf Γ .bot (24*T) := by
   refine pad (boxes e a (d:=21*T) ?_) (by decide)
   intro m Δ f i H B F w s _
   have move := identify (J:=f J) (z:=f z) read (comp e i) (a.map i) (u.map i)
-    (mapMiddle v i) (k.map i) (l.map i) (carry i hz) (carry i im) w s
+    (v.map i) (k.map i) (l.map i) (carry i hz) (carry i im) w s
   have no : Pf Δ (Force.N (entry (f (α 5)) (f U) (f V))) 0 := carry i bad
   exact pad (ap no move) (by decide)
 
 private theorem atBoth (read : Reads) (boxes : WithScope Ω)
     (e : Force.extend α (expanded (target (site Ω))) Γ)
-    (a : Domain Γ α W M A S) (u : Universe Γ α U W M) (v : Universe Γ (middle α L) V W M)
-    (k : Slice Γ α W M (α 6) (α 12) C N) (l : Slice Γ α W M (α 8) L D R)
+    (a : Domain Γ α W M A S) (u : Universe Γ α U W M) (v : MiddleAt Γ α L V W M θ)
+    (k : Slice Γ α W M (α 6) (α 12) C N) (l : Slice Γ α W M θ L D R)
     (im : Pf Γ (entry (α 5) U J) 0)
     (bad : Pf Γ (Force.N (entry (α 5) U V)) 0) : Pf Γ .bot (25*T) := by
   have r := NumberCases.obtainZero (numbersAt e).seed
   have i := Order.added (empty 0) Γ
   have t := refute (J:=J.succ) (z:=0) read boxes (comp e i) (a.map i) (u.map i)
-    (mapMiddle v i) (k.map i) (l.map i) (get List.mem_cons_self) (carry i im) (carry i bad)
+    (v.map i) (k.map i) (l.map i) (get List.mem_cons_self) (carry i im) (carry i bad)
   exact pad (r.exE (q:=.bot) t (of_decide_eq_true rfl) (of_decide_eq_true rfl)) (by decide)
 
 private theorem atImage (paid : Payment Ω) (read : Reads) (boxes : WithScope Ω)
     (e : Force.extend α (expanded (target (site Ω))) Γ)
-    (a : Domain Γ α W M A S) (u : Universe Γ α U W M) (v : Universe Γ (middle α L) V W M)
+    (a : Domain Γ α W M A S) (u : Universe Γ α U W M) (v : MiddleAt Γ α L V W M θ)
     (im : Pf Γ (entry (α 5) U J) 0)
     (bad : Pf Γ (Force.N (entry (α 5) U V)) 0) : Pf Γ .bot (27*T) := by
   refine pad (withSlice (θ:=α 6) (L:=α 12) (d:=26*T) e paid u.data ?_) (by decide)
   intro m Δ f i C N k
-  refine pad (withSlice (θ:=f (α 8)) (L:=f L) (d:=25*T) (comp e i) paid (mapMiddle v i).data ?_) (by decide)
+  refine pad (withSlice (θ:=f θ) (L:=f L) (d:=25*T) (comp e i) paid (v.map i).un.data ?_) (by decide)
   intro r Ξ g j D R l
   have p := comp i j
   exact atBoth (J:=g (f J)) read boxes (comp e p) (a.map p) (u.map p)
-    (mapMiddle v p) (k.map j) l (carry p im) (carry p bad)
+    (v.map p) (k.map j) l (carry p im) (carry p bad)
 
 private theorem contradiction (paid : Payment Ω) (read : Reads) (boxes : WithScope Ω)
     (e : Force.extend α (expanded (target (site Ω))) Γ)
-    (a : Domain Γ α W M A S) (u : Universe Γ α U W M) (v : Universe Γ (middle α L) V W M)
+    (a : Domain Γ α W M A S) (u : Universe Γ α U W M) (v : MiddleAt Γ α L V W M θ)
     (bad : Pf Γ (Force.N (entry (α 5) U V)) 0) : Pf Γ .bot (35*T) := by
   have low : Inside Γ (targetSite α) A U T :=
     ⟨pad (CheckRank.subsetIn u.data.low a.data.low a.rise (Family.tagSubset u.law)) (by decide),
@@ -147,14 +147,15 @@ private theorem contradiction (paid : Payment Ω) (read : Reads) (boxes : WithSc
   refine pad (a.withImage (d:=27*T) e low ?_) (by decide)
   intro m Δ f i J _ im _
   exact atImage (J:=J) paid read boxes (comp e i) (a.map i) (u.map i)
-    (mapMiddle v i) im (carry i bad)
+    (v.map i) im (carry i bad)
 
 theorem result (paid : Payment Ω) (read : Reads) (boxes : WithScope Ω)
     (e : Force.extend α (expanded (target (site Ω))) Γ)
-    (a : Domain Γ α W M A S) (u : Universe Γ α U W M) (v : Universe Γ (middle α L) V W M) :
+    (a : Domain Γ α W M A S) (u : Universe Γ α U W M) (v : Middle Γ α L V W M) :
     Pf Γ (entry (α 5) U V) (60*T) := by
   have i := Force.addContext Γ (Force.N (entry (α 5) U V))
-  have h := contradiction paid read boxes (comp e i) (a.map i) (u.map i) (mapMiddle v i)
+  obtain ⟨θ,v⟩ := v
+  have h := contradiction paid read boxes (comp e i) (a.map i) (u.map i) (v.map i)
     (get List.mem_cons_self)
   exact h.impI.classical.enlarge (of_decide_eq_true rfl) (by decide)
 

@@ -82,6 +82,12 @@ private theorem repack {p q r t : Form F}
   repeat' apply And.intro
   all_goals omega
 
+private theorem projectRoster {p q r : Form F}
+    (a : formulaRank p ≤ 384) (b : formulaRank q ≤ 384) (c : formulaRank r ≤ 384)
+    (w : Deduction Γ (p.conj (q.conj r)) 0 0) : Deduction Γ r 6000 10 := by
+  apply w.right.right.enlarge _ (by decide)
+  simp only [formulaRank]; omega
+
 private theorem realizeRoster (h : Deduction Γ (ready g a) 6000 837) :
     Deduction (claim g a :: liftHyps .raw Γ) (roster g a) 6000 850 := by
   let Δ := claim g a :: liftHyps .raw Γ
@@ -92,9 +98,8 @@ private theorem realizeRoster (h : Deduction Γ (ready g a) 6000 837) :
   have t := safeRank (up g) (up a) .here
   have s := completeRank (up g) (up a) .here
   have v := coverageRank (up g) (up a) .here
-  have p : Deduction Δ (complete (up g) (up a) .here) 6000 10 := by
-    apply w.right.right.enlarge _ (by decide)
-    simp only [formulaRank,guardRank]; omega
+  have p : Deduction Δ (complete (up g) (up a) .here) 6000 10 :=
+    projectRoster (by rw [guardRank]; decide) (t.trans (by decide)) s w
   have z := cover p (j.enlarge le_rfl (by decide))
   exact repack (by rw [guardRank]; decide) (t.trans (by decide)) s (v.trans (by decide)) w z
 

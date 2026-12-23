@@ -22,9 +22,17 @@ private theorem leaves {p q r : HF.Formula 5}
   simp only [depth]
   omega
 
+theorem replayDepth : depth replay.line ≤ 800 := by
+    simp only [replay,depth_and,depth_ex,depth]
+    decide +kernel
+theorem satDepth : depth satF ≤ 800 := by
+    simp only [satF,SyntaxStep.satF,SyntaxStep.historyF,Decoder.recursion,
+      depth_and,depth_ex,depth]
+    decide +kernel
+
 private theorem theory_depth : depth theoryF ≤ 900 := by
-  have j : depth replay.line ≤ 800 := by decide +kernel
-  have s : depth satF ≤ 800 := by decide +kernel
+  have j := replayDepth
+  have s := satDepth
   have t : depth (theoryNode.compile (fun _ => (2 : Fin 5))) ≤ 800 := by decide +kernel
   unfold theoryF
   exact leaves (renamed (Decoder.four 4 2 1 0) j) t (renamed (Decoder.four 3 4 1 0) s)

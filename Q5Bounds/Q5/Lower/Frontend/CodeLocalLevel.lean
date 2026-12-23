@@ -17,6 +17,7 @@ open private substAll from Q5Bounds.Q5.Lower.Frontend.CodeLocalPattern
 variable {Γ : Assumptions inputScope} {r h : Nat} {w z : Raw inputScope}
 
 abbrev leftCut := GraphSetup.left.weakenFree Kind.num
+abbrev upperCut := GraphSetup.follow.weakenFree Kind.num
 
 abbrev eligible := guard (top : Raw (.raw::inputScope))
 
@@ -33,5 +34,14 @@ theorem inRank {t : Test} (ht : t ∈ functionTests rankFormula) : t ∈ standar
 
 theorem limits : Deduction context (edge key leftCut cutoff) 5961 112 :=
   initialFacts.left.left.left.right.enlarge (by decide) le_rfl
+
+theorem nextEdge : Deduction context (edge key image upperCut) 5961 113 :=
+  initialFacts.left.left.right.right.right.enlarge (by decide +kernel) le_rfl
+
+theorem highBoundary : Deduction context (below upperCut cutoff) 5961 114 :=
+  initialFacts.left.left.right.left.left.right.enlarge (by decide +kernel) le_rfl
+
+theorem leftBound : Deduction context (below leftCut upperCut) 5961 113 :=
+  initialFacts.left.left.right.left.right.enlarge (by decide +kernel) le_rfl
 
 end Q5Bounds.Frontend.Source.Forcing.Realize.Critical.Local

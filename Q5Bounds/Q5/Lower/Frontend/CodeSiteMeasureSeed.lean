@@ -71,6 +71,53 @@ private theorem restrictionTest
       (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl (Fin.cases rfl fun _ => rfl)))))]
   exact pad q (by decide)
 
+private def pointedTests : List (HF.Formula 6) :=
+  .mem 0 2 :: .mem 2 3 :: entry 1 0 2 :: tests.map (rename Fin.succ)
+
+private theorem rawPoint : Measure.Pr pointedTests (Two.orderType 4 0) 544 := by
+  have i : Force.extend Fin.succ tests pointedTests :=
+    fun _ k => .tail _ (.tail _ (.tail _ (List.mem_map_of_mem k)))
+  exact (testFacts.map i).pointed (take List.mem_cons_self)
+    (take (.tail _ List.mem_cons_self)) (take (.tail _ (.tail _ List.mem_cons_self)))
+
+private theorem smallPoint : ∀ q ∈ pointedTests, depth q ≤ 2^220 := by
+  intro q h
+  simp only [pointedTests,List.mem_cons] at h
+  rcases h with rfl|rfl|rfl|h
+  · decide +kernel
+  · decide +kernel
+  · decide +kernel
+  obtain ⟨r,j,rfl⟩ := List.mem_map.mp h
+  rw [depth_rename]; exact testSize _ j
+
+private theorem keepPoint
+    (laws : Force.Laws Γ (targetSite α))
+    (env : Bundle.Ready Γ (targetSite α) (α 13) (inputSlots J l u s j) tests (319*T)) :
+    Points Γ α J l u s := by
+  intro m Δ f i x nx il lu old
+  let σ : Fin 6 → Fin m := Fin.cases x (f ∘ inputSlots J l u s j)
+  have b := env.map i
+  have r : Bundle.Ready Δ (targetSite (f ∘ α)) (f (α 13)) σ pointedTests (319*T) := by
+    refine ⟨⟨fun q h => ?_⟩,b.live,Fin.cases nx b.names⟩
+    simp only [pointedTests,List.mem_cons] at h
+    rcases h with rfl|rfl|rfl|h
+    · rw [show HF.Formula.mem (0 : Fin 6) 2 = rename (two 0 2) (.mem 0 1)
+        from rfl,Force.trRename,SetArithmetic.two_map]
+      exact il
+    · rw [show HF.Formula.mem (2 : Fin 6) 3 = rename (two 2 3) (.mem 0 1)
+        from rfl,Force.trRename,SetArithmetic.two_map]
+      exact lu
+    · rw [show entry (1 : Fin 6) 0 2 = rename (three 1 0 2) (entry 0 1 2)
+        from rfl,Force.trRename,SetArithmetic.three_map]
+      exact old
+    obtain ⟨q,hq,rfl⟩ := List.mem_map.mp h
+    rw [Force.trRename]
+    exact b.lookup q hq
+  have e := r.force rawPoint le_rfl smallPoint (laws.map i) (by decide)
+  rw [show Two.orderType (4 : Fin 6) 0 = rename (two 4 0) (Two.orderType 0 1)
+    from rfl,Force.trRename,SetArithmetic.two_map] at e
+  exact pad e (by decide)
+
 private theorem witnessAt
     (laws : Force.Laws Γ (targetSite α))
     (vp : Pf Γ (Force.valid (targetSite α) (α 13)) T)
@@ -117,7 +164,7 @@ private theorem witnessAt
     from rfl,Force.trRename] at o
   rw [show subset (3 : Fin 5) 2 = rename (two 3 2) (subset 0 1)
     from rfl,Force.trRename,SetArithmetic.two_map] at c
-  exact ⟨ns,nr,pad b (by decide),pad v (by decide),pad o (by decide),pad c (by decide)⟩
+  exact ⟨keepPoint laws env,ns,nr,pad b (by decide),pad v (by decide),pad o (by decide),pad c (by decide)⟩
 
 private theorem filterReceipt {q : HF.Formula 5} (h : q ∈ ps) :
     closedAtInput (Filter.law q) ∈ Joint.augment (baseList (site (Funded.inputs ps))) := by

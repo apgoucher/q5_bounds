@@ -25,7 +25,7 @@ open Q5Bounds.Choice.SetForcing.Term (consistentF hasF rowF)
 open private Q5Bounds.Choice.SetForcing.Term.fireF from Q5Bounds.Choice.TermTest
 local notation "fires" => Q5Bounds.Choice.SetForcing.Term.fireF
 variable {L M : Fin n}
-open private useClaim from Q5Bounds.Q5.Lower.Frontend.CodeJointLowLevel
+open private Q5Bounds.Frontend.SetProof.Search.Reflection.Operation.Forward.Joint.LowTag.useClaim from Q5Bounds.Q5.Lower.Frontend.CodeJointLowLevel
 namespace Cut
 variable {w j : Fin n}
 
@@ -83,9 +83,9 @@ private theorem sized (k : Cut Γ q c L r) (step : Rank.Steps Γ x b 4)
             rw [renClaim] at h₀
             exact h₀
           have l₁ := atLevel d₁
-          have y₁ := ((((useClaim l₁ t y).ap d₁.ordinal).ap rt.left.pf).ap t₁).ap
+          have y₁ := ((((Q5Bounds.Frontend.SetProof.Search.Reflection.Operation.Forward.Joint.LowTag.useClaim l₁ t y).ap d₁.ordinal).ap rt.left.pf).ap t₁).ap
             h.right.right.right.left.pf
-          have a₁ := ((((useClaim l₁ t a).ap d₁.ordinal).ap rt.left.pf).ap t₁).ap
+          have a₁ := ((((Q5Bounds.Frontend.SetProof.Search.Reflection.Operation.Forward.Joint.LowTag.useClaim l₁ t a).ap d₁.ordinal).ap rt.left.pf).ap t₁).ap
             h.right.right.right.right.pf
           have out := layers d₁ d₂ d₃ d₄ k.low.layer i₁ i₂ i₃ l h.left
             (pad t₁ (by decide)) (pad j₁ (by decide)) (pad y₁.pf (by decide)) (pad a₁.pf (by decide))
@@ -113,7 +113,7 @@ private theorem typedRank (k : Cut Γ q c L r) (ti : Pf Γ (inLevelF t c) (2^103
 open private Q5Bounds.Frontend.SetProof.Order.Compose.readType from Q5Bounds.Q5.Lower.Frontend.CodeComposeTyped
 open private Q5Bounds.Frontend.SetProof.Order.Compose.moveFire from Q5Bounds.Q5.Lower.Frontend.CodeComposeFire
 
-private theorem fromType (k : Cut Γ q c L r) (rq : Hit Γ (raw q) 72)
+private theorem fromType (k : Cut Γ q c L r) (rq : Hit Γ (Order.Compose.raw q) 72)
     (ti : Pf Γ (inLevelF t c) (2^102)) (h : Hit Γ (rowF w t j y a) 24)
     (i : Pf Γ (.mem w q) 24) : Pf Γ (inLevelF w c) (2^124+291) := by
   apply Q5Bounds.Frontend.SetProof.Order.Compose.readType (d:=2^124) (rq.typeAt i) (small (dep_in w c))
@@ -126,7 +126,7 @@ private theorem fromType (k : Cut Γ q c L r) (rq : Hit Γ (raw q) 72)
   rw [renIn]
   exact typedRank r (pad (inOfMem r.low.lev l) (by decide)) typed
 
-private theorem fromHas (k : Cut Γ q c L r) (rq : Hit Γ (raw q) 72)
+private theorem fromHas (k : Cut Γ q c L r) (rq : Hit Γ (Order.Compose.raw q) 72)
     (ti : Pf Γ (inLevelF t c) (2^102)) (i : Hit Γ (hasF q t j y a) 24) :
     Pf Γ (hasF r t j y a) (2^124+400) := by
   let P := andF (.mem 0 q.succ) (rowF 0 t.succ j.succ y.succ a.succ)
@@ -141,7 +141,7 @@ private theorem fromHas (k : Cut Γ q c L r) (rq : Hit Γ (raw q) 72)
   rw [Line.rename_and,renRow]
   exact (done z).leftRight (done i.opened.right.pf)
 
-theorem survives (k : Cut Γ q c L r) (rq : Hit Γ (raw q) 72)
+theorem survives (k : Cut Γ q c L r) (rq : Hit Γ (Order.Compose.raw q) 72)
     (ti : Pf Γ (inLevelF t c) (2^102)) (h : Pf Γ (fires g q t s i y) d) :
     Pf Γ (fires g r t s i y) (max d (2^124+400)+108) := by
   apply Q5Bounds.Frontend.SetProof.Order.Compose.moveFire (e:=2^124+400) h
@@ -166,7 +166,7 @@ private theorem identity (a : Cut Γ q c L r) (sm : Pf Γ (.mem s L) 512) :
 
 private theorem transfer (a : Cut Γ q c L r) (l : Cut Γ s c L s)
     (h : Pf Γ (stepF g b q s) 0) (m : Pf Γ (.mem t b) 0)
-    (ct : Pf Γ (coordinateF t) 0) (k : Pf Γ (test g r t u) 0)
+    (ct : Pf Γ (coordinateF t) 0) (k : Pf Γ (Order.Compose.test g r t u) 0)
     (p : Pf Γ (fires g s t u i y) 0) : Pf Γ (fires g r t u i y) (2^128) := by
   have low := l.fireLow p
   have k' := a.trigger ct low k
@@ -180,14 +180,14 @@ private theorem transfer (a : Cut Γ q c L r) (l : Cut Γ s c L s)
 
 private theorem coverage (a : Cut Γ q c L r) (l : Cut Γ s c L s)
     (h : Pf Γ (stepF g b q s) 0) (rr : Pf Γ (stepF g b r r) (2^105+86))
-    (m : Pf Γ (.mem t b) 0) (ct : Pf Γ (coordinateF t) 0) (k : Pf Γ (test g r t u) 0) :
+    (m : Pf Γ (.mem t b) 0) (ct : Pf Γ (coordinateF t) 0) (k : Pf Γ (Order.Compose.test g r t u) 0) :
     Pf Γ (consistentF g r s t u) (2^130) := by
   let P := fires g.succ.succ s.succ.succ t.succ.succ u.succ.succ 1 0
   have f := comp (comp (up Γ) (up _)) (Force.addContext _ P)
   have v := carry f ct
   have w := carry f k
   rw [renCoord] at v
-  rw [renTest] at w
+  rw [Order.Compose.renTest] at w
   have right := (a.map f).transfer (l.map f) (stepCarry f h) (carry f m) v w
     (i:=1) (y:=0) (get List.mem_cons_self)
   have e := evalAt rr m ct k
@@ -212,12 +212,12 @@ theorem restrictStep (a : Cut Γ q c L r) (hi : Decide.CheckRank.Frame Γ b M)
   have f := Force.addContext Γ P
   have j := Force.addContext (P :: Γ) Q
   have l : Cut (P :: Γ) s c L s :=
-    ⟨a.low.map f,⟨get List.mem_cons_self,small (dep_cut ..)⟩,extra P a.incl⟩
+    ⟨a.low.map f,⟨get List.mem_cons_self,small (dep_cut ..)⟩,Order.extra P a.incl⟩
   have z := a.map (comp f j)
-  have rr := (z.both (hi.map (comp f j)) (extra Q (extra P lt))
+  have rr := (z.both (hi.map (comp f j)) (Order.extra Q (Order.extra P lt))
     (g:=g) (get List.mem_cons_self)).2
-  have out := z.lifts (l.map j) (extra Q (extra P h)) rr
-  exact pad ((out.inlineProof (extra P (stepSelf h))).inlineProof (a.identity sm)) (by decide)
+  have out := z.lifts (l.map j) (Order.extra Q (Order.extra P h)) rr
+  exact pad ((out.inlineProof (Order.extra P (stepSelf h))).inlineProof (a.identity sm)) (by decide)
 
 end Cut
 end Q5Bounds.Frontend.SetProof.Search.Reflection.Operation.Forward.Joint.LowTag

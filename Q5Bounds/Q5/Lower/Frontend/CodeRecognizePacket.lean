@@ -82,17 +82,19 @@ theorem anchor (Ξ : List (HF.Formula 5)) : Anchor (whereAt Ξ) site 9 8 7 96 :=
 
 def rejectAt (i : Fin n) := rename (fun _ => i) (Line.searchF MatrixEval.reject)
 
-private theorem deny (a : Children.Frame Γ s) : D Γ ((rejectAt (s 1)).imp .bot) 24 := by
-  have h := a.checked
-  unfold Children.screen Line.acceptable at h
-  rw [Line.rename_and] at h
-  have small : price (rename (fun _ => s 1) Line.acceptable) ≤ cap := by
-    have t := Line.acceptable_depth245
+private theorem denyClause (i : Fin n) (u v : HF.Formula 1)
+    (a : D Γ (rename (fun _ => i) (andF u (.imp v .bot))) 0)
+    (b : depth (andF u (.imp v .bot)) ≤ 2^245) :
+    D Γ ((rename (fun _ => i) v).imp .bot) 24 := by
+  have small : price (rename (fun _ => i) (andF u (.imp v .bot))) ≤ cap := by
     rw [price,depth_rename,cap]
     omega
-  unfold Line.acceptable at small
-  rw [Line.rename_and] at small
-  exact h.right small
+  rw [Line.rename_and] at a small
+  exact a.right small
+
+private theorem deny (a : Children.Frame Γ s) : D Γ ((rejectAt (s 1)).imp .bot) 24 :=
+  denyClause (s 1) (VonNeumannArithmetic.number 0) (Line.searchF MatrixEval.reject)
+    a.checked Line.acceptable_depth245
 
 theorem noReject (Ξ : List (HF.Formula 5)) :
     D (whereAt Ξ) ((rejectAt 12).imp .bot) 24 := by

@@ -81,11 +81,11 @@ private theorem under {y : Fin n} (child : Truth Γ U χ t A) (sm : depth t ≤ 
   rw [relMap]
   have atPair := (box.map j).pair (x:=f y) (y:=f x) (z:=p) (carry j ly) (carry j low) o
   refine child (k:=k+2^16) j ((box.map j).grow (by omega)) (j _ pair)
-    p (f ∘ Fin.cases y σ) (pad atPair (by omega)) ?_ ?_
+    p (f ∘ Fin.cases y σ) (Force.pad atPair (by omega)) ?_ ?_
   · intro i
     refine Fin.cases ?_ (fun v => ?_) i
-    · exact pad (carry j ly) (by omega)
-    · exact pad (carry j (inside v)) (by omega)
+    · exact Force.pad (carry j ly) (by omega)
+    · exact Force.pad (carry j (inside v)) (by omega)
   · intro i
     refine Fin.cases ?_ (fun v => ?_) i
     · have u := carry j fst
@@ -128,18 +128,18 @@ private theorem buildFor (a : HF.Formula r) :
   induction a with
   | bot =>
     intro n d h Γ e H U V a φ ψ _ _ _ body
-    refine pad (withSet (d:=d) a .bot a.linked a.linked ?_) (by rw [mass]; omega)
+    refine Force.pad (withSet (d:=d) a .bot a.linked a.linked ?_) (by rw [mass]; omega)
     intro m Δ f j R R' l p q
     exact body j R R' l (Truth.bot p) (Truth.bot q)
   | eq u v =>
     intro n d h Γ e H U V a φ ψ _ _ links body
-    refine pad (withSet (d:=d) a .eq (links u) (links v) ?_) (by rw [mass]; omega)
+    refine Force.pad (withSet (d:=d) a .eq (links u) (links v) ?_) (by rw [mass]; omega)
     intro m Δ f j R R' l p q
     exact body j R R' l (Truth.eq (φ:=f ∘ φ) (u:=u) (v:=v) p)
       (Truth.eq (φ:=f ∘ ψ) (u:=u) (v:=v) q)
   | mem u v =>
     intro n d h Γ e H U V a φ ψ _ _ links body
-    refine pad (withSet (d:=d) a .mem (links u) (links v) ?_) (by rw [mass]; omega)
+    refine Force.pad (withSet (d:=d) a .mem (links u) (links v) ?_) (by rw [mass]; omega)
     intro m Δ f j R R' l p q
     exact body j R R' l (Truth.mem (φ:=f ∘ φ) (u:=u) (v:=v) p)
       (Truth.mem (φ:=f ∘ ψ) (u:=u) (v:=v) q)
@@ -147,10 +147,10 @@ private theorem buildFor (a : HF.Formula r) :
     intro n d h Γ e H U V a φ ψ sm bound links body
     have small := sm
     rw [depth] at sm bound
-    refine pad (ih (d:=max h d + 2^20 + mass r * 2^34) a
+    refine Force.pad (ih (d:=max h d + 2^20 + mass r * 2^34) a
       (by omega) (by omega) links ?_) (by rw [mass]; omega)
     intro m Δ f j X X' left s t
-    refine pad (jh (d:=max h d + 2^20) (a.map j) (φ:=f ∘ φ) (ψ:=f ∘ ψ)
+    refine Force.pad (jh (d:=max h d + 2^20) (a.map j) (φ:=f ∘ φ) (ψ:=f ∘ ψ)
       (by omega) (by omega) (fun z => carry j (links z)) ?_) (by omega)
     intro m' Ξ g u Y Y' right w z
     refine withSet (a.map (Force.comp j u)) .imp (carry u left) right ?_
@@ -161,13 +161,13 @@ private theorem buildFor (a : HF.Formula r) :
   | @all r l ih =>
     intro n d h Γ e H U V a φ ψ sm bound links body
     rw [depth] at sm bound
-    refine pad (withSet (d:=max h d + 2^20 + mass l * 2^34 + r*2^20)
+    refine Force.pad (withSet (d:=max h d + 2^20 + mass l * 2^34 + r*2^20)
       a .first a.linked a.linked ?_) (by rw [mass]; omega)
     intro m Δ f j X X' first s s'
-    refine pad (vector (d:=max h d + 2^20 + mass l * 2^34) (a.map j) .lift
+    refine Force.pad (vector (d:=max h d + 2^20 + mass l * 2^34) (a.map j) .lift
       (σ:=f ∘ φ) (τ:=f ∘ ψ) (fun z => carry j (links z)) ?_) (by omega)
     intro m' Ξ g u Y Y' lift t t'
-    refine pad (ih (d:=max h d + 2^20) (a.map (Force.comp j u))
+    refine Force.pad (ih (d:=max h d + 2^20) (a.map (Force.comp j u))
       (φ:=Fin.cases (g X) Y) (ψ:=Fin.cases (g X') Y')
       (by omega) (by omega) (Fin.cases (carry u first) lift) ?_) (by omega)
     intro m'' Λ k v L L' edge child child'

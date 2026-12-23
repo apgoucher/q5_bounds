@@ -18,7 +18,7 @@ open Replay (localLimit serviceContext)
 variable {m V rank child d L : Nat} {j : Fin (V+1)} {s : Base m V}
 
 /-- The newest free variable is the graph key. -/
-abbrev names : Ctx := [.cls,.raw,.raw,.raw,.raw,.raw]
+abbrev names : Ctx := [.cls,.raw,.raw,.raw,.raw,.raw,.raw]
 
 def graph : Cls names := .fvar .here
 def outer : Raw names := .fvar (.there .here)
@@ -27,9 +27,13 @@ def image : Raw names := .fvar (.there (.there (.there .here)))
 def left : Raw names := .fvar (.there (.there (.there (.there .here))))
 def critical : Raw names := .fvar (.there (.there (.there (.there (.there .here)))))
 
+/-- This is the image of image, strictly between left and right. -/
+def follow : Raw names := .fvar (.there (.there (.there (.there (.there (.there .here))))))
+
 def fill (p w q r D : Position m) (J : Nat) : Tuple m names :=
   cons (.graph (key D J)) (cons (bare D) (cons (bare r) (cons (bare q)
-    (cons (bare w) (cons (bare p) (empty m))))))
+    (cons (bare (ScopeSupportFibres.move tables m J w)) (cons (bare p)
+      (cons (bare (ScopeSupportFibres.move tables m J q)) (empty m)))))))
 
 theorem fill_move (fs : List Nat) (p w q r D : Position m) (J : Nat) :
     Eq (α := (space m names).carrier)
@@ -50,10 +54,12 @@ theorem fill_move (fs : List Nat) (p w q r D : Position m) (J : Nat) :
         | here => rfl
         | there u =>
           cases u with
-          | here => rfl
+          | here => exact congrArg bare (MoveReserve.square tables fs J w).symm
           | there u => cases u with
             | here => rfl
-            | there u => cases u
+            | there u => cases u with
+              | here => exact congrArg bare (MoveReserve.square tables fs J q).symm
+              | there u => cases u
 
 theorem live {p w q r D : Position m} {J G J₀ : Nat}
     (win : Installed tables s j p w q r D J G J₀) :
@@ -63,14 +69,15 @@ theorem live {p w q r D : Position m} {J G J₀ : Nat}
     have eq : x = y := Option.some.inj hy
     exact eq ▸ h
   have ok : (space m []).live (empty m) s := fun {_} i => nomatch i
-  have hr := (win.window.next.trans win.window.inside).trans win.live
+  have hr := win.window.rd.trans win.live
   have hq := win.window.qr.trans hr
-  have hw := win.window.wq.trans hq
-  have hp := win.window.pw.trans hw
+  have hu := win.window.finish.trans hr
+  have hw := win.window.step.trans hu
+  have hp := win.window.pw.trans (win.window.wq.trans hq)
   have keyOk : Live s (.graph (key D J)) := win.live
   intro i v
   exact extendLive (extendLive (extendLive (extendLive (extendLive (extendLive
-    ok (rawOk p hp)) (rawOk w hw)) (rawOk q hq)) (rawOk r hr)) (rawOk D win.live)) keyOk v
+    (extendLive ok (rawOk _ hu)) (rawOk p hp)) (rawOk _ hw)) (rawOk q hq)) (rawOk r hr)) (rawOk D win.live)) keyOk v
 
 /-- Keep both private services, including the suspended nest method,
 alongside the exact public witnesses of the same graph. -/
@@ -192,7 +199,7 @@ allocations must preserve the assignment supplied to the open body. -/
 theorem package (p : Form names) (wide : formulaRank p + 1 ≤ V) (two : 2 ≤ V)
     (body : Build Clock.Only (context m j rank child L) [] (atForm m p) d code) :
     Build Clock.Only (serviceContext m j rank child L) [] (atForm m (close p))
-      (d+18) (wraps names code) := by
+      (d+21) (wraps names code) := by
   have h := close_all (C := context m j rank child L) (code := code) (d := d)
     p (ident m names) wide two body
   intro x s E vs keep _ money service frame
@@ -203,10 +210,10 @@ theorem package (p : Form names) (wide : formulaRank p + 1 ≤ V) (two : 2 ≤ V
   exact h y s E vs keep good money registered frame
 
 /-- The graph installation is independent of the proof chosen for replay.
-The six existential introductions cost eighteen points in all. -/
+The seven existential introductions cost twenty-one points in all. -/
 theorem install {j : Fin (capCost L+1)} (p : Form names)
     (reach : j.val = rank + 2) (below : child + 2 ≤ capCost L)
-    (wide : formulaRank p + 1 ≤ capCost L) (room : d + 24 ≤ localLimit L)
+    (wide : formulaRank p + 1 ≤ capCost L) (room : d + 27 ≤ localLimit L)
     (body : ∀ m, Build Clock.Only
       (context m j rank child (cutCost (localLimit L+3) 18))
       [] (atForm m p) d code) :
@@ -214,7 +221,7 @@ theorem install {j : Fin (capCost L+1)} (p : Form names)
   refine ⟨rank,child,j,wraps names code,reach,below,?_⟩
   intro m x s E vs keep active funds
   exact package p wide (by omega) (body m) x s E vs keep active
-    (funds.shorten (show d+18 ≤ localLimit L-6 by omega))
+    (funds.shorten (show d+21 ≤ localLimit L-6 by omega))
 
 /-- A graph atom proved at the current tuple can be returned directly. -/
 theorem edgeAt (u v : Raw names)

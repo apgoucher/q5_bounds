@@ -167,7 +167,7 @@ theorem bundleClaim (ts : List Test) (reach : j.val = rank+2)
 def sentence (ts : List Test) := GraphSetup.close (bundle ts)
 
 /-- No semantic assumption on any raw model or any input proof. -/
-theorem install (ts : List Test) (fit : size ts + 24 ≤ localLimit L) :
+theorem install (ts : List Test) (fit : size ts + 27 ≤ localLimit L) :
     FiniteTest.Install (sentence ts) L := by
   have room := Replay.totalRoom L
   unfold cutCost at room

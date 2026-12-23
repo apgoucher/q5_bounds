@@ -8,19 +8,17 @@ open LaverWA0 VonNeumannArithmetic
 open CodeInduction CodeInduction.ForcedFinish
 open Source.Forcing Source.Forcing.Realize
 open Q5Bounds.Choice.SetForcing
-open SetArithmetic (rename two three)
+open SetArithmetic (rename)
 open GraphKit
 open Force
-open private Line.rename_comp Line.rename_and
-  from Q5Bounds.Q5.Lower.Frontend.CodeLineTheory
+open private Line.rename_comp from Q5Bounds.Q5.Lower.Frontend.CodeLineTheory
 
 open private discharge from Q5Bounds.Q5.Lower.Frontend.ForcingHeadSitePack
 open private chosenRoom from Q5Bounds.Q5.Lower.Frontend.ForcingBearingGraph
 open Pin (P)
 open Order.Compose (Ground)
 namespace Five
-variable {k h : Nat} {Ω Δ : List (HF.Formula 1)} {G : HF.Formula 1}
-  {u : HF.Formula (19+k)} {d q N z : Fin (19+k)}
+variable {k h : Nat} {Ω : List (HF.Formula 1)} {u : HF.Formula (19+k)} {d q N z : Fin (19+k)}
 
 /-- Any auxiliary witnesses for conditions or names can be opened
 after all five pairs have been introduced. -/
@@ -66,8 +64,8 @@ private theorem dischargePairs {v : HF.Formula 1}
     allocation w size b
   exact pad (eliminate a (pad r height)) (by decide)
 
-/-- The four designated outputs are the two mixes, the name domain and
-the check name. No hypotheses about table construction are required. -/
+/-- The four outputs are the last two mixed conditions, the name domain
+and the check name. The retained graph supplies the order tables. -/
 theorem choose
     (graph : closedAtInput Critical.graph ∈ Ω)
     (gnd : Ground (context Ω))
@@ -86,22 +84,6 @@ theorem choose
   have v := complete i g (build g a b (tables i))
   have cap := chosenRoom small
   exact discharge graph cap (dischargePairs allocation size height v cap)
-
-def setupPlan
-    (graph : closedAtInput Critical.graph ∈ Ω)
-    (allocation : Pf (context (setupTheory Ω)) (telescope 19 k u) h)
-    (size : price (telescope 19 k u) + 64 ≤ K)
-    (height : max h (P+974+k*48)+3 ≤ 2^253-3295)
-    (build : Ground (scope (setupTheory Ω) u) →
-      Pf (scope (setupTheory Ω) u) (rename (graphMap (shiftSlots 19 k)) anchor) 0 →
-      Pf (scope (setupTheory Ω) u) (rename (graphMap (shiftSlots 19 k)) matrix) 0 →
-      All (scope (setupTheory Ω) u) (shiftSlots 19 k) →
-      Remaining (scope (setupTheory Ω) u) (shiftSlots 19 k) d q N z)
-    (stages : Prepared.Stages Δ G)
-    (sm : ∀ s ∈ Δ, depth s ≤ 2^246)
-    (prove : ∀ s ∈ Δ, Pf (expanded (setupTheory Ω)) (atHead s) (floorHeight-630)) :
-    SitePlan (setupTheory Ω) :=
-  plan stages (choose (setupKept graph) (groundAt Ω) allocation size height build) sm prove
 
 end Five
 

@@ -47,7 +47,7 @@ def Bijection (Ω : List (HF.Formula 1)) : Prop :=
     Pf Γ (.mem R S) T → Pf Γ (.mem x S) T → Pf Γ (.mem k S) T →
     Pf Γ (entry (α 5) R J) T → Pf Γ (entry (α 5) x x) T →
     Pf Γ (named (targetSite α) k) 512 → Pf Γ (checkAt k (α 6)) 512 →
-    Pf Γ (named (targetSite α) l) 512 → Pf Γ (checkAt l (α 8)) 512 →
+    Pf Γ (named (targetSite α) l) 512 → FirstCheck Γ α l →
     Pf Γ (tr (targetSite α) p (three R x k) bij) (34*T) →
     Pf Γ (tr (targetSite α) p (three J x l) bij) (280*T)
 
@@ -94,7 +94,7 @@ theorem ofAction (act : Collection.Action (Funded.inputs ps))
     (pad (Order.extra P mem) (by decide)) (Order.extra P (a'.small u' sm))
     (get List.mem_cons_self) (pad (Order.extra P link) (by decide)) (Order.extra P (Collection.fixed e'' sm))
     (carry y nk) (Decide.carryCheck (f:=id ∘ g ∘ f) y ck)
-    (carry y nl) (Decide.carryCheck (f:=id ∘ g ∘ f) y cl) h
+    (carry y nl) (cl.map y) h
 
 theorem mapChain (c : Upper.Chain Γ α L t) (e : Force.extend f Γ Δ) :
     Upper.Chain Δ (f ∘ α) (f L) (f ∘ t) := by
@@ -174,7 +174,8 @@ theorem movesAt {ρ : Fin 7 → Fin n} (jump : Lift (Funded.inputs ps))
     (un : Universe Γ α (ρ 0) W M)
     (high : Universe Γ (Upper.index α L) H W M)
     (check : Pf Γ (checkAt (t 0) (α 8)) 0)
-    (chain : Upper.Chain Γ α L t) (slot : t 0 = ρ 2)
+    (chain : Upper.Chain Γ α L t) (ns : Pf Γ (named (targetSite α) (t 0)) 512)
+    (first : FirstCheck Γ α (ρ 2))
     (names : ∀ j, Pf Γ (named (targetSite α) (ρ j)) 512)
     (ck : Pf Γ (checkAt (ρ 1) (α 6)) 512) :
     Pf Γ (tr (targetSite α) (α 13) ρ (moves 1 2)) (318*T) := by
@@ -204,14 +205,12 @@ theorem movesAt {ρ : Fin 7 → Fin n} (jump : Lift (Funded.inputs ps))
   have a := un.map i'
   have b := Upper.move high i'
   have c := mapChain chain i'
-  have ns : Pf Γ (named (targetSite α) (t 0)) 512 := slot.symm ▸ names 2
   have total := inThird origin a b c vr pin (carry j₄ nr) (carry (comp j j') nx)
     (carry i' (names 1)) (Decide.carryCheck (f:=(f₄ ∘ f₃) ∘ f₂ ∘ f) i' ck) (carry i' ns)
     (pad (Decide.carryCheck (f:=(f₄ ∘ f₃) ∘ f₂ ∘ f) i' check) (by decide)) (pad prior (by decide)) law
-  rw [slot] at check
   exact onMembers jump origin a b (c.inside 3) vr (pad pin (by decide))
     (carry j₄ nr) (carry (comp j j') nx) (carry i' (names 1)) (Decide.carryCheck (f:=(f₄ ∘ f₃) ∘ f₂ ∘ f) i' ck)
-    (carry i' (names 2)) (pad (Decide.carryCheck (f:=(f₄ ∘ f₃) ∘ f₂ ∘ f) i' check) (by decide)) total
+    (carry i' (names 2)) (first.map i') total
     (pad init (by decide)) law
 
 end Q5Bounds.Frontend.SetProof.Search.Reflection.Operation.Forward.Joint.Lookup.Listing.Checked.Card

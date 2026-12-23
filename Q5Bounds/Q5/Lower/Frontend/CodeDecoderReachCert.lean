@@ -24,20 +24,30 @@ variable {n m d e : Nat} {Γ : List (HF.Formula n)} {p q : HF.Formula n}
 
 open private Prepared.parsedSize from Q5Bounds.Q5.Lower.Frontend.CodePreparedInside
 
-theorem rowSize : depth row ≤ 2048 := by
-  have b := Prepared.parsedSize
-  rw [Prepared.parsed,depth_and,depth_and,depth_and,depth_and] at b
-  have c : depth (pairAt reach (0 : Fin 1) 0) ≤ 2000 := by
-    have t := depth_rename (fun _ => (0 : Fin 1)) (pairAt reach (0 : Fin 4) 0)
-    rw [Children.renamePairAt] at t
-    exact t.le.trans (by omega)
-  have h : depth reflexive ≤ 2048 := by
+private theorem fourthDepth {a b c d e : HF.Formula 4}
+    (h : depth (andF a (andF b (andF c (andF d e)))) ≤ 2000) :
+    depth d ≤ 2000 := by
+  rw [depth_and,depth_and,depth_and,depth_and] at h
+  omega
+
+private theorem peelDepth (u : HF.Formula 1) (r : HF.Formula 4)
+    (c : depth u ≤ 2000)
+    (e : HF.Formula.all (.imp (number 0) u) =
+      HF.Formula.all (.imp (number 0) (guard (guard (guard r))))) :
+    depth r ≤ 2048 := by
+  have h : depth (HF.Formula.all (.imp (number 0) u)) ≤ 2048 := by
     have a : depth (number (0 : Fin 1)) ≤ 20 := by decide +kernel
-    rw [reflexive,depth,depth]
+    rw [depth,depth]
     omega
-  rw [exactReach,depth,depth] at h
+  rw [e,depth,depth] at h
   simp only [guard,depth_ex,depth_and] at h
   omega
+
+theorem rowSize : depth row ≤ 2048 := by
+  have b : depth (pairAt reach (0 : Fin 4) 0) ≤ 2000 := fourthDepth Prepared.parsedSize
+  have c := depth_rename (fun _ => (0 : Fin 1)) (pairAt reach (0 : Fin 4) 0)
+  rw [Children.renamePairAt] at c
+  exact peelDepth (pairAt reach (0 : Fin 1) 0) row (c.le.trans b) exactReach
 
 theorem stepSize : depth step ≤ 2048 := by
   have h := rowSize

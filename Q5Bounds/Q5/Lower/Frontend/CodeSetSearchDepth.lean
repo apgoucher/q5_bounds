@@ -72,6 +72,14 @@ theorem extractDepth (h : depth u ≤ 2^250) : depth (extractBody u) ≤ 2^253 :
   have g := (numBound (checked u)).2
   have j := checkedBound h
   simp only [extractBody,depth,depth_rename]
+  generalize depth Link.orderF = q at a ⊢
+  generalize depth GraphKit.Checks.formula = r at b ⊢
+  generalize depth (number (5 : Fin 6)) = s at c ⊢
+  generalize depth (Restricted.test atomic (bothNat u)) = t at d ⊢
+  generalize depth (bothNat (checked u)) = p at g ⊢
+  generalize depth (checked u) = o at g j
+  generalize depth (bothNat u) = l at d e
+  generalize depth u = k at h e
   omega
 
 theorem reflectDepth (h : depth u ≤ 2^250) : depth (reflectBody u) ≤ 2^253 := by

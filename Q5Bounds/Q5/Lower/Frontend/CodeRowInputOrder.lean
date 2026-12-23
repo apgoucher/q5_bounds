@@ -11,8 +11,7 @@ open Q5Bounds.Q5.Lower
 open LaverWA0 VonNeumannArithmetic
 open CodeInduction DecoderArithmetic
 open DecoderArithmetic.Unpair (Comparisons before splitAt left right)
-open private Unpair.beforeStart Unpair.beforeStep from
-  Q5Bounds.Q5.Lower.Frontend.CodeDecoderNextOrder
+open private Unpair.beforeStart Unpair.beforeStep from Q5Bounds.Q5.Lower.Frontend.CodeDecoderNextOrder
 open GraphKit (depth)
 open Recognize (compareAt comparison whereAt)
 open AddSeed

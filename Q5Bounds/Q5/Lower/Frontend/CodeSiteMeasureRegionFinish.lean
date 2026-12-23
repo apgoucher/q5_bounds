@@ -2,6 +2,7 @@ import Q5Bounds.Q5.Lower.Frontend.CodeSiteMeasureRegionTrace
 import Q5Bounds.Q5.Lower.Frontend.CodeSiteMeasureMoves
 import Q5Bounds.Q5.Lower.Frontend.CodeSiteMeasureCard
 import Q5Bounds.Q5.Lower.Frontend.CodeSiteAfterPowers
+import Q5Bounds.Q5.Lower.Frontend.CodeSiteMeasureFirst
 
 /-! # From the graph tests to the pinned rank conclusion
 
@@ -22,6 +23,7 @@ open Measure.Pinned (targetSite validAt)
 open Prepared.Bearing.HeadSite (expanded)
 open Force (Pf T get pad comp carry checkAt named tr Bundle)
 open private Listing.basis from Q5Bounds.Q5.Lower.Frontend.CodeSiteRankDown
+open private Line.Ground.depth_bound from Q5Bounds.Q5.Lower.Frontend.CodeLineGround
 open private Force.trRename from Q5Bounds.Q5.Lower.Frontend.CodeSetForceProof
 
 variable {n m d : Nat} {Γ : List (HF.Formula n)} {Δ : List (HF.Formula m)}
@@ -34,29 +36,62 @@ open Measure (down cut low first next)
 open Measure.Seed (defines hit reflects enumerates regression transferRegression fiber slice)
 open Measure.Seed.Support (test)
 open Measure.Seed.Support.Pick (Selections assign afterHeight ordinals ordinalCuts)
-open Superhuge (domain uncountableCardinal subset bijective)
+open Superhuge (uncountableCardinal subset bijective)
+open Two (domain)
 open Q5Bounds.Theory (transitiveFormula)
 open private Line.Ground.depth_bound from Q5Bounds.Q5.Lower.Frontend.CodeLineGround
 
-theorem Moves.ofLift (jump : Checked.Card.Lift (Funded.inputs ps)) : Moves ps := by
-  intro n Γ α W M L H t B k a
+private theorem firstNames {l} (a : Head ps Γ α W M L H t B k)
+    (nl : Pf Γ (named (targetSite α) l) 512) :
+    ∀ i, Pf Γ (named (targetSite α) (slots B k l B B i)) 512 := by
   have b := pad a.un.name (show 0 ≤ 512 by decide)
-  exact Checked.Card.movesAt (ρ:=slots B k (t 0) B B) jump a.origin a.un a.high
-    a.cl a.chain rfl (a.names b b) (pad a.ck (by decide))
+  exact Fin.cases b (Fin.cases (pad a.left.live (by decide))
+    (Fin.cases nl (Fin.cases b (Fin.cases b
+    (Fin.cases b (Fin.cases b (fun i => i.elim0)))))))
+
+theorem Moves.ofLift (jump : Checked.Card.Lift (Funded.inputs ps)) : Moves ps := by
+  intro n Γ α W M L H t B k a l f nl
+  exact Checked.Card.movesAt (ρ:=slots B k l B B) jump a.origin a.un a.high
+    a.cl a.chain (pad a.right.live (by decide)) f (firstNames a nl) (pad a.ck (by decide))
 
 theorem Moves.ofAction (act : Collection.Action (Funded.inputs ps))
     (test : Checked.Card.Bijection (Funded.inputs ps)) : Moves ps :=
   Moves.ofLift (Checked.Card.ofAction act test)
 
-theorem Head.card (a : Head ps Γ α W M L H t B k) (move : Moves ps)
-    (nj : Pf Γ (named (targetSite α) J) 512) (ns : Pf Γ (named (targetSite α) s) 512) :
+theorem Head.card (a : Head ps Γ α W M L H t B k) (move : Moves ps) :
     Pf Γ (tr (targetSite α) (α 13) (slots B k (t 0) J s) (uncountableCardinal 1)) (319*T) := by
-  refine Checked.cardAt (ρ:=slots B k (t 0) J s) a.origin a.un (a.names nj ns) (pad a.ck (by decide))
-    (pad a.cl (by decide)) ?_
-  have e := move a
-  rw [show Checked.moves (1 : Fin 7) 2 =
-    rename (two 1 2) (Checked.moves 0 1) from rfl,Force.trRename,SetArithmetic.two_map] at e ⊢
-  exact e
+  let P := (tr (targetSite α) (α 13) (slots B k (t 0) J s) (uncountableCardinal 1)).imp .bot
+  have i := Force.addContext Γ P
+  have no : Pf (P :: Γ) P 0 := get List.mem_cons_self
+  have bad : Pf (P :: Γ) .bot (max (318*T+12201) T + 2^121) := by
+    refine (a.map i).firstCheck ?_
+    intro m Δ f e l first live
+    have y := comp i e
+    have b := a.map y
+    have nl := pad live.live (show 0 ≤ 512 by decide)
+    have h := move b l first nl
+    obtain ⟨θ,_,_,kl,_,ck⟩ := first
+    have c := Checked.cardAt (ρ:=slots (f B) (f k) l (f B) (f B)) b.origin b.un
+      (firstNames b nl) (pad b.ck (by decide)) kl ck h
+    have neg : Pf Δ ((tr (targetSite (f ∘ α)) (f (α 13)) (f ∘ slots B k (t 0) J s)
+        (uncountableCardinal 1)).imp .bot) 0 := by
+      have r := carry e no
+      change Pf Δ ((rename f (tr (targetSite α) (α 13) (slots B k (t 0) J s)
+        (uncountableCardinal 1))).imp .bot) 0 at r
+      rw [tr,Line.Ground.renameTranslate] at r
+      rw [tr]
+      exact r
+    rw [show uncountableCardinal (1 : Fin 7) =
+      rename (two 0 1) (uncountableCardinal 1) from rfl,Force.trRename,SetArithmetic.two_map] at c neg
+    exact Force.ap neg c
+  have sm : depth (uncountableCardinal (1 : Fin 7)) ≤ 1000 := by decide +kernel
+  have d : depth (tr (targetSite α) (α 13) (slots B k (t 0) J s) (uncountableCardinal 1))
+      ≤ 86 + 4 * depth (uncountableCardinal (1 : Fin 7)) := by
+    unfold tr
+    exact Line.Ground.depth_bound ..
+  apply bad.impI.classical.enlarge _ (by decide)
+  simp only [price,Force.K,P,depth]
+  omega
 
 private theorem rank (a : Head ps Γ α W M L H t B k) (move : Moves ps)
     (nJ : Pf Γ (named (targetSite α) J) 512) (ns : Pf Γ (named (targetSite α) s) 512)
@@ -68,7 +103,7 @@ private theorem rank (a : Head ps Γ α W M L H t B k) (move : Moves ps)
     Pf Γ (tr (targetSite α) (α 13) (fun _ => B) Measure.inRank) (320*T+12000) := by
   let σ := slots B k (t 0) J s
   have names := a.names nJ ns
-  have card := a.card move nJ ns
+  have card := a.card (J:=J) (s:=s) move
   have ck := pad a.ck (show 0 ≤ 512 by decide)
   have cl := pad a.cl (show 0 ≤ 318*T by decide)
   obtain ⟨lower,height⟩ := Checked.ordinalsAt (ρ:=σ) a.origin Funded.checkLowPaid

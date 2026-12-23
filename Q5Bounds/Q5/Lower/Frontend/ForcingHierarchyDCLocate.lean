@@ -28,19 +28,25 @@ def recordF : HF.Formula 8 :=
 
 def failureF := telescope 5 3 recordF
 
-private theorem recordDepth : depth recordF ≤ 574 := by
-  have h := Critical.forceDepth Critical.failure (0 : Fin 8) 5 6 (three 1 2 3)
-  have f : depth Critical.failure ≤ 120 := by
-    simp only [Critical.failure,depth,depth_and,depth_ex,depth_rename]
-    decide +kernel
-  have a : ∀ (x y : Nat), x ≤ 86 + 4 * y → y ≤ 120 → x ≤ 566 := by omega
-  have q : depth (forced (0 : Fin 8) 5 6 1 2 3) ≤ 566 := a _ _ h f
-  rw [recordF,depth_and,depth]
+private theorem failSmall : depth Critical.failure ≤ 120 := by
+  simp only [Critical.failure,depth,depth_and,depth_ex,depth_rename]
+  decide +kernel
+
+private theorem smallRecord {u : HF.Formula 8} {y : Nat}
+    (a : depth u ≤ 86 + 4 * y) (b : y ≤ 120) :
+    depth (andF (.mem 0 5) u) ≤ 574 := by
+  rw [depth_and,depth]
   omega
 
-theorem failureDepth : depth failureF ≤ 583 := by
-  rw [failureF,telescopeDepth]
-  exact Nat.add_le_add_right recordDepth _
+private theorem recordDepth : depth recordF ≤ 574 :=
+  smallRecord (Critical.forceDepth Critical.failure (0 : Fin 8) 5 6 (three 1 2 3)) failSmall
+
+private theorem smallScope {u : HF.Formula 8} (sm : depth u ≤ 574) :
+    depth (telescope 5 3 u) ≤ 583 := by
+  rw [telescopeDepth]
+  exact Nat.add_le_add_right sm _
+
+theorem failureDepth : depth failureF ≤ 583 := smallScope recordDepth
 
 theorem fromFailure {Δ : List (HF.Formula 5)} (eql : Order.EqEnv Δ)
     (pair : Order.pairLaw 5 ∈ Δ)

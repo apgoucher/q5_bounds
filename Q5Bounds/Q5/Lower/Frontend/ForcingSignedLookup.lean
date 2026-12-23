@@ -81,18 +81,18 @@ theorem entryRead (b : Box Γ U h) (mx : Pf Γ (.mem x U) h) (my : Pf Γ (.mem y
     have k := b.map j
     have m : Pf Δ M 24 := a.right c0
     have o : Pf Δ P 24 := a.left c0
-    have v := k.below (x:=g.succ) (y:=0) (carry j mg) (pad m (by omega))
+    have v := k.below (x:=g.succ) (y:=0) (carry j mg) (Force.pad m (by omega))
     have t := ordRead (x:=x.succ) (y:=y.succ) (h:=h+30)
-      (k.grow (by omega)) (pad (carry j mx) (by omega)) (pad (carry j my) (by omega)) v
-    have q : Pf Δ Q (h+391) := pad (ap t.read o) (by omega)
-    exact ⟨pad v (by omega),pad (q.andI m c1) (by omega)⟩
+      (k.grow (by omega)) (Force.pad (carry j mx) (by omega)) (Force.pad (carry j my) (by omega)) v
+    have q : Pf Δ Q (h+391) := Force.pad (Force.ap t.read o) (by omega)
+    exact ⟨Force.pad v (by omega),Force.pad (q.andI m c1) (by omega)⟩
   · intro Δ j v a
     have m : Pf Δ M 24 := a.right c1
     have o : Pf Δ Q 24 := a.left c1
     have t := ordRead (x:=x.succ) (y:=y.succ) (z:=0) (b.map j)
-      (carry j mx) (carry j my) (pad v (by omega))
-    have q : Pf Δ P (h+361) := pad (ap t.write o) (by omega)
-    exact pad (q.andI m c0) (by omega)
+      (carry j mx) (carry j my) (Force.pad v (by omega))
+    have q : Pf Δ P (h+361) := Force.pad (Force.ap t.write o) (by omega)
+    exact Force.pad (q.andI m c0) (by omega)
 
 theorem hasRead (b : Box Γ U h) (mp : Pf Γ (.mem p U) h)
     (mx : Pf Γ (.mem x U) h) (my : Pf Γ (.mem y U) h)
@@ -123,37 +123,37 @@ theorem hasRead (b : Box Γ U h) (mp : Pf Γ (.mem p U) h)
     have m : Pf Δ Q 24 := a.right c0
     have v := k.pair (x:=p.succ) (y:=x.succ) (z:=0) (carry j mp) (carry j mx) o
     have r := ordRead (x:=p.succ) (y:=x.succ) (h:=h+33)
-      (k.grow (by omega)) (pad (carry j mp) (by omega)) (pad (carry j mx) (by omega)) v
+      (k.grow (by omega)) (Force.pad (carry j mp) (by omega)) (Force.pad (carry j mx) (by omega)) v
     have s := entryRead (y:=y.succ) (g:=t.succ) (h:=h+33)
-      (k.grow (by omega)) v (pad (carry j my) (by omega)) (pad (carry j mt) (by omega))
-    have f : Pf Δ P' (h+394) := pad (ap r.read o) (by omega)
-    have g : Pf Δ Q' (h+534) := pad (ap s.read m) (by omega)
-    exact ⟨pad v (by omega),pad (f.andI g c1) (by omega)⟩
+      (k.grow (by omega)) v (Force.pad (carry j my) (by omega)) (Force.pad (carry j mt) (by omega))
+    have f : Pf Δ P' (h+394) := Force.pad (Force.ap r.read o) (by omega)
+    have g : Pf Δ Q' (h+534) := Force.pad (Force.ap s.read m) (by omega)
+    exact ⟨Force.pad v (by omega),Force.pad (f.andI g c1) (by omega)⟩
   · intro Δ j v a
     have o : Pf Δ P' 24 := a.left c1
     have m : Pf Δ Q' 24 := a.right c1
     have r := ordRead (x:=p.succ) (y:=x.succ) (z:=0)
-      (b.map j) (carry j mp) (carry j mx) (pad v (by omega))
+      (b.map j) (carry j mp) (carry j mx) (Force.pad v (by omega))
     have s := entryRead (x:=0) (y:=y.succ) (g:=t.succ)
-      (b.map j) (pad v (by omega)) (carry j my) (carry j mt)
-    have f : Pf Δ P (h+361) := pad (ap r.write o) (by omega)
-    have g : Pf Δ Q (h+501) := pad (ap s.write m) (by omega)
-    exact pad (f.andI g c0) (by omega)
+      (b.map j) (Force.pad v (by omega)) (carry j my) (carry j mt)
+    have f : Pf Δ P (h+361) := Force.pad (Force.ap r.write o) (by omega)
+    have g : Pf Δ Q (h+501) := Force.pad (Force.ap s.write m) (by omega)
+    exact Force.pad (f.andI g c0) (by omega)
 
 private theorem localLookups (b : Box Γ U h) (pay : T+709 ≤ h)
     (c : Pf Γ (.mem E.carrier U) h) (d : Pf Γ (.mem E.order U) h)
     (s : Pf Γ (.mem E.names U) h) (l : Pf Γ (.mem X U) h) (r : Pf Γ (.mem Y U) h) :
     Lookups Γ E U X Y (h+710) := by
-  have cond (p) (v : Pf Γ (valid E p) (T+709)) := b.below c (pad v pay)
-  have name (x) (v : Pf Γ (named E x) (T+709)) := b.below s (pad v pay)
-  refine ⟨fun p v => pad (cond p v) (by omega),fun x v => pad (name x v) (by omega),?_,?_⟩
+  have cond (p) (v : Pf Γ (valid E p) (T+709)) := b.below c (Force.pad v pay)
+  have name (x) (v : Pf Γ (named E x) (T+709)) := b.below s (Force.pad v pay)
+  refine ⟨fun p v => Force.pad (cond p v) (by omega),fun x v => Force.pad (name x v) (by omega),?_,?_⟩
   · intro p q vp vq
-    exact (entryRead (h:=h+30) (b.grow (by omega)) (cond q vq) (cond p vp) (pad d (by omega))).grow
+    exact (entryRead (h:=h+30) (b.grow (by omega)) (cond q vq) (cond p vp) (Force.pad d (by omega))).grow
       (by decide) (by omega)
   · intro z i p x y vp vx vy
     have v : Pf Γ (.mem z U) h := i.elim (fun t => t.symm ▸ l) (fun t => t.symm ▸ r)
     exact (hasRead (h:=h+30) (b.grow (by omega)) (cond p vp) (name x vx) (name y vy)
-      (pad v (by omega))).grow (by decide) (by omega)
+      (Force.pad v (by omega))).grow (by decide) (by omega)
 
 /-- Guarded room evaluation uses only closure, membership in the room and
 the registered table definitions at the slots of the respective site. -/
@@ -163,7 +163,7 @@ theorem roomOfBox (b : Box Γ U h) (pay : T+709 ≤ h)
     (e : Pf Γ (spec atomic.equal E X) h) (m : Pf Γ (spec atomic.member E Y) h) :
     Room Γ E U X Y (h+747) := by
   intro n' Δ f i
-  refine fromTables (U:=U) (h:=h+710) (by omega) (pad e (by omega)) (pad m (by omega)) ?_ i
+  refine fromTables (U:=U) (h:=h+710) (by omega) (Force.pad e (by omega)) (Force.pad m (by omega)) ?_ i
   intro m' Λ g j
   exact localLookups (E:=E.map g) (X:=g X) (Y:=g Y) (b.map j) pay
     (carry j c) (carry j d) (carry j s) (carry j l) (carry j r)

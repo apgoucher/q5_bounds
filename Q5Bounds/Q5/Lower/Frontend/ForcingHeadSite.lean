@@ -19,16 +19,15 @@ open LaverWA0 VonNeumannArithmetic
 open CodeInduction CodeInduction.ForcedFinish
 open Source.Forcing Source.Forcing.Realize
 open Q5Bounds.Choice.SetForcing
-open SetArithmetic (rename two three)
+open SetArithmetic (rename two)
 open GraphKit
 open Force
-open private Line.rename_comp Line.rename_and
-  from Q5Bounds.Q5.Lower.Frontend.CodeLineTheory
+open private Line.rename_comp from Q5Bounds.Q5.Lower.Frontend.CodeLineTheory
 open private bearingSize from Q5Bounds.Q5.Lower.Frontend.CodePreparedForce
 
 open private matrixDepth from Q5Bounds.Q5.Lower.Frontend.ForcingBearingGraph
 open private fiveFields from Q5Bounds.Q5.Lower.Frontend.CodePrepared
-open private triplet seven room pinRoom costs from Q5Bounds.Q5.Lower.Frontend.ForcingBearingRead
+open private triplet sourceAndPin room pinRoom costs from Q5Bounds.Q5.Lower.Frontend.ForcingBearingRead
 open Q5Bounds.Frontend.SetProof.Order
 open private Given Given.mk Given.pf Given.left Given.right Given.split
   from Q5Bounds.Q5.Lower.Frontend.CodeOrderRegular
@@ -45,28 +44,27 @@ theorem dataDepth : depth data ≤ 710 := by
   rw [data,depth_and,depth_and,depth_rename,telescopeDepth]
   omega
 
-theorem depth_R : depth R ≤ 740 := by
-  rw [R,telescopeDepth]
-  exact (Nat.add_le_add_right dataDepth _).trans (by decide)
+private theorem depthEnvelope {P : HF.Formula 14} (h : depth P ≤ 710) :
+    depth (telescope 6 8 P) ≤ 740 := by
+  rw [telescopeDepth]
+  exact (Nat.add_le_add_right h _).trans (by decide)
+
+theorem depth_R : depth R ≤ 740 := depthEnvelope dataDepth
 
 theorem small : depth R ≤ 2^252 := depth_R.trans (by decide)
 
-variable {n d : Nat} {Γ : List (HF.Formula n)} {f : Fin 8 → Fin n}
-  {Ω : List (HF.Formula 1)}
+variable {n d : Nat} {Γ : List (HF.Formula n)} {f : Fin 8 → Fin n} {Ω : List (HF.Formula 1)}
 
-/-- The head and cofinality laws on the first two stage indices. -/
-theorem heads (h : Pf Γ (rename f matrix) d) :
-    Pf Γ (rename (fun _ => f 2) goodHead) (d+120) ∧
+/-- The first stage has cofinally many good heads. -/
+private theorem cofinalAtFirst (h : Pf Γ (rename f matrix) d) :
     Pf Γ (rename (fun _ => f 1) cofinalHeads) (d+120) := by
   have a := Given.mk h
     ((depth_rename f matrix).le.trans (matrixDepth.trans (by decide)))
   have b := Given.left (Given.split a)
-  have u := Given.left (Given.split (Given.right (Given.split b)))
   have k := Given.left (Given.split b)
-  rw [Premise.atIndex,Line.rename_comp] at u k
-  have v := Given.split (Given.right (Given.split u))
+  rw [Premise.atIndex,Line.rename_comp] at k
   have w := Given.split (Given.right (Given.split k))
-  exact ⟨Given.pf (Given.left v),pad (Given.pf (Given.right w)) (by omega)⟩
+  exact pad (Given.pf (Given.right w)) (by omega)
 
 theorem asAnchor (h : Pf Γ (rename f matrix) d) :
     Pf Γ (rename f anchor) (d+360) := by
@@ -99,26 +97,16 @@ theorem full (Ω : List (HF.Formula 1)) :
   exact h
 
 structure Facts (Ω : List (HF.Formula 1)) : Prop where
-  graph : Pf (expanded Ω) (rename graphSlots anchor) T
-  middleHead : Pf (expanded Ω) (rename (fun _ => 7) goodHead) 144
   firstCofinal : Pf (expanded Ω) (rename (fun _ => 6) cofinalHeads) 144
   finalOrder : Pf (expanded Ω) (rename (shiftSlots 14 5) terminal) T
-  sourceB : Pf (expanded Ω) (rename (two 0 7) (Orders.setF Orders.carrierF)) T
-  targetD : Pf (expanded Ω) (rename (two 1 10) (Orders.setF Orders.carrierF)) T
-  orderD : Pf (expanded Ω) (rename (two 2 10) (Orders.setF Orders.edgeF)) T
   sourceE : Pf (expanded Ω) (rename (two 3 9) (Orders.setF Orders.carrierF)) T
-  proj : Pf (expanded Ω) (Orders.cutF 13 10 4) T
-  middle : Pf (expanded Ω) (rename (Atomic.five 0 1 2 5 4) pinnedF) T
   last : Pf (expanded Ω) (rename (Atomic.five 3 14 15 5 13) pinnedF) T
 
 theorem facts (Ω : List (HF.Formula 1)) : Facts Ω := by
   have i : Force.extend (shiftSlots 14 5) (diagram Ω) (expanded Ω) :=
     fun _ h => .tail _ (List.mem_map_of_mem h)
-  have x := seven (Γ := expanded Ω) pinsDepth List.mem_cons_self
-  have h := full Ω
-  obtain ⟨u,k⟩ := heads h
-  exact ⟨pad (asAnchor h) (by decide),u,k,carry i (components Ω).2.1,
-    x.1,x.2.1,x.2.2.1,x.2.2.2.1,x.2.2.2.2.1,x.2.2.2.2.2.1,x.2.2.2.2.2.2⟩
+  have x := sourceAndPin (Γ := expanded Ω) pinsDepth List.mem_cons_self
+  exact ⟨cofinalAtFirst (full Ω), carry i (components Ω).2.1, x.1, x.2⟩
 
 theorem localExtension (Ω : List (HF.Formula 1)) :
     Force.extend shift (localAt Ω R) (expanded Ω) :=
@@ -126,19 +114,28 @@ theorem localExtension (Ω : List (HF.Formula 1)) :
     (fun _ h => .tail _ (List.mem_map_of_mem h))
     (fun _ h => .tail _ (List.mem_map_of_mem h))
 
-theorem useFacts {u : HF.Formula 6} (sm : price u + 64 ≤ K)
-    (body : Pf (expanded Ω) (rename shift u) d) :
-    Pf (localAt Ω R) u (max T d + 630) := by
-  have a := room depth_R le_rfl
-  have b := pinRoom pinsDepth
+private theorem useEnvelope {u : HF.Formula 6} {A : HF.Formula 14} {B : HF.Formula 19}
+    {Δ : List (HF.Formula 6)}
+    (sa : depth (telescope 6 8 A) ≤ 740) (sb : depth B ≤ 460)
+    (a : Pf Δ (telescope 6 8 A) T)
+    (b : Pf (A :: Δ.map (rename (shiftSlots 6 8))) (telescope 14 5 B) T)
+    (sm : price u + 64 ≤ K)
+    (body : Pf (B :: (A :: Δ.map (rename (shiftSlots 6 8))).map (rename (shiftSlots 14 5))) (rename shift u) d) :
+    Pf Δ u (max T d + 630) := by
   rw [shift,← Line.rename_comp] at body
   have cap : price (rename (shiftSlots 6 8) u) + 64 ≤ K := by
     rw [price,depth_rename]
     exact sm
-  have c := openBlock (n := 14) (m := 5) (Γ := diagram Ω) (u := pins)
-    (v := rename (shiftSlots 6 8) u) (components Ω).2.2 body b cap
-  exact pad (openBlock (n := 6) (m := 8) (Γ := localAt Ω R) (u := data) (v := u)
-    (readLocal Ω) c a sm) (costs d)
+  have c := openBlock (n := 14) (m := 5) (u := B)
+    (v := rename (shiftSlots 6 8) u) b body (pinRoom sb) cap
+  exact pad (openBlock (n := 6) (m := 8) (u := A) (v := u)
+    a c (room sa le_rfl) sm) (costs d)
+
+theorem useFacts {u : HF.Formula 6} (sm : price u + 64 ≤ K)
+    (body : Pf (expanded Ω) (rename shift u) d) :
+    Pf (localAt Ω R) u (max T d + 630) := by
+  exact useEnvelope (A:=data) (B:=pins) (Δ:=localAt Ω R)
+    depth_R pinsDepth (readLocal Ω) (components Ω).2.2 sm body
 
 end Q5Bounds.Frontend.SetProof.Prepared.Bearing.HeadSite
 end

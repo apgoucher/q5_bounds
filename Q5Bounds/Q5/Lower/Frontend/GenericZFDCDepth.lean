@@ -37,12 +37,15 @@ theorem forceDepth {n r} (φ : HF.Formula r) (p c d : Fin n) (σ : Fin r → Fin
     rw [Atomic.translate,depth,depth]
     omega
 
+private theorem depAll (p : HF.Formula 4) (h : depth p ≤ 486) :
+    depth (.all (.imp (.mem 0 1) p)) ≤ 500 := by
+  rw [depth,depth,depth,Nat.zero_max]
+  omega
+
 private theorem allOrder : depth allForceDC ≤ 500 := by
   have h := forceDepth dcFormula (0 : Fin 4) 1 2 Atomic.slots
   have c : depth dcFormula ≤ 100 := by decide +kernel
-  have u : ∀ (a b : Nat), a ≤ 86 + 4 * b → b ≤ 100 → a + 1 + 1 ≤ 500 := by omega
-  rw [allForceDC,depth,depth,depth,Nat.zero_max]
-  exact u _ _ h c
+  exact depAll _ (h.trans (by omega))
 
 private theorem sets :
     depth (Orders.setF Orders.carrierF) ≤ 430 ∧ depth (Orders.setF Orders.edgeF) ≤ 430 :=

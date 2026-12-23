@@ -45,7 +45,7 @@ private theorem unpack {P : HF.Formula (n+m)} {e : Nat}
       AddSeed.Pf Δ P 0 → Pf Δ (rename (shiftSlots n m) Q) d) :
     Pf Γ Q (max e (d+m*48) + 3) :=
   openBlock h (b (fun _ i => .tail _ (List.mem_map_of_mem i)) (AddSeed.get List.mem_cons_self))
-    (room (s.trans (by decide))) (room (sq.trans (by decide)))
+    (Strong.room (s.trans (by decide))) (Strong.room (sq.trans (by decide)))
 
 private theorem grow {p : HF.Formula n} (v : AddSeed.Pf Γ p d) : Pf Γ p d :=
   v.enlarge (by decide) le_rfl
@@ -64,11 +64,11 @@ theorem openTag (A : Base Γ) (h : Pf Γ (Children.theoryTag i) 0) (sq : depth Q
   rw [Children.theoryTag,Children.renameFormula] at h small
   change Pf Γ (DecoderArithmetic.Path.guard (DecoderArithmetic.Path.guard (ex N))) 0 at h
   change depth (DecoderArithmetic.Path.guard (DecoderArithmetic.Path.guard (ex N))) ≤ 800 at small
-  refine pad (Trail.Native.take (d:=d+380) h small (room (sq.trans (by decide))) ?_) (by omega)
+  refine pad (Trail.Native.take (d:=d+380) h small (Strong.room (sq.trans (by decide))) ?_) (by omega)
   intro Δ a nh more
   have s₁ := Trail.Native.inside small
   have sq₁ : depth (rename Fin.succ Q) ≤ 800 := by rwa [depth_rename]
-  refine pad (Trail.Native.take (d:=d+280) more s₁ (room (sq₁.trans (by decide))) ?_) (by omega)
+  refine pad (Trail.Native.take (d:=d+280) more s₁ (Strong.room (sq₁.trans (by decide))) ?_) (by omega)
   intro Θ b nv tag
   rw [Line.rename_comp]
   have sq₂ : depth (rename (Fin.succ ∘ Fin.succ) Q) ≤ 800 := by rwa [depth_rename]

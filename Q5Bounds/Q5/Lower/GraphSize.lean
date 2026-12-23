@@ -43,7 +43,7 @@ theorem standard_bound (ts : List Test) :
   omega
 
 theorem standard_fits {ts : List Test} {L : Nat} (fit : size ts ≤ L) :
-    size (standard ts) + 24 ≤ localLimit L := by
+    size (standard ts) + 27 ≤ localLimit L := by
   have reserve : 1000 + 100 ≤ localLimit L := by
     refine Nat.le_trans (by decide : 1000 + 100 ≤ 2^11) (Nat.pow_le_pow_right (by decide) ?_)
     exact Nat.le_trans (by decide : 11 ≤ 10^12)

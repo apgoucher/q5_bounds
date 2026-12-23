@@ -1,6 +1,6 @@
 import Q5Bounds.Q5.Lower.Frontend.ForcingPinBuildRestrict
 
-/-! # Universal source and target restrictions in any extension -/
+/-! Restrict a carrier element to an earlier stage of the retained graph. -/
 noncomputable section
 namespace Q5Bounds.Frontend.SetProof.Prepared.Bearing.HeadSite
 open Q5Bounds.Q5.Lower
@@ -27,7 +27,7 @@ namespace PinBuild
 variable {n m : Nat} {Γ : List (HF.Formula n)} {Δ : List (HF.Formula m)}
   {f : Fin n → Fin m} {t p a b u B L s : Fin n}
 
-variable {A : Fin n} {σ : Fin 10 → Fin n}
+variable {A : Fin n}
 
 structure CutData (Γ : List (HF.Formula n)) (A B t s : Fin n) : Prop where
   ground : Ground Γ
@@ -52,29 +52,6 @@ theorem CutData.point (k : CutData Γ A B t s)
   have z := diagonalCut (k.ground.push q) (extra q k.reg) (extra q k.big)
     (get List.mem_cons_self) (extra q r) (extra q h)
   exact ap (readCarrier k.left a).2 (z.inlineProof k.lt)
-
-theorem validDepth : depth Saved.validF ≤ 430 := by
-  have h := Saved.lawsDepth
-  rw [Saved.laws,depth_and,depth_and,depth_and,depth_and] at h
-  omega
-
-theorem CutData.valid (k : CutData Γ (σ 2) (σ 3) (σ 9) s) :
-    Pf Γ (rename σ Saved.validF) (2^100+2323) := by
-  suffices g : Goal Γ (rename σ Saved.validF) (2^100+2323) from
-    g ((depth_rename ..).le.trans validDepth)
-  simp only [Saved.validF,rename,renCut]
-  apply closeCut (d:=2^100+2311) (σ 3) (σ 9) (σ 2)
-  intro m Δ f i p a vp cut
-  exact (k.map i).point vp cut
-
-theorem CutData.source (k : CutData Γ (σ 0) (σ 1) (σ 8) s) :
-    Pf Γ (rename σ Saved.sourceF) (2^100+2323) := by
-  suffices g : Goal Γ (rename σ Saved.sourceF) (2^100+2323) from
-    g ((depth_rename ..).le.trans sourceDepth)
-  simp only [Saved.sourceF,rename,renCut]
-  apply closeCut (d:=2^100+2311) (σ 1) (σ 8) (σ 0)
-  intro m Δ f i p a vp cut
-  exact (k.map i).point vp cut
 
 /-- Restriction from a to u, from v to λ, and from b to v uses
 only the retained graph and the five carrier definitions. -/
@@ -113,18 +90,6 @@ theorem threeCuts {j : Fin 19 → Fin n} (k : Ground Γ)
   exact ⟨⟨k,r₂,r₄,xa,p.u.carrier,p.a.carrier⟩,
     ⟨k,r₃,r₅,lv,p.middle.carrier,p.v.carrier⟩,
     ⟨k,r₅,r₆,w,p.v.carrier,p.b.carrier⟩⟩
-
-/-- Four of the sixteen universal conjuncts need no new set construction.
-All four proofs are available independently of the first four slots. -/
-theorem fourLaws {Ω : List (HF.Formula 1)} {Γ : List (HF.Formula 23)}
-    (i : Force.extend (shiftSlots 19 4) (Five.context (setupTheory Ω)) Γ) :
-    Pf Γ (rename Five.middleSlots Saved.sourceF) (2^100+2323) ∧
-    Pf Γ (rename Five.middleSlots Saved.validF) (2^100+2323) ∧
-    Pf Γ (rename Five.lastSlots Saved.sourceF) (2^100+2323) ∧
-    Pf Γ (rename Five.lastSlots Saved.validF) (2^100+2323) := by
-  obtain ⟨a,b,c⟩ := threeCuts ((Five.groundAt Ω).map i) (Five.graphFacts i).1 (Five.tables i)
-  exact ⟨pad (middleSource i) (by decide), b.valid (σ:=Five.middleSlots),
-    a.source (σ:=Five.lastSlots), c.valid (σ:=Five.lastSlots)⟩
 
 end PinBuild
 

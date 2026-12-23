@@ -45,7 +45,7 @@ private theorem core_iff (as : List PureZFCore.Axiom) (ρ : Nat → Nat) :
       exists_eq_left]
 
 def fixed : P := .either (anyCore coreList)
-  (.either (matchesCode choice) (matchesCode superhugeSentence))
+  (.either (matchesCode choice) (matchesCode superTwoSentence))
 
 private theorem fixed_iff (ρ : Nat → Nat) :
     fixed.limited L ρ ↔ FixedAxiom (ρ 10) := by
@@ -64,7 +64,7 @@ theorem bad_iff (ρ : Nat → Nat) :
   simp only [bad,P.limited,fixed_iff,missing_iff]
   rfl
 
-theorem safe : Safe ZFCsuperhuge bad := by
+theorem safe : Safe ZFCsuperTwo bad := by
   intro F a D L ρ node fields hit
   obtain ⟨tag,fail⟩ := (bad_iff ρ).mp hit
   have e := node.symm.trans fields

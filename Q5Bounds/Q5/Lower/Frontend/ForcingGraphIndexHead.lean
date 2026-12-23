@@ -28,6 +28,7 @@ open Source.Forcing.Realize (dcStage)
 variable {F : Ctx} {Γ : Assumptions F} {d h k n : Nat}
   {a c t : Idx F}
 
+open private Line.rename_comp from Q5Bounds.Q5.Lower.Frontend.CodeLineTheory
 namespace Index
 open GraphKit (rankFormula)
 open SetArithmetic (two)
@@ -52,14 +53,32 @@ structure First : Prop where
   fixedBelow : D scope (fixedLaw (arrive E) kappa) ceiling
 
 private def starter : List (HF.Formula 3) :=
-  [fixedOn 0 1, .mem 1 2, entry 0 1 2, rename (fun _ => 1) goodHead,
+  [fixedOn 0 1, .mem 1 2, VonNeumannArithmetic.twoStep 0 1 2, rename (fun _ => 1) goodHead,
     registered 0 (.move (boundedStage goodHead)), rename (fun _ => 1) GraphKit.Orders.both]
 
 private def parameters : Fin 3 → Idx frame := SetArithmetic.three (arrive E) kappa lambda
 
-private theorem packStage : Pf starter (rename (fun _ => 1) dcStage) 1100 := by
+private theorem cofinalCost : depth cofinalHeads ≤ 750 := by
+  have b := stageTight
+  rw [dcStage,depth_and,depth_and] at b
+  omega
+
+private theorem packStage : Pf starter (rename (fun _ => 1) dcStage) 1250 := by
   have h : Pf starter (rename (fun _ => 1) goodHead) 0 := (get (.tail _ (.tail _ (.tail _ (.head _)))))
-  have c := cofinal (E:=0) (k:=1) (l:=2) (get (.head _)) (get (.tail _ (.head _))) (get (.tail _ (.tail _ (.head _)))) h (get (.tail _ (.tail _ (.tail _ (.tail _ (.head _))))))
+  have c : Pf starter (rename (fun _ => 1) cofinalHeads) 1100 := by
+    have a : Pf starter (VonNeumannArithmetic.twoStep 0 1 2) 0 :=
+      get (.tail _ (.tail _ (.head _)))
+    have u : Pf starter (fixedOn 0 1) 0 := get (.head _)
+    have b : Pf starter (.mem 1 2) 0 := get (.tail _ (.head _))
+    have l : Pf starter (registered 0 (.move (boundedStage goodHead))) 0 :=
+      get (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))
+    apply Force.pad (openStep a (p:=rename (fun _ => 1) cofinalHeads)
+      (h:=1000) (by rw [depth_rename]; exact cofinalCost) ?_) (by decide)
+    intro m Δ f e y left right
+    have head := Force.carry e h
+    rw [Line.rename_comp] at head ⊢
+    exact cofinalDouble (k:=f 1) (E:=f 0) (l:=f 2) (Force.carry e u) (Force.carry e b)
+      left right head (renLaw _ e l)
   have o : Pf starter (rename (fun _ => 1) GraphKit.Orders.both) 0 := (get (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))))
   have b := stageTight
   rw [dcStage,depth_and,depth_and] at b
@@ -80,7 +99,7 @@ private theorem firstSupply (t : First) (v : Boundary) :
   · rw [fixedOn,Stored.readAll,Stored.readImp,Stored.readMember,Stored.readEntry]
     exact Stored.grow t.fixedBelow
   · exact Stored.grow t.smaller
-  · rw [Stored.readEntry]; exact v.edge
+  · rw [Stored.readStep]; exact v.edge
   · rw [Local.ambientRename]; exact Stored.grow t.head
   · rw [registered,Local.ambientRename]; exact Stored.grow (saved headMovement)
   · rw [Local.ambientRename]; exact Stored.grow t.orders

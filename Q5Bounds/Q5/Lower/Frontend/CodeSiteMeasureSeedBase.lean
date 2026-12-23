@@ -50,8 +50,19 @@ def imageLaw (s J l u : Fin n) : HF.Formula n :=
 def restrictionLaw (j J l s : Fin n) : HF.Formula n :=
   .all (both (.mem 0 j.succ) (andF (.mem 0 J.succ) (row l.succ s.succ 0)))
 
+/-- A trace row ending at τ, on a member x of τ, gives the pointed
+order type of the seed at x. The fresh x never has to be retained globally. -/
+def Points (Γ : List (HF.Formula n)) (α : Fin 19 → Fin n) (J l u s : Fin n) : Prop :=
+  ∀ {m} {Δ : List (HF.Formula m)} {f : Fin n → Fin m}, Force.extend f Γ Δ →
+    ∀ x, Pf Δ (named (targetSite (f ∘ α)) x) T →
+    Pf Δ (tr (targetSite (f ∘ α)) (f (α 13)) (two x (f l)) (.mem 0 1)) (319*T) →
+    Pf Δ (tr (targetSite (f ∘ α)) (f (α 13)) (two (f l) (f u)) (.mem 0 1)) (319*T) →
+    Pf Δ (tr (targetSite (f ∘ α)) (f (α 13)) (three (f J) x (f l)) (entry 0 1 2)) (319*T) →
+    Pf Δ (tr (targetSite (f ∘ α)) (f (α 13)) (two (f s) x) (Two.orderType 0 1)) (320*T)
+
 structure Witness (Γ : List (HF.Formula n)) (α : Fin 19 → Fin n)
     (J l u s j : Fin n) : Prop where
+  points : Points Γ α J l u s
   seed : Pf Γ (named (targetSite α) s) 512
   restriction : Pf Γ (named (targetSite α) j) 512
   bij : Pf Γ (tr (targetSite α) (α 13) (three j l s) (bijective 0 1 2)) (320*T)
@@ -68,7 +79,7 @@ theorem Witness.map (a : Witness Γ α J l u s j) (i : Force.extend f Γ Δ) :
   have bound := Force.carryTr i a.bound
   rw [SetArithmetic.three_map] at bij
   rw [SetArithmetic.two_map] at sub bound
-  exact ⟨carry i a.seed,carry i a.restriction,bij,sub,Force.carryTr i a.ord,bound⟩
+  exact ⟨fun k => a.points (comp i k),carry i a.seed,carry i a.restriction,bij,sub,Force.carryTr i a.ord,bound⟩
 
 end Q5Bounds.Frontend.SetProof.Search.Reflection.Operation.Forward.Joint.Lookup.Listing.SeedTests.Image
 end

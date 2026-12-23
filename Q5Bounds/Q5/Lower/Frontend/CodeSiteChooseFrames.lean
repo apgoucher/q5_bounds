@@ -1,6 +1,6 @@
 import Q5Bounds.Q5.Lower.Frontend.CodeSiteChooseHistory
 
-/-! # Regular levels and a single history for both mixes
+/-! # Regular levels and a single history for all four mixes
 
 The table is constructed only once at the highest regular level.
 Every lower level uses the restriction of that very same history. -/

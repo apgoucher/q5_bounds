@@ -26,7 +26,7 @@ variable {n : Nat} {Γ : List (HF.Formula n)} {f : Fin 17 → Fin n}
 open MP.Witness.Mismatch (index indexMap short)
 open Source.Forcing.Arithmetic.Test (pairF)
 open private Line.rename_num from Q5Bounds.Q5.Lower.Frontend.CodeLineTheory
-open private replayHeader from Q5Bounds.Q5.Lower.Frontend.CodeRowLogicReport
+open private replayHeader finishReport from Q5Bounds.Q5.Lower.Frontend.CodeRowLogicReport
 
 def pattern (j : Nat) : Pattern := if j = 22 then Pattern.vacuous else Pattern.eliminate
 
@@ -58,12 +58,13 @@ private theorem replay (A : Base Γ) (nk : AddSeed.Pf Γ (number (f 5)) 0)
   intro sm
   exact (r sm).inlineProof tag
 
-private theorem report (A : Base Γ)
+private theorem vacTemplate (C : P) (A : Base Γ)
     (b : Bounded Γ L (f 12) (f 11) (f 6) (f 5) (f 4))
     (r : LineData Γ (f 12) (f 16) (f 7) (f 11) (f 6) (f 5) (f 4))
     (a : Parts Γ c (f 10) (f 6))
-    (no : Fits Γ ((stage.view (slots f L Z l D M c) checks).imp .bot) (2^237+2^231)) :
-    Pf Γ (bad badVacuity L Z (f 12) l D M (f 11) (f 6) (f 5) (f 4)) (2^238) := by
+    (no : Fits Γ ((stage.view (slots f L Z l D M c) C).imp .bot) (2^237+2^231)) :
+    Fits Γ (bad (.ex 9 (.ex 10 (.both header (.neg C)))) L Z (f 12) l D M (f 11) (f 6) (f 5) (f 4)) (2^238) := by
+  let tail : P := .both header (.neg C)
   let τ := slots f L Z l D M c
   let σ := pack (f 4) (f 5) (f 6) (f 11) M D l L Z (f 12)
   have lim : loaded.Limit σ L :=
@@ -72,19 +73,19 @@ private theorem report (A : Base Γ)
   have left := smallOf A b.nl a.left sizes.1 (by decide)
   have right := smallOf A b.nl a.right sizes.2 (by decide)
   have equality : Fits Γ (stage.view τ header) (2^230) := replayHeader A r.head a
-  have denied : Fits Γ (stage.view τ (.neg checks)) (2^237+2^231) := no
+  have denied : Fits Γ (stage.view τ (.neg C)) (2^237+2^231) := no
   have test := Stage.both equality denied
-  have u := Stage.pick (j:=10) (p:=rest) (lim.push c 9) right test
-  have v := Stage.pick (j:=9) (p:=.ex 10 rest) lim left u
-  have w : Fits Γ (bad badVacuity L Z (f 12) l D M (f 11) (f 6) (f 5) (f 4)) (2^238) := by
-    rw [failureShape]
-    exact v.pad (by decide)
-  apply w
-  have ready : Trail.Prepared loaded :=
-    (((((((Trail.Prepared.start.push 2).push 3).push 4).push 5).push 6).push 7).push 8)
-  have s := vacLocal
-  unfold Trail.Local at s
-  exact (ready.bound σ badVacuity).trans (by omega)
+  have u := Stage.pick (j:=10) (p:=tail) (lim.push c 9) right test
+  have v := Stage.pick (j:=9) (p:=.ex 10 tail) lim left u
+  exact v.pad (by decide)
+
+private theorem report (A : Base Γ)
+    (b : Bounded Γ L (f 12) (f 11) (f 6) (f 5) (f 4))
+    (r : LineData Γ (f 12) (f 16) (f 7) (f 11) (f 6) (f 5) (f 4))
+    (a : Parts Γ c (f 10) (f 6))
+    (no : Fits Γ ((stage.view (slots f L Z l D M c) checks).imp .bot) (2^237+2^231)) :
+    Pf Γ (bad badVacuity L Z (f 12) l D M (f 11) (f 6) (f 5) (f 4)) (2^238) :=
+  finishReport (p:=badVacuity) (f:=f) (vacTemplate checks (f:=f) A b r a no) vacLocal
 
 private theorem inhibit {p q r w : HF.Formula n}
     (choose : p = r.imp w ∨ q = r.imp w)

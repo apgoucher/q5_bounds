@@ -43,7 +43,7 @@ structure Section (Γ : List (HF.Formula n)) (E W R L Y : Fin n) : Prop where
   back : Pf Γ (covered E R) 0
   test : Pf Γ (registered E (.move (.mem 0 1 : HF.Formula 2))) 0
   wr : Pf Γ (entry E W R) 0
-  ly : Pf Γ (entry E L Y) 0
+  ly : Pf Γ (twoStep E L Y) 0
   includeW : Pf Γ (sub W Y) 0
   fixed : Pf Γ (fixedOn E L) 0
 
@@ -59,14 +59,11 @@ private theorem Section.fixedPoint (s : Section Γ E W R L Y)
     ap (u:=image E u) (v:=.mem u R)
       ((s.back.allE u).enlarge (of_decide_eq_true rfl) le_rfl) img
   have w := applyTwo (P:=.mem 0 1) (by decide) s.test uu (pad s.wr (by decide))
-  have l := applyTwo (P:=.mem 0 1) (by decide) s.test uu (pad s.ly (by decide))
   have wr : Pf Γ ((HF.Formula.mem u R).imp (.mem u W)) 1327 :=
     w.right (of_decide_eq_true rfl)
-  have ly : Pf Γ ((HF.Formula.mem u Y).imp (.mem u L)) 1327 :=
-    l.right (of_decide_eq_true rfl)
   have inc : Pf Γ ((HF.Formula.mem u W).imp (.mem u Y)) 2 :=
     (s.includeW.allE u).enlarge (of_decide_eq_true rfl) le_rfl
-  exact pad (ap ly (ap inc (ap wr high))) (by decide)
+  exact fixedBefore s.test s.ly uu (pad (ap inc (ap wr high)) (by decide))
 
 theorem Section.close (s : Section Γ E W R L Y) (a : FunctionAt Γ E P)
     (mx : Pf Γ (.mem x L) 0) (b : Pf Γ (binary P u x) 0) : Pf Γ (.mem u L) 1500 := by

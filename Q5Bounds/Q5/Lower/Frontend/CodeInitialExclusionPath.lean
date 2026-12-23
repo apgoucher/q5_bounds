@@ -70,8 +70,9 @@ theorem Paths.positive {Φ : List (HF.Formula 7)} (a : Paths Φ) :
 
 theorem ofPaths {Φ : List (HF.Formula 7)}
     (s : Shared Φ) (cost : ∀ p ∈ Φ, price p ≤ K) (len : Φ.length ≤ 2^236)
-    (a : Paths Φ) : Exclusion := by
-  refine ofPositive (Shared.append foundationPaid s) ?_ ?_ a.positive
+    (stable : Stable Φ) (a : Paths Φ) : Exclusion := by
+  refine ofPositive (Shared.append foundationPaid s) ?_ ?_
+    (by have z : Stable foundationTheory := Stable.closedMap _ id; exact fun {_} f g e => Stable.append z stable f g e) a.positive
   · intro p h
     exact (List.mem_append.mp h).elim (foundationCost p) (cost p)
   · rw [List.length_append,foundationLength]; omega

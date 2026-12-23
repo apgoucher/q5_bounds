@@ -3,7 +3,7 @@ import Q5Bounds.Q5.Lower.GraphGuards
 
 /-! # The elementary graph data of the finite setup
 
-There is one key for the two displayed edges, totality and fixedness.
+There is one key for the three displayed edges, totality and fixedness.
 The totality witness is chosen at the invocation, after the caller has
 supplied the raw object and its smallness receipt.
 -/
@@ -47,20 +47,27 @@ theorem belowAt (a b : Raw names)
   exact Checked.call rfl rfl (old _ _ _ caller) (.ret proof)
 
 def order : Form names :=
-  ((below critical left).conj (below left image)).conj
-    ((below image right).conj (below right outer))
+  (((below critical left).conj (below follow right)).conj (below left follow)).conj
+    ((below image right).conj (edge graph image follow))
 
 theorem order_claim (one : 1 ≤ V) :
     Claim (fun m => context m j rank child d) order 12 := by
   have pw : Claim (fun m => context m j rank child d) (below critical left) 0 :=
-    belowAt _ _ (fun h => bareSmall h.pw)
-  have wq : Claim (fun m => context m j rank child d) (below left image) 0 :=
-    belowAt _ _ (fun h => bareSmall h.wq)
+    belowAt _ _ (fun h => bareSmall (h.pw.trans (h.wq.trans h.mid)))
+  have uf : Claim (fun m => context m j rank child d) (below follow right) 0 :=
+    belowAt _ _ (fun h => bareSmall h.finish)
+  have wq : Claim (fun m => context m j rank child d) (below left follow) 0 :=
+    belowAt _ _ (fun h => bareSmall h.step)
   have qr : Claim (fun m => context m j rank child d) (below image right) 0 :=
     belowAt _ _ (fun h => bareSmall h.qr)
-  have rd : Claim (fun m => context m j rank child d) (below right outer) 0 :=
-    belowAt _ _ (fun h => bareSmall (h.next.trans h.inside))
-  exact (pw.both wq one).both (qr.both rd one) one
+  have qt : Claim (fun m => context m j rank child d) (edge graph image follow) 0 := by
+    refine ⟨.mark (.call 1 [0]), fun m => edgeAt image follow ?_⟩
+    intro p w q r D J J₀ win
+    refine ⟨J,rfl,rfl,?_⟩
+    intro _ i hi
+    have eq : ScopeSupportFibres.move tables m J q = i := Option.some.inj hi
+    exact eq ▸ win.finish.trans win.rd
+  exact ((pw.both uf one).both wq one).both (qr.both qt one) one
 
 theorem twoEdges_claim (one : 1 ≤ V) :
     Claim (fun m => context m j rank child d) twoEdges 6 := by
@@ -70,14 +77,14 @@ theorem twoEdges_claim (one : 1 ≤ V) :
     refine ⟨J,rfl,congrArg bare win.first.symm,?_⟩
     intro _ i hi
     have eq : q = i := Option.some.inj hi
-    exact eq ▸ win.qr.trans (win.next.trans win.inside)
+    exact eq ▸ win.qr.trans win.rd
   have wr : Claim (fun m => context m j rank child d) (edge graph left right) 0 := by
     refine ⟨.mark (.call 1 [0]), fun m => edgeAt left right ?_⟩
     intro p w q r D J J₀ win
     refine ⟨J,rfl,congrArg bare win.second.symm,?_⟩
     intro _ i hi
     have eq : r = i := Option.some.inj hi
-    exact eq ▸ win.next.trans win.inside
+    exact eq ▸ win.rd
   exact pq.both wr one
 
 private abbrev inputs : Ctx := .raw :: names
@@ -136,7 +143,7 @@ private theorem fixed_body :
   rw [atP] at small
   have fit : Within p (raw x argument) := (small_iff (show guardAt V (bare p) = some p from rfl)).mp small
   have high : p < c 0 := win.window.pw.trans (win.window.wq.trans
-    (win.window.qr.trans (win.window.next.trans win.window.inside)))
+    (win.window.qr.trans win.window.rd))
   have rel : Edge tables (key (c 0) J) (raw x argument) (raw x argument) :=
     ⟨J,rfl,(fit.fix J win.window.crit.ge).symm,fun _ =>
       LaverWA0.MoveLive.valueHigher fit high.le⟩

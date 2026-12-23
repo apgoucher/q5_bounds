@@ -10,31 +10,26 @@ namespace Q5Bounds.Frontend.SetProof.Prepared.Bearing.HeadSite.Five.Mixing
 open Q5Bounds.Q5.Lower
 open LaverWA0 VonNeumannArithmetic
 open CodeInduction CodeInduction.ForcedFinish
-open SetArithmetic (rename two three)
+open SetArithmetic (rename)
 open GraphKit
 open Force (Pf get carry pad ap)
-open private Line.rename_comp Line.rename_and Line.rename_ex Line.rename_number
-  from Q5Bounds.Q5.Lower.Frontend.CodeLineTheory
+open private Line.rename_and from Q5Bounds.Q5.Lower.Frontend.CodeLineTheory
 open Q5Bounds.Frontend.SetProof.Order
 open Order.Compose
-open Q5Bounds.Theory (ordinalFormula)
 variable {n m d : Nat} {Γ : List (HF.Formula n)} {Δ : List (HF.Formula m)}
   {Ω : List (HF.Formula 1)} {f : Fin 19 → Fin n} {b x c L N : Fin n}
 
-open Q5Bounds.Choice.SetForcing.Term (rowF hasF unionF)
+open Q5Bounds.Choice.SetForcing.Term (rowF hasF)
 open Q5Bounds.Choice.SetForcing.Certificate (tripleF)
-open GraphKit.Orders (stepF dep_fire inLevelF cutF dep_cut)
+open GraphKit.Orders (dep_fire inLevelF cutF dep_cut)
 open Q5Bounds.Frontend.SetProof.Decide
-open Atoms.Equation (Unions)
 open private Q5Bounds.Choice.SetForcing.Term.fireF from Q5Bounds.Choice.TermTest
 local notation "fires" => Q5Bounds.Choice.SetForcing.Term.fireF
 variable {M V H B D η e w τ i p y a δ T g t ρ U C : Fin n} {Q : HF.Formula n}
 
-open GraphKit.Orders (coordinateF dep_coord dep_in regularF dep_step dep_con)
+open GraphKit.Orders (coordinateF dep_coord dep_con)
 open PinBuild
 variable {s r j u h X q z Y W : Fin n}
-open private Five.inRank Five.fixedLow Five.gaps from Q5Bounds.Q5.Lower.Frontend.CodeSiteChooseRight
-open private Five.currentPair from Q5Bounds.Q5.Lower.Frontend.CodeSiteChooseMono
 
 open Q5Bounds.Choice.SetForcing.Term (consistentF)
 open GraphKit.Orders (limitStage)
@@ -146,20 +141,6 @@ theorem Response.sendsOf (z : Response Γ g s B D η δ X V M H e p y b ρ U t C
   rw [renCoord] at coord
   rw [renTest] at h
   exact (z.map l).sendRow (TriggerBasis.map scope l) (carry l lt) coord h hw row run
-
-theorem Response.sendsAt (z : Response Γ g s B D η δ X V M H e p y b ρ U t C)
-    (scope : TriggerInputs Ω Γ o)
-    (lt : Pf Γ (.mem τ ρ) 0) (co : Pf Γ (coordinateF τ) 0)
-    (test : Pf Γ (Order.Compose.test g t τ r) 0) :
-    Joint.Sends Γ g τ r y t (max (2^228) 24+96) :=
-  z.sendsOf (TriggerInputs.basis scope) lt co test
-
-theorem Response.sends (z : Response Γ g s B D η δ X V M H e p y b ρ U t C)
-    (scope : Force.extend f (context (setupTheory Ω)) Γ)
-    (lt : Pf Γ (.mem τ ρ) 0) (co : Pf Γ (coordinateF τ) 0)
-    (test : Pf Γ (Order.Compose.test g t τ r) 0) :
-    Joint.Sends Γ g τ r y t (max (2^228) 24+96) :=
-  z.sendsAt (TriggerInputs.fromScope scope) lt co test
 
 private theorem sendCons (sent : Joint.Sends Γ g τ r y t (max (2^228) 24+96))
     (sliced : Hit Γ (cutF y ρ Y) 24) (v : Pf Γ (consistentF g t C τ r) 80) :

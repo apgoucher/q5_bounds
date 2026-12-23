@@ -68,15 +68,22 @@ private theorem split {p q : HF.Formula n} (t : Pf Γ (andF p q) d)
     (Nat.add_le_add_left (Nat.mul_le_mul_left 4 h) 24).trans (by decide)
   exact ⟨t.left e,t.right e,by rw [depth_and] at h; omega⟩
 
-theorem frame : Frame (opened Ω) 0 6 7 := by
-  have h : Pf (opened Ω) stage 0 := get List.mem_cons_self
-  have r := small
+private theorem unpackFrame {u v w z a : HF.Formula (n+1)}
+    {Δ : List (HF.Formula (n+1))}
+    (h : Pf Δ (andF u (andF v (andF w (andF z a)))) 0)
+    (r : depth (ex (andF u (andF v (andF w (andF z a))))) ≤ 760) :
+    Pf Δ u 128 ∧ Pf Δ w 128 ∧ Pf Δ z 128 := by
   rw [depth_ex] at r
   obtain ⟨a,t,q⟩ := split h ((Nat.le_add_right _ 3).trans r)
   obtain ⟨_,t,q⟩ := split t q
   obtain ⟨b,t,q⟩ := split t q
   obtain ⟨c,_⟩ := split t q
   exact ⟨a.enlarge le_rfl (by decide),b.enlarge le_rfl (by decide),c.enlarge le_rfl (by decide)⟩
+
+theorem frame : Frame (opened Ω) 0 6 7 := by
+  have h : Pf (opened Ω) stage 0 := get List.mem_cons_self
+  have b := unpackFrame h small
+  exact ⟨b.1,b.2.1,b.2.2⟩
 
 variable {s C D : Fin n}
 

@@ -11,19 +11,14 @@ namespace Q5Bounds.Frontend.SetProof.Prepared.Bearing.HeadSite.Five.Mixing
 open Q5Bounds.Q5.Lower
 open LaverWA0 VonNeumannArithmetic
 open CodeInduction CodeInduction.ForcedFinish
-open SetArithmetic (rename two three)
 open GraphKit
-open Force (Pf get carry pad ap)
-open private Line.rename_comp Line.rename_and Line.rename_ex Line.rename_number
-  from Q5Bounds.Q5.Lower.Frontend.CodeLineTheory
+open Force (Pf carry pad)
 open Q5Bounds.Frontend.SetProof.Order
 open Order.Compose
-open Q5Bounds.Theory (ordinalFormula)
 variable {n m d : Nat} {Γ : List (HF.Formula n)} {Δ : List (HF.Formula m)}
   {Ω : List (HF.Formula 1)} {f : Fin 19 → Fin n} {b x c L N : Fin n}
 
-open Q5Bounds.Choice.SetForcing.Term (rowF hasF unionF)
-open Q5Bounds.Choice.SetForcing.Certificate (tripleF)
+open Q5Bounds.Choice.SetForcing.Term (hasF)
 open GraphKit.Orders (stepF dep_fire inLevelF cutF dep_cut)
 open Q5Bounds.Frontend.SetProof.Decide
 open Atoms.Equation (Unions)

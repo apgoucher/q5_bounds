@@ -22,15 +22,15 @@ variable {n m d e : Nat} {Γ : List (HF.Formula n)} {Δ : List (HF.Formula m)}
 
 theorem closeBy (sz : depth O ≤ 2^243)
     (body : ∀ {m} {Δ : List (HF.Formula m)} {f : Fin n → Fin m}, Force.extend f Γ Δ →
-      ∀ i, Pf Δ (.mem i (f N)) 0 → Pf Δ (test O (four (f H) (f U) (f a) (f b)) i) 0 →
+      ∀ i, Pf Δ (.mem i (f N)) 0 → Pf Δ (Strong.test O (four (f H) (f U) (f a) (f b)) i) 0 →
         Pf Δ (.mem i (f H)) d) : Pf Γ (closedAt O N U a b H) (d+8) := by
   let num := HF.Formula.mem 0 N.succ
-  let t := test O (four H.succ U.succ a.succ b.succ) 0
+  let t := Strong.test O (four H.succ U.succ a.succ b.succ) 0
   have e := Force.comp (Strong.bind Γ num) (Force.addContext _ t)
   have h := body e 0 (get (.tail _ List.mem_cons_self)) (get List.mem_cons_self)
   have out : Pf (t::num::Γ.map (rename Fin.succ)) (.mem 0 H.succ) d := h
   apply out.impI.impI.allI.enlarge _ le_rfl
-  simp only [price,K,t,test,depth,depth_rename,num]
+  simp only [price,K,t,Strong.test,depth,depth_rename,num]
   omega
 
 theorem closed (sz : depth O ≤ 2^243) (mono : Monotone Γ O U a b)
@@ -92,4 +92,3 @@ theorem imageClosed (sz : depth O ≤ 2^243) (mono : Monotone Γ O U a b)
   exact pad (writeAt (sz.trans (by decide)) h ni (v.inlineProof (carry e sub))) (by decide)
 end Q5Bounds.Frontend.SetProof.Prepared.Comparison.Root.Proof.Scan.Least
 end
-

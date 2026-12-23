@@ -38,13 +38,13 @@ private theorem witness (g : SmallUp G d) : SmallUp (ex G) (max d (8*T)+83000) :
   rw [GraphKit.depth_ex] at sz
   exact upEx (g (by omega)) sm s pt ns yes
 
-theorem upHuge (i j : Fin r) : Up (Superhuge.hugeAt i j) (239*T) := by
-  have sm : depth (Superhuge.hugeAt i j) ≤ 1000 := by
-    change depth (SetArithmetic.rename (SetArithmetic.two i j) (Superhuge.hugeAt 0 1)) ≤ 1000
+theorem upHuge (i j : Fin r) : Up (Two.hugeAt i j) (239*T) := by
+  have sm : depth (Two.hugeAt i j) ≤ 1000 := by
+    change depth (SetArithmetic.rename (SetArithmetic.two i j) (Two.hugeAt 0 1)) ≤ 1000
     rw [GraphKit.depth_rename]
     decide +kernel
-  have dom : Up (Superhuge.domain 1 i.succ.succ j.succ.succ) (210*T) :=
-    upDomain 1 i.succ.succ j.succ.succ (fun x y => downOrderType x y guardOrder)
+  have dom : Up (Two.domain 1 i.succ.succ j.succ.succ) (210*T) :=
+    upDomain 1 i.succ.succ j.succ.succ (fun x y => downPointed x y guardOrder)
   have measure := join (ready dom)
     (join (ready (upUltra (0 : Fin (r+2)) 1))
       (join (ready (upFine 0 j.succ.succ))

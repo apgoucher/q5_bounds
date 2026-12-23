@@ -47,13 +47,41 @@ private theorem part {n k : Nat} {P Q : HF.Formula n} (h : depth (andF P Q) ≤ 
 private theorem top_depth : depth cofinalHeads ≤ 580 :=
   (part (part Critical.stageDepth).2).2
 
+private theorem andBound {n a b} {P Q : HF.Formula n}
+    (x : depth P ≤ a) (y : depth Q ≤ b) : depth (andF P Q) ≤ max a b + 3 := by
+  rw [depth_and];exact upper x y
+
+private theorem exBound {n a} {P : HF.Formula (n+1)} (x : depth P ≤ a) :
+    depth (ex P) ≤ a+3 := by
+  rw [depth_ex];omega
+
+private theorem indexBound {n a} {P : HF.Formula 1} (x : depth P ≤ a) (i : Fin n) :
+    depth (Premise.atIndex P i) ≤ a := by rw [Premise.atIndex,depth_rename];exact x
+
+private theorem bridgeRest : depth (andF (andF (.mem (4 : Fin 11) 1) (andF (.mem 1 2)
+    (andF (.mem 2 0) (andF (.mem 0 6) (.mem 2 5))))) (andF (entry 3 4 2)
+    (andF (entry 3 2 6) (entry 3 1 0)))) ≤ 130 := by decide +kernel
+
+private theorem bridgeBodyFit : depth Premise.bridgeBody ≤ 590 := by
+  have t := Critical.stageTight
+  let u := indexBound (n:=11) t
+  exact (andBound (andBound (u 2) (andBound (u 1) (u 0))) bridgeRest).trans (by decide)
+
+private theorem bridgeFit : depth Premise.bridge ≤ 600 :=
+  (exBound (exBound (exBound bridgeBodyFit))).trans (by decide)
+
+private theorem arrowsFit : depth Premise.arrows ≤ 610 := by
+  have k : depth (twoStep (0 : Fin 8) 1 3) ≤ 70 := by decide +kernel
+  have j : depth (andF (entry (0 : Fin 8) 2 5) (entry 0 4 6)) ≤ 70 := by decide +kernel
+  exact (andBound (andBound k bridgeFit) j).trans (by decide)
+
 private theorem graph_bound (P Q : HF.Formula 1) (b : depth P ≤ 580) (d : depth Q ≤ 580) :
     depth (Premise.data P Q) ≤ 680 := by
   have a : depth (Premise.stages P) ≤ 610 := by
     simp only [Premise.stages,Premise.atIndex,depth_and,depth_rename]
     exact (upper b (upper b (upper b (upper b (upper b b))))).trans (by decide)
   have c : depth Premise.chain ≤ 420 := by decide +kernel
-  have e : depth Premise.arrows ≤ 420 := by decide +kernel
+  have e := arrowsFit
   have f : depth Premise.fixed ≤ 420 := by
     simp only [Premise.fixed,depth_and,depth_rename]
     decide +kernel

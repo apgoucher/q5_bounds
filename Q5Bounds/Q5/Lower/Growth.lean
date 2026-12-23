@@ -11,7 +11,7 @@ The image of the result by E is once again a line critical at 2. -/
 namespace Q5Bounds.Q5.Lower
 open FiniteTable
 
-variable {A : BinaryFamily} {m n s : Nat}
+variable {A : BinaryFamily} {m n : Nat}
 
 /-- The actor E raises a line from root 0 to root 2. This is the part
 of the Atlas initial window required for one more use of the grid lemma. -/
@@ -67,15 +67,5 @@ theorem liftLowLine (hm : PeriodAtLeast32 (A m)) {b : Nat}
   rw [e0, e1] at line
   obtain ⟨y, gy, hy⟩ := gridOfLine hm line (Nat.lt_trans h.mu_lt_five h.five_lt_six)
   exact ⟨y, gy, Nat.lt_trans hy (Nat.lt_trans upper (upperWindowData A m hm).c_nu)⟩
-
-theorem diagramOfGrid (hm : PeriodAtLeast32 (A m)) {u : Nat}
-    (grid : ∃ y, GridSeed A m u y ∧ y u < act A m 9 3) (hn : n ≤ u)
-    (lo : 2 ≤ s) (hi : s < n) : LiftData A m n s := by
-  obtain ⟨y, g, hy⟩ := grid
-  have small := Nat.le_trans (g.mono hn le_rfl) (Nat.le_of_lt hy)
-  have trimmed : GridSeed A m n y :=
-    ⟨g.toGrid.restrict hn, g.zero, fun h => g.one (by omega),
-      fun lt hk => g.interp lt (Nat.lt_of_lt_of_le hk hn)⟩
-  exact scaleGrid hm trimmed small lo hi
 
 end Q5Bounds.Q5.Lower

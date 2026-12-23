@@ -12,7 +12,8 @@ open Q5Bounds.Q5.Lower
 open LaverWA0 VonNeumannArithmetic
 open GraphKit (depth)
 open Force (T pad)
-open Superhuge (subset orderType)
+open Superhuge (subset)
+open Two (orderType)
 
 namespace Cross.High
 open private Cross.split Cross.merge from Q5Bounds.Q5.Lower.Frontend.CodeSiteRankCollectionPair
@@ -35,11 +36,10 @@ private theorem upEquivalence {G H : HF.Formula (r+1)}
   exact pad (Cross.merge (G:=G.imp H) (H:=H.imp G) s.last.order pt.live sm t u) (by decide)
 
 private theorem smallDomain (i j l : Fin r) :
-    depth (Superhuge.domain i j l) ≤ 1000 := by
-  have bound := bijectiveSize 0 j.succ.succ (0 : Fin (r+1)).succ
-  simp only [Superhuge.domain,Superhuge.both,subset,orderType,GraphKit.depth_and,
-    GraphKit.depth_ex,Cross.entrySize,depth]
-  omega
+    depth (Two.domain i j l) ≤ 1000 := by
+  change depth (SetArithmetic.rename (SetArithmetic.three i j l) (Two.domain 0 1 2)) ≤ 1000
+  rw [GraphKit.depth_rename]
+  decide +kernel
 
 private theorem downSubset (i j : Fin r) : Down (subset i j) (12*T) :=
   Down.raise (downAll (downImp (upMem 0 i.succ) (downMem 0 j.succ)
@@ -47,10 +47,10 @@ private theorem downSubset (i j : Fin r) : Down (subset i j) (12*T) :=
 
 theorem upDomain (i j l : Fin r)
     (downOrd : ∀ {m} (x y : Fin m), Down (orderType x y) (180*T)) :
-    Up (Superhuge.domain i j l) (210*T) := by
+    Up (Two.domain i j l) (210*T) := by
   have sm := smallDomain i j l
   have h : depth (andF (subset 0 l.succ) (orderType 0 j.succ)) ≤ 1000 := by
-    unfold Superhuge.domain Superhuge.both at sm
+    unfold Two.domain Superhuge.both at sm
     rw [depth,GraphKit.depth_and,depth] at sm
     omega
   have sz : depth (orderType 0 j.succ) ≤ 1000 := by rw [GraphKit.depth_and] at h; omega
@@ -58,7 +58,7 @@ theorem upDomain (i j l : Fin r)
   exact upEquivalence sm (liftGuard (guardMem i)) (guardSubsetAnd l sz)
     (Up.raise (upMem 0 i.succ) (by decide))
     (Up.raise (upAnd (liftUp (SeedTests.upSubset 0 l.succ))
-      (liftUp (upOrderType 0 j.succ)) h) (by decide))
+      (liftUp (upPointed 0 j.succ)) h) (by decide))
     (Down.raise (downMem 0 i.succ) (by decide))
     (Down.raise (downAnd (downSubset 0 l.succ) (downOrd 0 j.succ) h) (by decide)) s pt ns yes
 

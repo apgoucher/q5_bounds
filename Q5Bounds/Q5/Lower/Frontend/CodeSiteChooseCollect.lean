@@ -5,7 +5,7 @@ import Q5Bounds.Q5.Lower.Frontend.CodeCollectBounds
 
 Whenever the contribution is nonvacuous, every selector belongs to
 V_s with s strictly below the stage. The same two applications of the
-generic collection rule serve both mixed conditions.
+generic collection rule serve each of the four mixes.
 -/
 noncomputable section
 namespace Q5Bounds.Frontend.SetProof.Prepared.Bearing.HeadSite.Five.Mixing

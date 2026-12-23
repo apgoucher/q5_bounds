@@ -106,8 +106,7 @@ private theorem mapped {β : VariableSubstitution lang [] C G} {σ : VariableSub
       ∃ j, σ i = .bvar j ∧ j.index = 0 ∧ ∀ e, Image k₀ v e i.index (join 0 e))
     (p : OpenFormula lang F) :
     Forms F.length k₀ v 0 (formula p) y ↔ formula (p.substituteMapped β σ) = y := by
-  have fit : Fits (Image k₀ v) 0 0 β σ :=
-    Fits.mk Image.unique (fun _ lt => by omega) (fun nz => (nz rfl).elim) (fun i => nomatch i) h
+  have fit := Fits.mk (I := Image k₀ v) (t := 0) (d := 0) (β := β) (σ := σ) Image.unique (fun _ lt => by omega) (fun nz => (nz rfl).elim) (fun i => nomatch i) h
   constructor
   · rintro ⟨_,r⟩
     obtain ⟨a,e,b⟩ := Fits.readForm fit r

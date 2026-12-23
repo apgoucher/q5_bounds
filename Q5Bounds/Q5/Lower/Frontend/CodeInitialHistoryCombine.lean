@@ -29,9 +29,9 @@ variable {n m : Nat} {Γ : List (HF.Formula n)} {Δ : List (HF.Formula m)}
 theorem ofTransfers (u : Shared Φ) (cost : ∀ p ∈ Φ, price p ≤ K)
     (len : Φ.length ≤ 2^231) (inc : Inclusion Φ)
     (v : Shared Ψ) (price' : ∀ p ∈ Ψ, price p ≤ K)
-    (len' : Ψ.length ≤ 2^230) (moves : Moves Ψ) : DC.Exclusion :=
+    (len' : Ψ.length ≤ 2^230) (a : Stable Φ) (b : Stable Ψ) (moves : Moves Ψ) : DC.Exclusion :=
   ofImage (allocationPaid u v) (allocationCost cost price') (allocationLength len len')
-    (construct inc moves)
+    (Stable.append (Stable.closedMap [Old.test.rule] _) (a.append b)) (construct inc moves)
 
 open private Stored.grow from Q5Bounds.Q5.Lower.Frontend.ForcingGraphEdgeBackRow
 open private depthClose from Q5Bounds.Q5.Lower.Frontend.CodeInitialExclusionFixed
@@ -42,10 +42,21 @@ def Mixed (rs : List Rule) : Prop :=
     ∀ {p t η r x C B T C' B' r' x' q Y}, Scope Γ α p t η r x C B T C' B' r' x' q →
       Old.Name Γ ⟨C,B,q⟩ x (α 0) Y → Replies Γ ⟨C',B',q⟩ q η Y r'
 
+open private Line.rename_comp from Q5Bounds.Q5.Lower.Frontend.CodeLineTheory
+
+private theorem transportStable : Stable transportTests := by
+  have a : Stable licences := by
+    intro m f g h
+    simp only [licences,testAt,List.map_cons,List.map_nil,Measure.Pinned.registered,Line.rename_comp,
+      Function.comp_def,h]
+  have b : Stable fixedTheory := Stable.closedMap Hierarchy.FirstHead.CheckLow.rules _
+  exact fun {_} f g e => Stable.append a b f g e
+
 theorem ofMixed {rs : List Rule} (len : rs.length ≤ 2^229)
     (inc : Inclusion transportTests) (m : Mixed rs) : DC.Exclusion := by
   refine ofTransfers (Ψ:=GroundRules.extendBy rs transportTests) transportPaid transportCost
-    (transportLength.trans (by decide)) inc ?_ ?_ ?_ ?_
+    (transportLength.trans (by decide)) inc ?_ ?_ ?_ transportStable
+      (Stable.append (Stable.closedMap rs _) transportStable) ?_
   · refine Shared.append ⟨liveSeven,?_⟩ transportPaid
     intro a ha
     obtain ⟨z,hz,rfl⟩ := List.mem_map.mp ha

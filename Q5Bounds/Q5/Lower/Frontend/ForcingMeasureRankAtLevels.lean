@@ -12,7 +12,7 @@ open Search.Reflection.Operation.Forward.Joint
 open Prepared.Bearing
 open Pinned (targetSite)
 open SetArithmetic (rename two)
-open Superhuge (domain)
+open Two (domain)
 open CodeInduction
 variable {n h : Nat} {Γ : List (HF.Formula n)} {w : Site n}
     {p L R : Fin n} {ρ : Fin 7 → Fin n} {Ω : List (HF.Formula 1)} {α : Fin 19 → Fin n}

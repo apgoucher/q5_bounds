@@ -29,7 +29,7 @@ theorem coreSafe (a : PureZFCore.Axiom) : safe (PureZFCore.sentence a) := by
 theorem choiceSafe : safe WholenessProof.choiceFormula := by
   unfold safe; decide +kernel
 
-theorem hugeSafe : safe Superhuge.unbounded := by
+theorem hugeSafe : safe Two.unbounded := by
   unfold safe; decide +kernel
 
 end Q5Bounds.Frontend.SetProof.Prepared.Tag

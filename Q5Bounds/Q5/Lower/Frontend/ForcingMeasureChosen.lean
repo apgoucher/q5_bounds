@@ -18,7 +18,8 @@ open Search.Reflection.Operation.Forward.Joint
 open Prepared.Bearing
 open Pinned (targetSite)
 open SetArithmetic (rename two)
-open Superhuge (domain uncountableCardinal)
+open Superhuge (uncountableCardinal)
+open Two (domain)
 open CodeInduction
 open private Line.rename_comp from Q5Bounds.Q5.Lower.Frontend.CodeLineTheory
 open private smallFilter from Q5Bounds.Q5.Lower.Frontend.ForcingMeasureSelection

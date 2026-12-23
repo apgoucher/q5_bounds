@@ -92,9 +92,9 @@ private theorem readyTuple (x : Tuple m U) (d : Position m) (lt : d < s.coords 0
 
 theorem windowLive (win : Installed tables s j p w q r D J G J₀)
     (x y : Tuple m U) (fit : ∀ i : Variable U .raw, Within r (x i))
-    (follows : Follows (key D J) x y) :
+    (follows : Follows (key D G) x y) :
     (space m (params U)).live (fill r D x y) s := by
-  have lt := (win.window.next.trans win.window.inside).trans win.live
+  have lt := win.window.rd.trans win.live
   have cap := Nat.lt_of_le_of_lt (win.live.le.trans ((s.rows 0).trans s.bounded)) s.inside
   have low : (space m U).live x s := readyTuple x r lt fit follows.closed
   have high : (space m U).live y s := readyTuple y D win.live (fun k => follows.below cap k) follows.closed

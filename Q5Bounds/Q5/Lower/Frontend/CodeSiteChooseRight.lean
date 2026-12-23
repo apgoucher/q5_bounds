@@ -90,86 +90,9 @@ private theorem fixedLow (k : Ground Γ) (o : Pf Γ (ordinalFormula t) 536)
   have out := (((done i).leftRight (done j)).imp.leftRight (done h.left.pf).imp).all
   exact pad (out (Order.Compose.small (dep_cut y t y))) (by decide)
 
-theorem ownCut (k : CutData Γ E D t s) (row : Pf Γ (Pin.carrier H z) 48)
-    (lt : Pf Γ (.mem z t) 512) (u : Pf Γ (.mem y H) 0) (v : Pf Γ (.mem y D) 0) :
-    Pf Γ (cutF y t y) (2^101+769) := by
-  let P := HF.Formula.mem t s
-  have big := inRank k.right v
-  have low := inRank row u
-  let Q := inLevelF y s
-  have lev := levelExists (x:=y) (s:=s) (t:=t)
-    (Γ:=Q :: P :: Γ) (get List.mem_cons_self) (get (.tail _ List.mem_cons_self))
-  have o := extra Q (extra P (ordinal k.reg))
-  have g := (k.ground.push P).push Q
-  have z := Order.Compose.mono g o lev (extra Q (extra P lt)) (extra Q (extra P low))
-  exact ((fixedLow g o z).inlineProof (extra P big)).inlineProof k.lt
-
-/-! # Restriction of edges to earlier conditions at the two retained cutoffs -/
 open private Given Given.mk Given.left Given.right Given.pf Given.split
   from Q5Bounds.Q5.Lower.Frontend.CodeOrderRegular
 open private anchorDepth from Q5Bounds.Q5.Lower.Frontend.ForcingBearing
-
-private theorem downPoint (i : Force.extend f (context (setupTheory Ω)) Γ)
-    (k : CutData Γ E D t s) (j : Pf Γ (Pin.relation u t) 48)
-    (h : Pf Γ (Pin.relation w s) 48)
-    (row : Pf Γ (Pin.carrier H z) 48) (lt : Pf Γ (.mem z t) 512)
-    (small : Pf Γ (.mem y H) 0)
-    (p : Pf Γ (entry w x y) 0) (l : Pf Γ (cutF x t a) 0) :
-    Pf Γ (entry u a y) (2^233) := by
-  have high := liveRight k.ground.equality k.right h p
-  let P := HF.Formula.mem y D
-  let Q := cutF y t y
-  have right : Pf (P :: Γ) P 0 := get List.mem_cons_self
-  have cut := ownCut (k.map (Joint.push Γ P)) (extra P row)
-    (extra P lt) (extra P small) right
-  have e := Force.comp (Joint.push Γ P) (Joint.push (P :: Γ) Q)
-  have r := tableOrder (Force.comp i e) (k.map e) (extra Q (extra P j)) (extra Q (extra P h))
-    (extra Q (extra P p)) (extra Q (extra P l)) (extra Q right) (get List.mem_cons_self)
-  exact pad ((r.inlineProof cut).inlineProof high) (by decide)
-
-private theorem downAt (i : Force.extend f (context (setupTheory Ω)) Γ)
-    (k : CutData Γ (σ 2) (σ 3) (σ 9) s) (l : Pf Γ (Pin.relation (σ 4) (σ 9)) 48)
-    (h : Pf Γ (Pin.relation (σ 5) s) 48)
-    (row : Pf Γ (Pin.carrier (σ 1) z) 48) (lt : Pf Γ (.mem z (σ 9)) 512)
-    {g : Fin n → Fin m} (e : Force.extend g Γ Δ) (x a y : Fin m)
-    (q : Pf Δ (.mem y (g (σ 1))) 0)
-    (p : Pf Δ (entry (g (σ 5)) x y) 0)
-    (ac : Pf Δ (cutF x (g (σ 9)) a) 0) :
-    Pf Δ (entry (g (σ 4)) a y) (2^233) := by
-  have j := carry e l
-  have w := carry e h
-  rw [Pin.relation,Line.rename_comp,SetArithmetic.two_map] at j w
-  exact downPoint (Force.comp i e) (k.map e) j w (carryCarrier e row) (carry e lt) q p ac
-
-private theorem downDepth : depth Saved.downF ≤ 430 := by
-  have h := Saved.lawsDepth
-  rw [Saved.laws,depth_and,depth_and,depth_and,depth_and,depth_and,depth_and] at h
-  omega
-
-theorem down (i : Force.extend f (context (setupTheory Ω)) Γ)
-    (k : CutData Γ (σ 2) (σ 3) (σ 9) s) (l : Pf Γ (Pin.relation (σ 4) (σ 9)) 48)
-    (h : Pf Γ (Pin.relation (σ 5) s) 48)
-    (row : Pf Γ (Pin.carrier (σ 1) z) 48) (lt : Pf Γ (.mem z (σ 9)) 512) :
-    Pf Γ (rename σ Saved.downF) (2^233+20) := by
-  suffices v : Goal Γ (rename σ Saved.downF) (2^233+20) from
-    v ((depth_rename ..).le.trans downDepth)
-  simp only [Saved.downF,rename,renCut,Order.renameEntry]
-  apply Goal.all
-  apply Goal.all
-  apply Goal.all
-  apply Goal.imp
-  apply Goal.imp
-  apply Goal.imp
-  apply Goal.imp
-  apply done
-  apply downAt (σ:=σ) i k l h row lt (g:=Fin.succ ∘ Fin.succ ∘ Fin.succ) _ 2 1 0
-  · exact get (.tail _ (.tail _ List.mem_cons_self))
-  · exact get (.tail _ List.mem_cons_self)
-  · exact get List.mem_cons_self
-  · intro p q
-    rw [←Line.rename_comp,←Line.rename_comp]
-    exact .tail _ (.tail _ (.tail _ (.tail _ (List.mem_map_of_mem
-      (List.mem_map_of_mem (List.mem_map_of_mem q))))))
 
 private theorem gaps {j : Fin 8 → Fin n} (h : Pf Γ (rename j anchor) 0) :
     Pf Γ (.mem (j 2) (j 3)) 512 ∧ Pf Γ (.mem (j 4) (j 5)) 512 := by
@@ -181,17 +104,6 @@ private theorem gaps {j : Fin 8 → Fin n} (h : Pf Γ (rename j anchor) 0) :
   have c₄ := Given.right (Given.split c₃)
   exact ⟨pad (Given.pf (Given.left (Given.split c₂))) (by decide),
     pad (Given.pf (Given.left (Given.split c₄))) (by decide)⟩
-
-theorem twoDown {g : Fin 21 → Fin n}
-    (i : Force.extend (g ∘ shiftSlots 19 2) (context (setupTheory Ω)) Γ) :
-    Pf Γ (rename (g ∘ middle) Saved.downF) (2^233+20) ∧
-    Pf Γ (rename (g ∘ lastMix) Saved.downF) (2^233+20) := by
-  have a := tables i
-  have c := (graphFacts i).1
-  obtain ⟨_,u,v⟩ := threeCuts ((groundAt Ω).map i) c a
-  obtain ⟨x,y⟩ := gaps c
-  exact ⟨down (σ:=g ∘ middle) i u a.middle.order a.v.order a.u.carrier x,
-    down (σ:=g ∘ lastMix) i v a.v.order a.b.order a.a.carrier y⟩
 
 end Q5Bounds.Frontend.SetProof.Prepared.Bearing.HeadSite.Five
 end

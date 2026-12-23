@@ -2,6 +2,7 @@ import Q5Bounds.Q5.Lower.Frontend.CodeSiteMeasureSeedBuild
 import Q5Bounds.Q5.Lower.Frontend.CodeSiteMeasureSeedRemaining
 import Q5Bounds.Q5.Lower.Frontend.CodeSiteMeasureGraphBuild
 import Q5Bounds.Q5.Lower.Frontend.CodeSiteMeasureGraphAtomic
+import Q5Bounds.Q5.Lower.Frontend.CodeSiteMeasureFirst
 
 /-! # A fixed trace, seed and restriction before both selections
 
@@ -36,7 +37,18 @@ theorem Trace.fromGraph (paid : ∀ q ∈ Image.filters, q ∈ ps)
     (atoms : ∀ {n} {Γ : List (HF.Formula n)} {α : Fin 19 → Fin n} {W M L H t B k S},
       Head ps Γ α W M L H t B k → Collection.Domain Γ α W M L S → Atomic Γ α S)
     (remaining : Remaining ps) : Trace ps := by
-  intro n Γ α W M L H t B k a go
+  intro n₀ Γ₀ α₀ W₀ M₀ L₀ H₀ t₀ B₀ k₀ a₀ go
+  refine pad (a₀.firstCheck (d:=320*T+2^240) ?_) (by decide)
+  intro n Γ e₀ i₀ m₀ ck₀ sm₀
+  let a := a₀.map i₀
+  let α := e₀ ∘ α₀
+  let W := e₀ W₀
+  let M := e₀ M₀
+  let L := e₀ L₀
+  let H := e₀ H₀
+  let t := e₀ ∘ t₀
+  let B := e₀ B₀
+  let k := e₀ k₀
   refine pad (Collection.withDomainCut (d:=320*T+2^230) a.origin a.un a.high ?_) (by decide)
   intro m Δ f i S dom
   have b := a.map i
@@ -50,7 +62,7 @@ theorem Trace.fromGraph (paid : ∀ q ∈ Image.filters, q ∈ ps)
   intro l Ξ u v y s j ny link wit
   have full := comp ih v
   have rows := graph.map v
-  refine go full (u J) s j (pad rows.live (by decide)) (pad wit.seed (by decide))
+  refine go (comp i₀ full) (u J) s j (pad rows.live (by decide)) (pad wit.seed (by decide))
     (pad wit.restriction (by decide)) ?_
   intro l' Ψ z e Z D frame
   let ρ := assign (z ∘ slots (u (g (f B))) (u (g (f k))) (u (g (f (t 0)))) (u J) s) Z D
@@ -58,7 +70,8 @@ theorem Trace.fromGraph (paid : ∀ q ∈ Image.filters, q ∈ ps)
   have c : TraceFrame ps Ψ (z ∘ u ∘ g ∘ f ∘ α) (z (u (g (f W)))) (z (u (g (f M))))
       (z (u (g (f L)))) (z (u (g (f H)))) (z ∘ u ∘ g ∘ f ∘ t)
       ρ (z j) (z (u (g S))) (z y) :=
-    ⟨frame,dom'.map ve,A'.map ve,rows.map e,carry e ny,carry e link,wit.map e⟩
+    ⟨frame,dom'.map ve,⟨z (u (g (f m₀))),ck₀.map (comp full e),sm₀.map (comp full e)⟩,
+      A'.map ve,rows.map e,carry e ny,carry e link,wit.map e⟩
   exact c.tests (remaining c)
 
 theorem Trace.fromSigned (paid : ∀ q ∈ Image.filters, q ∈ ps)

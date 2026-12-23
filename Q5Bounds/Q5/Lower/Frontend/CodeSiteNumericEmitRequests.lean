@@ -219,7 +219,7 @@ end
 section
 open private MatrixEval.RejectRoot.Numeric.Emit.ex
   MatrixEval.RejectRoot.Numeric.Emit.conj from Q5Bounds.Q5.Lower.RootMatch
-open private shiftEntry from Q5Bounds.Q5.Lower.Frontend.CodeSiteNumericEmitVariables
+open private shiftEntryZero from Q5Bounds.Q5.Lower.Frontend.CodeSiteNumericEmitVariables
 open private argEq from Q5Bounds.Q5.Lower.Frontend.CodeSiteNumericEmitVariables
 theorem readBody {op : Nat} (A : Base Γ) (outer : Pf Γ (pairF t' h a) 0)
     (inner : Pf Γ (pairF w u h) 0)
@@ -281,7 +281,7 @@ theorem OneDemand.read (s : OneDemand Γ U H η j k) (A : Base Γ)
   obtain ⟨h,u,v,key,left,right,row⟩ := s
   have l := argEq (a:=η j) (b:=u) A left.val atj
   have z := Order.AtRank.symm (x:=η k) (y:=v) (by decide) A.eq right.val
-  have R := shiftEntry A row (pad (Order.AtRank.refl (by decide) A.eq h) (by decide))
+  have R := shiftEntryZero A row (pad (Order.AtRank.refl (by decide) A.eq h) (by decide))
     (pad l (by decide)) (pad z (by decide))
   refine Value.openBinary (op:=.pair) (α:=.lit 1) (β:=.lit 0)
     (d:=max d (2^230)+4) key ?_

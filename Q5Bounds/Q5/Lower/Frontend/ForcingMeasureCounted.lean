@@ -10,7 +10,8 @@ noncomputable section
 namespace Q5Bounds.Frontend.SetProof.Measure.Seed
 open Q5Bounds.Q5.Lower
 open LaverWA0 VonNeumannArithmetic
-open Superhuge (uncountableCardinal domain complete normal)
+open Superhuge (uncountableCardinal complete normal)
+open Two (domain)
 open GraphKit (depth)
 open SetArithmetic (rename)
 open CodeInduction

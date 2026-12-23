@@ -79,8 +79,8 @@ theorem produce (A : Base Γ) (b : Limit Γ v D L)
     change depth (ex c) ≤ 1200 at hc
     rw [depth_ex] at hc
     exact fit (by omega)
-  refine h.exE (p:=c) ?_ (room (hc.trans (by decide)))
-    (room ((rowSize a M v L).trans (by decide)))
+  refine h.exE (p:=c) ?_ (Strong.room (hc.trans (by decide)))
+    (Strong.room ((rowSize a M v L).trans (by decide)))
   rw [rowMap]
   let u := row a.succ M.succ v.succ L.succ
   refine openMul (p:=u) (x:=0) (a:=a.succ) (M:=M.succ) (v:=v.succ) (e:=2^224)
@@ -129,9 +129,9 @@ theorem consume (A : Base Γ) (h : Pf Γ (row a M v L) d) :
     rw [depth_ex] at r; exact fit (by omega)
   let g := bind G U
   have x : Pf (U :: G.map (rename Fin.succ)) U 0 := get List.mem_cons_self
-  refine h.exE (p:=C) ?_ (room (sz.trans (by decide))) (room ((divSize ..).trans (by decide)))
+  refine h.exE (p:=C) ?_ (Strong.room (sz.trans (by decide))) (Strong.room ((divSize ..).trans (by decide)))
   rw [divMap]
-  refine y.exE (p:=U) (e:=2^228) (q:=DecoderArithmetic.Path.divides a.succ M.succ v.succ) ?_ (room (r.trans (by decide))) (room ((divSize ..).trans (by decide)))
+  refine y.exE (p:=U) (e:=2^228) (q:=DecoderArithmetic.Path.divides a.succ M.succ v.succ) ?_ (Strong.room (r.trans (by decide))) (Strong.room ((divSize ..).trans (by decide)))
   rw [divMap]
   exact recover ((A.map j).map g) (x.left l) (x.right l) (MP.Witness.Reach.num g (t.left s))
 

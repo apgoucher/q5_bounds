@@ -83,32 +83,49 @@ theorem read (A : Base Γ) (C : Row.MP.Context Γ U)
         obtain ⟨b,nb,_,law⟩ := outer.expose na tree
         exact retarget A hz nb law (pad ia (by decide)) (fun e => body e _)
 
+private theorem rightSmall (P Q : HF.Formula n) (t : Pf Γ (andF P Q) (2^234))
+    (small : depth (andF P Q) ≤ 2^245) : depth Q ≤ 2^245 ∧ Pf Γ Q (2^234+24) := by
+  have lim : price (andF P Q) ≤ Strong.K := by unfold price Strong.K; omega
+  rw [GraphKit.depth_and] at small
+  exact ⟨by omega, pad (t.right lim) (by decide)⟩
+
+private theorem parseEnd {Q : HF.Formula n} (h : Pf Γ Q (2^234+24))
+    (pass : Pf (Q :: Γ) .bot (d+2^228+2^240+64*11)) : Pf Γ .bot (d+2^241) :=
+  pad (pass.inlineProof h) (by omega)
+
+private theorem parseGeneric (A : Base Γ) (nv : Pf Γ (number v) 0)
+    (pat : Nat → Pattern)
+    (valid : ∀ j < 11, Logic.valid (pat j) = true ∧ Logic.compound (pat j) = true ∧
+      Logic.cost (pat j) ≤ 8192)
+    (pass : ∀ j < 11, Selector.Pass Γ (pat j) v (d+2^228))
+    (testOK : Pf Γ (stage.view (slots X w L i r p u v)
+        (.both (.neg (.eq (.var 7) (.lit 2))) (Pattern.select pat 11))) (2^234))
+    (small : depth (stage.view (slots X w L i r p u v)
+        (.both (.neg (.eq (.var 7) (.lit 2))) (Pattern.select pat 11))) ≤ 2^245) :
+    Pf Γ .bot (d+2^241) := by
+  let f := slots X w L i r p u v
+  let q := stage.view f (Pattern.select pat 11)
+  obtain ⟨sizeq,ok⟩ := rightSmall (stage.view f (.neg (.eq (.var 7) (.lit 2)))) q testOK small
+  have ext := Force.addContext Γ q
+  refine parseEnd ok ?_
+  refine Selector.select (k:=11) (t:=stage) (f:=f) (A.map ext)
+    ⟨.here,rfl,rfl⟩ (Strong.extra q nv) pat (get List.mem_cons_self) sizeq valid ?_
+  intro j hj m Δ g e
+  exact pass j hj (g:=g) (Force.comp ext e)
+
 theorem parse (A : Base Γ) (C : Row.MP.Context Γ U)
     (pairs : Pf Γ (pairF r p v) 0) (pa : Pf Γ (pairF z a p) 0)
     (nv : Pf Γ (number v) 0)
     (testOK : Pf Γ (stage.view (slots X w L i r p u v) test) (2^234))
     (body : Open Γ z a d) : Pf Γ .bot (d+2^241) := by
-  let f := slots X w L i r p u v
-  let q := stage.view f (Pattern.select code 11)
-  have sm := testDepth f
-  change depth (andF (stage.view f (.neg (.eq (.var 7) (.lit 2)))) q) ≤ _ at sm
-  have priceTest : price (andF (stage.view f (.neg (.eq (.var 7) (.lit 2)))) q) ≤ Strong.K :=
-    by unfold price Strong.K;omega
-  rw [GraphKit.depth_and] at sm
-  have sizeq : depth q ≤ 2^245 := by omega
-  have ext := Force.addContext Γ q
-  have pass : Pf (q :: Γ) .bot (d+2^228+2^240+64*11) := by
-    refine Selector.select (k:=11) (t:=stage) (f:=f) (A.map ext)
-      ⟨.here,rfl,rfl⟩ (Strong.extra q nv) code (get List.mem_cons_self) sizeq
-      (fun j hj => size ⟨j,hj⟩) ?_
-    intro j hj m Δ g e X' Y' Z' W' pat
-    have z' := Force.comp ext e
-    refine read (A.map z') (C.map z') (Row.MP.Tag.mapPair z' pairs)
-      (Row.MP.Tag.mapPair z' pa) pat ?_
-    intro m₁ Λ b u
-    exact body (g:=b ∘ g) (Force.comp z' u)
-  have t : Pf Γ (andF (stage.view f (.neg (.eq (.var 7) (.lit 2)))) q) (2^234) := testOK
-  exact pad (pass.inlineProof (t.right priceTest)) (by omega)
+  refine parseGeneric (X:=X) (w:=w) (L:=L) (i:=i) (r:=r) (p:=p) (u:=u)
+    A nv (MatrixEval.RejectRoot.root ArithmeticPath.canonical)
+    (fun j hj => size ⟨j,hj⟩) ?_ testOK (testDepth _)
+  intro j hj m Δ g e X' Y' Z' W' pat
+  refine read (k:=j) (A.map e) (C.map e) (Row.MP.Tag.mapPair e pairs)
+    (Row.MP.Tag.mapPair e pa) pat ?_
+  intro m₁ Λ b u
+  exact body (g:=b ∘ g) (Force.comp e u)
 
 end Root
 

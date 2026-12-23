@@ -33,7 +33,7 @@ open GroundMatrix.Translation (S)
 def Peel (Γ : List (HF.Formula n)) (R G : HF.Formula 3) : Prop :=
   ∀ {m} {Δ : List (HF.Formula m)} {f : Fin n → Fin m}, Force.extend f Γ Δ →
     ∀ {a i b v c}, Pf Δ (number a) T → Pf Δ (number v) T →
-      Pf Δ (rel R a i v) 24 → Pf Δ (successor i b) 512 → Pf Δ (rel R a b c) T →
+      Pf Δ (rel R a i v) 24 → Pf Δ (VonNeumannArithmetic.successor i b) 512 → Pf Δ (rel R a b c) T →
       Pf Δ (rel G v a c) (2^250)
 
 /-- Forward comparison for the final edge of the update. -/
@@ -70,7 +70,7 @@ private theorem applyNext (r : CheckRules Γ w) (s : depth R ≤ 200)
     (adv : Advance Γ w R G p d) (old : Pf Γ (value R a i) (2^250))
     (vp : Pf Γ (Force.valid w p) T) (ih : Pf Γ (earlier R w p a x b) 0)
     (args : Args Γ w (three a b c) (three x y z)) (g : Pf Γ (rel R a b c) T)
-    (ib : Pf Γ (.mem i b) 512) (ni : Pf Γ (number i) 512) (sb : Pf Γ (successor i b) 512) :
+    (ib : Pf Γ (.mem i b) 512) (ni : Pf Γ (number i) 512) (sb : Pf Γ (VonNeumannArithmetic.successor i b) 512) :
     Pf Γ (tr w p (three x y z) R) (d+183) := by
   apply withPrior (d:=d+33) r s ni old (trDepth s _ _ _) (by omega)
   intro m Δ f e v j u graph ij vu
@@ -81,7 +81,7 @@ private theorem applyNext (r : CheckRules Γ w) (s : depth R ≤ 200)
   have v₀ := carryValid e vp
   have e₀ := mapEarlier e ih
   have i₀ : Pf Δ (.mem (f i) (f b)) 512 := carry e ib
-  have s₀ : Pf Δ (successor (f i) (f b)) 512 := carry e sb
+  have s₀ : Pf Δ (VonNeumannArithmetic.successor (f i) (f b)) 512 := carry e sb
   have prev := useEarlier s e₀ (pad i₀ (by decide)) (ax.args ij vu) (pad graph (by decide))
   have index := Successor.low (r.map e) v₀ (ij.args ax by') (pad s₀ (by decide))
   have edge := peel e ax.num vu.num graph s₀ (mapRel e g)
@@ -98,7 +98,7 @@ theorem nextAdd (r : CheckRules Γ w) (peel : Peel Γ S.add Successor.R)
     (old : Pf Γ (value S.add a i) (2^250))
     (vp : Pf Γ (Force.valid w p) T) (ih : Pf Γ (earlier S.add w p a x b) 0)
     (args : Args Γ w (three a b c) (three x y z)) (g : Pf Γ (rel S.add a b c) T)
-    (ib : Pf Γ (.mem i b) 512) (ni : Pf Γ (number i) 512) (sb : Pf Γ (successor i b) 512) :
+    (ib : Pf Γ (.mem i b) 512) (ni : Pf Γ (number i) 512) (sb : Pf Γ (VonNeumannArithmetic.successor i b) 512) :
     Pf Γ (tr w p (three x y z) S.add) (86*T) := by
   have size : depth S.add ≤ 200 :=
     (AddAdvance.graphDepth (0 : Fin 3) 1 2).le.trans (by decide)
@@ -119,7 +119,7 @@ theorem nextMul (r : CheckRules Γ w) (peel : Peel Γ S.mul S.add)
     (old : Pf Γ (value S.mul a i) (2^250))
     (vp : Pf Γ (Force.valid w p) T) (ih : Pf Γ (earlier S.mul w p a x b) 0)
     (args : Args Γ w (three a b c) (three x y z)) (g : Pf Γ (rel S.mul a b c) T)
-    (ib : Pf Γ (.mem i b) 512) (ni : Pf Γ (number i) 512) (sb : Pf Γ (successor i b) 512) :
+    (ib : Pf Γ (.mem i b) 512) (ni : Pf Γ (number i) 512) (sb : Pf Γ (VonNeumannArithmetic.successor i b) 512) :
     Pf Γ (tr w p (three x y z) S.mul) (94*T) := by
   have size : depth S.mul ≤ 200 :=
     (MulAdvance.productDepth (0 : Fin 3) 1 2).le.trans (by decide)

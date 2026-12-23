@@ -26,8 +26,7 @@ variable {F : Ctx} {Γ : Assumptions F} {G : Ctx} {k d n : Nat}
 open GraphKit
 open GraphSetup (names)
 open private Q5Bounds.Frontend.Sets.rename_exists from Q5Bounds.Frontend.Sets
-open private Q5Bounds.Frontend.Source.Forcing.Realize.Critical.project enter from
-  Q5Bounds.Q5.Lower.Frontend.CodeGraph
+open private Q5Bounds.Frontend.Source.Forcing.Realize.Critical.project enter from Q5Bounds.Q5.Lower.Frontend.CodeGraph
 
 def sequent (c : C F) (x b : Idx F) :=
   ((lower x b).conj (choice c x)).imp (low c x b)

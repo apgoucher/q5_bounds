@@ -46,7 +46,7 @@ private def slots : Fin 7 → Idx frame :=
 private def localInputs : List (HF.Formula 7) :=
   [rename Fin.elim0 (univalent rankFormula), registered 0 (.move rankFormula),
     registered 0 (.reflect rankFormula), total 0 2, covered 0 2,
-    registered 0 (.move (.mem 0 1 : HF.Formula 2)), entry 0 1 2, entry 0 3 4, .mem 4 2,
+    registered 0 (.move (.mem 0 1 : HF.Formula 2)), entry 0 1 2, VonNeumannArithmetic.twoStep 0 3 4, .mem 4 2,
     binary rankFormula 5 3, binary rankFormula 6 4]
 private def theory := localInputs ++ Stored.theory 7
 
@@ -76,7 +76,7 @@ private theorem supply (u : Unique) : Stored.S scope slots theory ceiling := by
       exact Stored.grow prior.inside
     · rw [registered,Local.ambientRename]; exact Stored.grow prior.tests.relate
     · rw [Stored.readEntry]; exact wr
-    · rw [Stored.readEntry]; exact ly
+    · rw [Stored.readStep]; exact ly
     · exact yr
     · rw [binary,Local.ambientRename,SetArithmetic.two_map]; exact kL
     · rw [binary,Local.ambientRename,SetArithmetic.two_map]; exact tY
@@ -87,7 +87,7 @@ theorem boundary (u : Unique) : Boundary := by
     (Stored.env 7).weaken fun _ i => List.mem_append_right _ i
   have A : FunctionAt theory 0 rankFormula := ⟨eq,(by decide +kernel),
     (get (.head _)),(get (.tail _ (.head _))),(get (.tail _ (.tail _ (.head _))))⟩
-  have r := A.ranks (W:=1) (R:=2) (x:=3) (y:=4) (u:=5) (v:=6)
+  have r := A.doubleRanks (W:=1) (R:=2) (x:=3) (y:=4) (u:=5) (v:=6)
     (get (.tail _ (.tail _ (.tail _ (.head _)))))
     (get (.tail _ (.tail _ (.tail _ (.tail _ (.head _))))))
     (get (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _)))))))
@@ -100,7 +100,7 @@ theorem boundary (u : Unique) : Boundary := by
   have v := r.1.transport le_rfl s
   have b := r.2.1.transport le_rfl s
   have c := r.2.2.transport le_rfl s
-  rw [Line.read_ambient,Stored.readEntry] at v
+  rw [Line.read_ambient,Stored.readStep] at v
   rw [Line.read_ambient] at b c
   exact ⟨Stored.grow b,Stored.grow c,Stored.grow v⟩
 

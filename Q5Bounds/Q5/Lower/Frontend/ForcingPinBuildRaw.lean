@@ -1,4 +1,4 @@
-import Q5Bounds.Q5.Lower.Frontend.ForcingPinApply
+import Q5Bounds.Q5.Lower.Frontend.ForcingRetainedSetup
 
 /-! # Restricting a raw support at the retained initial level -/
 noncomputable section
@@ -74,15 +74,6 @@ theorem ordinal (k : Pf Γ (regularF t) 512) : Pf Γ (ordinalFormula t) 536 := b
   have h := Hit.mk k (Order.Compose.small (regDepth ..))
   rw [regularF,GraphKit.Orders.regular,Line.rename_and] at h
   exact h.left.pf
-
-theorem inFirst (k : Ground Γ) (reg : Pf Γ (regularF t) 512)
-    (lev : Pf Γ (level t L) 512) (v : Pf Γ (Pin.carrier B s) 48)
-    (vp : Pf Γ (.mem p B) 0) (h : Pf Γ (cutF p t a) 0) :
-    Pf Γ (.mem a L) (2^100+64) := by
-  have r := cutBound reg (rawOfMember v vp)
-    ⟨pad h (by decide),Order.Compose.small (dep_cut ..)⟩
-  have j := ((k.uniformAt (ordinal reg)).values lev).character a
-  exact pad (j.right.ap r).pf (by decide)
 
 end PinBuild
 

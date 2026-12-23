@@ -44,7 +44,7 @@ theorem Scope.proveFrom (run : Calc.PointTransfer) (a : Scope Γ e H U V h)
     intro m Δ f i R R' t l v
     have proof := build (Force.comp j i) R R' t l v
     have no : Pf Δ ((rename f P).imp .bot) 0 := get (i q List.mem_cons_self)
-    exact pad (ap no proof) (by omega)
+    exact Force.pad (Force.ap no proof) (by omega)
   apply b.impI.classical.enlarge
   · simp only [price,K,q,depth]; omega
   · omega
@@ -57,8 +57,8 @@ private theorem readMember (g : Registry Γ e) (l : Pf Γ (entry e x y) h)
   have b : Pf Γ (value (.mem x R) (.mem y R')) (max 560 (h+48)+1) :=
     g.applyTwo (P:=.mem 0 1) (List.mem_append_right _ m) (by decide) l u
   exact ⟨Nat.zero_le _,Nat.zero_le _,
-    pad (b.left (of_decide_eq_true rfl)) (by omega),
-    pad (b.right (of_decide_eq_true rfl)) (by omega)⟩
+    Force.pad (b.left (of_decide_eq_true rfl)) (by omega),
+    Force.pad (b.right (of_decide_eq_true rfl)) (by omega)⟩
 
 private theorem throughSets {L R : HF.Formula n}
     (b : Reading Γ P L 2200 d) (u : Reading Γ L R 2200 d) (c : Reading Γ Q R 2200 d) :
@@ -69,7 +69,7 @@ private theorem throughSets {L R : HF.Formula n}
   have l := b.left
   have v := c.left
   have cost : price (value P Q) ≤ K := by simp only [price,K,value,depth_and,depth]; omega
-  exact pad (z.read.andI z.write cost) (by omega)
+  exact Force.pad (z.read.andI z.write cost) (by omega)
 
 theorem Scope.readingFrom (run : Calc.PointTransfer) (a : Scope Γ e H U V h)
     (A : HF.Formula r) (pt : Fin r) (small : depth A ≤ 100) (rr : r ≤ 1024)
@@ -87,10 +87,10 @@ theorem Scope.readingFrom (run : Calc.PointTransfer) (a : Scope Γ e H U V h)
     have u := readMember (x:=f (σ pt)) (y:=f (τ pt)) (a.tags.graph.map i)
       (carry i (links pt)) t
     simp only [P,value,Line.rename_and,rename]
-    exact pad (throughSets b u c) (by omega)
+    exact Force.pad (throughSets b u c) (by omega)
   have cost : price P ≤ K := by unfold price K; omega
-  exact ⟨by omega,by omega,pad (p.left cost) (by unfold T; omega),
-    pad (p.right cost) (by unfold T; omega)⟩
+  exact ⟨by omega,by omega,Force.pad (p.left cost) (by unfold T; omega),
+    Force.pad (p.right cost) (by unfold T; omega)⟩
 
 end Q5Bounds.Frontend.SetProof.Measure.Pinned.Signed
 end

@@ -76,8 +76,9 @@ theorem Listing.paths (a : Listing Φ) : Paths (theory ++ Φ) := by
     (finish h c.upper.eq c.upper.pairs H (high.pre q) z.check reply)
 
 theorem ofListing (s : Shared Φ) (priceOK : ∀ p ∈ Φ, price p ≤ K)
-    (lengthOK : Φ.length ≤ 2^235) (a : Listing Φ) : DC.Exclusion := by
-  refine ofPaths (Shared.append paid s) ?_ ?_ a.paths
+    (lengthOK : Φ.length ≤ 2^235) (stable : Stable Φ) (a : Listing Φ) : DC.Exclusion := by
+  refine ofPaths (Shared.append paid s) ?_ ?_
+    (by have z : Stable theory := Stable.closedMap rules _; exact fun {_} f g e => Stable.append z stable f g e) a.paths
   · intro p h
     exact (List.mem_append.mp h).elim (cost p) (priceOK p)
   · rw [List.length_append,len]; omega

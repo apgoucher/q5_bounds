@@ -439,15 +439,15 @@ theorem Guard.filter (h : k ≤ j.val) : Guard (ultrafilter i j) i k := by
     (take (d:=0) List.mem_cons_self)
   exact (a.left (of_decide_eq_true rfl)).impI.allI.enlarge (of_decide_eq_true rfl) (by decide)
 
-theorem Guard.domain (h : k ≤ l.val) : Guard (Superhuge.domain i j l) i k := by
+theorem Guard.domain (h : k ≤ l.val) : Guard (Two.domain i j l) i k := by
   intro n Γ U σ s v sm t
-  have sz : depth (Superhuge.domain (σ i) (σ j) (σ l)) ≤ 500 :=
-    (depth_rename σ (Superhuge.domain i j l)).le.trans sm
-  have w : Pr Γ (Superhuge.domain (σ i) (σ j) (σ l)) 0 := t
+  have sz : depth (Two.domain (σ i) (σ j) (σ l)) ≤ 500 :=
+    (depth_rename σ (Two.domain i j l)).le.trans sm
+  have w : Pr Γ (Two.domain (σ i) (σ j) (σ l)) 0 := t
   refine pad (s.family (y:=σ i) (d:=100) (v l h) ?_) (by unfold guardCost; omega)
   let H := HF.Formula.mem 0 (σ i).succ
   have q := w.fresh.enlarge (r:=R) (max_le le_rfl (cost (sz.trans (by decide)))) le_rfl
-  rw [Superhuge.domain,depth] at sz
+  rw [Two.domain,depth] at sz
   have cut := q.left (cost (by unfold both at sz; omega))
   have a := ap (extra H cut) (take (d:=0) List.mem_cons_self)
   have proj := a.left (cost (by simp only [both,depth_and,depth] at sz ⊢; omega))

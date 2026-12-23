@@ -1,5 +1,4 @@
 import Q5Bounds.Q5.Lower.Frontend.CodeSiteTagScheme
-
 import Q5Bounds.Q5.Lower.Frontend.CodeSiteComparisonPacked
 
 /-! # Stability and physical addressing of the schema table -/
@@ -140,10 +139,10 @@ theorem changeRow (C : MP.Context Γ U) (p : Pf Γ (row form U T D z a b) d)
   exact pad (ap l p) (by omega)
 
 private theorem atIntro (body : ∀ {m} {Δ : List (HF.Formula m)} {g : Fin n → Fin m},
-    Force.extend g Γ Δ → ∀ z a b, Pf Δ (index (if form then 1 else 0) (g i) z a b) 0 →
+    Force.extend g Γ Δ → ∀ z a b, Pf Δ (Probe.Logic.Special.Alignment.index (if form then 1 else 0) (g i) z a b) 0 →
     Pf Δ (row form (g U) (g T) (g D) z a b) d) :
     Pf Γ (onIndex form i U T D) (d+14) := by
-  let P := index (if form then 1 else 0) i.succ.succ.succ 2 1 0
+  let P := Probe.Logic.Special.Alignment.index (if form then 1 else 0) i.succ.succ.succ 2 1 0
   let H := Γ.map (rename Fin.succ)
   let Θ := H.map (rename Fin.succ)
   have j : Force.extend Fin.succ Γ H := fun _ h => List.mem_map_of_mem h

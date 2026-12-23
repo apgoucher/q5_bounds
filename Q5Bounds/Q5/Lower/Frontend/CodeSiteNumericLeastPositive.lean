@@ -29,18 +29,18 @@ private theorem unchanged (p : HF.Formula n) (u : depth p = 0) :
   simp only [price,K,depth,u]; omega
 
 private theorem transfer {r : Nat} {p : HF.Formula r} {i : Fin r} {b : Bool}
-    (s : depth p ≤ 2^230) (h : check b i p = true) (f g : Fin r → Fin n)
+    (s : depth p ≤ 2^230) (h : Greatest.check b i p = true) (f g : Fin r → Fin n)
     (same : ∀ j, j ≠ i → f j = g j)
     (inc : Pf Γ (toward b (f i) (g i)) 0) :
     Pf Γ ((rename f p).imp (rename g p)) (8 * depth p + 8) := by
   induction p generalizing n b with
   | bot => exact unchanged .bot rfl
   | eq x y =>
-    simp only [check,Bool.and_eq_true,bne_iff_ne] at h
+    simp only [Greatest.check,Bool.and_eq_true,bne_iff_ne] at h
     rw [rename,rename,same x h.1,same y h.2]
     exact unchanged _ rfl
   | mem x y =>
-    simp only [check,Bool.and_eq_true,Bool.or_eq_true,bne_iff_ne] at h
+    simp only [Greatest.check,Bool.and_eq_true,Bool.or_eq_true,bne_iff_ne] at h
     rw [rename,rename,same x h.1]
     by_cases e : y = i
     · subst y
@@ -51,7 +51,7 @@ private theorem transfer {r : Nat} {p : HF.Formula r} {i : Fin r} {b : Bool}
       exact unchanged _ rfl
   | imp p q hp hq =>
     rw [depth] at s ⊢
-    rw [check,Bool.and_eq_true] at h
+    rw [Greatest.check,Bool.and_eq_true] at h
     have a := hp (by omega) h.1 g f (fun j e => (same j e).symm)
       (by cases b <;> exact inc)
     have z := hq (by omega) h.2 f g same inc
@@ -67,7 +67,7 @@ private theorem transfer {r : Nat} {p : HF.Formula r} {i : Fin r} {b : Bool}
     simp only [price,K,depth,depth_rename]; omega
   | @all r p ih =>
     rw [depth] at s ⊢
-    rw [check] at h
+    rw [Greatest.check] at h
     let f' : Fin (r+1) → Fin (n+1) := Fin.cases 0 (lift f)
     let g' : Fin (r+1) → Fin (n+1) := Fin.cases 0 (lift g)
     have e : ∀ j, j ≠ i.succ → f' j = g' j := by
@@ -84,7 +84,7 @@ private theorem transfer {r : Nat} {p : HF.Formula r} {i : Fin r} {b : Bool}
     apply t.allI.impI.enlarge _ (by omega)
     simp only [A,price,K,depth,depth_rename]; omega
 
-theorem ofPositive (sz : depth O ≤ 2^230) (h : check true 1 O = true) :
+theorem ofPositive (sz : depth O ≤ 2^230) (h : Greatest.check true 1 O = true) :
     Monotone Γ O U a b := by
   intro m Δ f j X Y i sub old
   let l : Fin 5 → Fin m := Fin.cases i (four X (f U) (f a) (f b))
@@ -96,4 +96,3 @@ theorem ofPositive (sz : depth O ≤ 2^230) (h : check true 1 O = true) :
   exact pad (ap t old) (by omega)
 end Q5Bounds.Frontend.SetProof.Prepared.Comparison.Root.Proof.Scan.Least
 end
-

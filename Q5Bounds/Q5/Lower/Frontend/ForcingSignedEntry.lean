@@ -45,7 +45,7 @@ theorem nested (E : EqEnv Γ) (a : Pf Γ (ordered x y p) 24)
   have b' := (changePair (x:=A) (y:=B) (p:=p) (t:=t) (E.push P)
     (extra P b) (get List.mem_cons_self)).inlineProof h.1
   have u := pieces E b' a
-  exact ⟨pad u.1 (by decide),pad u.2 (by decide),pad (E.symm h.2) (by decide)⟩
+  exact ⟨Force.pad u.1 (by decide),Force.pad u.2 (by decide),Force.pad (E.symm h.2) (by decide)⟩
 
 theorem writeEntry (a : Absolute.Box Γ U k) (pair : Order.pairLaw n ∈ Γ)
     (law : Pf Γ (output i U A B R) 0) (low : Pf Γ (.mem x U) k)
@@ -58,14 +58,14 @@ theorem writeEntry (a : Absolute.Box Γ U k) (pair : Order.pairLaw n ∈ Γ)
   have j := added P Γ
   have o : Pf (P :: Γ.map (rename Fin.succ)) P 0 := get List.mem_cons_self
   have inside := (a.map j).pair (x:=x.succ) (y:=y.succ) (z:=0)
-    (carry j low) (carry j ly) (pad o (by decide))
+    (carry j low) (carry j ly) (Force.pad o (by decide))
   have law' := carry j law
   rw [outputMap] at law'
-  have out := ap (atValue law' inside).read (give j 0 o)
+  have out := Force.ap (atValue law' inside).read (give j 0 o)
   have z : Goal (P :: Γ.map (rename Fin.succ)) (entry R.succ x.succ y.succ)
       (max 0 (max (k+33+120) (k+1024)+1)+24+12) :=
     Goal.witness 0 ((done o).leftRight (done out))
-  exact pad ((Order.makePairs pair x y).exE (q:=entry R x y)
+  exact Force.pad ((Order.makePairs pair x y).exE (q:=entry R x y)
     (z (of_decide_eq_true rfl)) (of_decide_eq_true rfl) (of_decide_eq_true rfl)) (by omega)
 
 theorem readEntry (law : Pf Γ (output i U A B R) 0) (j : Pf Γ (entry R x z) 144)
@@ -80,28 +80,28 @@ theorem readEntry (law : Pf Γ (output i U A B R) 0) (j : Pf Γ (entry R x z) 14
   rw [outputMap] at l
   have h := (Hit.mk j (of_decide_eq_true rfl)).opened
   have r := ((outputAt l 0).left.ap h.right.pf).right
-  exact pad (j.exE (q:=.eq z y) (take g 0 h.left.pf (r.pad (by decide)))
+  exact Force.pad (j.exE (q:=.eq z y) (take g 0 h.left.pf (r.pad (by decide)))
     (of_decide_eq_true rfl) (of_decide_eq_true rfl)) (by omega)
 
 theorem constReads (a : Absolute.Box Γ U k) (pair : Order.pairLaw n ∈ Γ)
     (law : Pf Γ (output .const U y B R) 0) (low : Pf Γ (.mem x U) k)
     (ly : Pf Γ (.mem y U) k) : Reads Γ R x y (k+2^16) := by
   constructor
-  · refine pad (writeEntry a pair law low ly ?_) (by omega)
+  · refine Force.pad (writeEntry a pair law low ly ?_) (by omega)
     intro m Δ g j w o
     have z : Goal Δ (ex (ordered 0 (g y).succ w.succ)) 12 := Goal.witness (g x) (done o)
-    exact pad (z (of_decide_eq_true rfl)) (by omega)
+    exact Force.pad (z (of_decide_eq_true rfl)) (by omega)
   · intro m Δ g j t h
     have l := carry j law
     rw [outputMap] at l
-    refine pad (readEntry (d:=900) (y:=g y) l h ?_) (by omega)
+    refine Force.pad (readEntry (d:=900) (y:=g y) l h ?_) (by omega)
     intro k Θ f e w o b
     change Hit Θ (ex (ordered 0 (f (g y)).succ w.succ)) 144 at b
     let u := added (ordered 0 (f (g y)).succ w.succ) Θ
     have p := pieces (a.eqs.map (Force.comp j (Force.comp e u)))
       (x:=(f (g x)).succ) (y:=(f t).succ) (w:=w.succ) (A:=0) (B:=(f (g y)).succ)
       (carry u o) b.opened.pf
-    exact pad (b.elim (p:=.eq (f t) (f (g y))) (done p.2) (of_decide_eq_true rfl)) (by decide)
+    exact Force.pad (b.elim (p:=.eq (f t) (f (g y))) (done p.2) (of_decide_eq_true rfl)) (by decide)
 
 end Calc
 end Q5Bounds.Frontend.SetProof.Measure.Pinned.Signed

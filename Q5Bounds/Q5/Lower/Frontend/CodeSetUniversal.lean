@@ -53,7 +53,7 @@ theorem Frame.generalisation (f : Frame Γ s) {l b a σ : Fin n}
   have u : D Γ (allAt s b σ) (d+61) := by
     have small : depth (answer (lift ∘ s) (lift b) 0) ≤ 800 := by
       rw [answer,depth_rename]
-      decide +kernel
+      exact Line.satDepth
     exact closeGuards (p:=member s) (q:=more σ) child (of_decide_eq_true rfl)
       (of_decide_eq_true rfl) small
   exact (clause.mp u).enlarge (max_le le_rfl le_rfl) (by omega)

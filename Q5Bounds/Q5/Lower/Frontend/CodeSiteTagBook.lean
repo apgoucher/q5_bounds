@@ -67,15 +67,9 @@ theorem book {Ω : List (HF.Formula 1)} (inc : ∀ u ∈ Parse.extras, u ∈ Ω)
     get (.tail _ (.tail _ List.mem_cons_self))
   rw [Line.rename_comp,show shiftSlots 4 3 ∘ shiftSlots 1 3 = (fun _ => 6)
     from funext (Fin.cases rfl fun i => i.elim0)] at c
-  have p : price (rename (fun _ => (6 : Fin 7)) Line.acceptable) ≤ Strong.K := by
-    have := Line.acceptable_depth245
-    rw [price,depth_rename,Strong.K]
-    omega
-  rw [Line.acceptable,Line.rename_and] at p c
-  have nx := c.left p
-  rw [Line.rename_number] at nx
+  obtain ⟨nx,no⟩ := readGuarded (k:=Strong.K) (6 : Fin 7) (by decide) c
   have a := (Parse.basis inc).1.map (HistoryAgreement.inputsToHistory Λ G)
-  exact ⟨a, HistoryAgreement.Graph.ground Ω small, nx, c.right p, Prepared.Field.pf (Prepared.Field.left h),
+  exact ⟨a, HistoryAgreement.Graph.ground Ω small, nx, no, Prepared.Field.pf (Prepared.Field.left h),
     Prepared.Field.pf (Prepared.Field.left (Prepared.Field.right (Prepared.Field.right (Prepared.Field.right (Prepared.Field.right (Prepared.Field.right h)))))), Prepared.Field.pf (Prepared.Field.left (Prepared.Field.left b)), Prepared.Field.pf (Prepared.Field.left (Prepared.Field.right (Prepared.Field.left b))),
     Prepared.Field.pf (Prepared.Field.left (Prepared.Field.right (Prepared.Field.right (Prepared.Field.left b)))), Prepared.Field.pf (Prepared.Field.right b)⟩
 

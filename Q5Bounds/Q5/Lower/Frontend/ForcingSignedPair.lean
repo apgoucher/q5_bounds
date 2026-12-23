@@ -36,7 +36,7 @@ def computation (E F : Site n) (U X Y V Z W e p q : Fin n)
 private theorem compose (s : depth u ≤ 2^240) (t : depth a ≤ 2^240)
     (x : Pf Γ (u.imp v) h) (y : Pf Γ (v.imp a) d) : Pf Γ (u.imp a) (max h d+4) := by
   have i : ∀ z ∈ Γ, z ∈ u :: Γ := fun _ l => .tail _ l
-  have z := ap (y.weaken i) (ap (x.weaken i) (get (d:=0) List.mem_cons_self))
+  have z := Force.ap (y.weaken i) (Force.ap (x.weaken i) (get (d:=0) List.mem_cons_self))
   apply z.impI.enlarge _ (by omega)
   simp only [price,K,depth]; omega
 
@@ -56,7 +56,7 @@ private theorem transfer (x : Reading Γ u v k h) (sm : k ≤ 2^240)
   have r := compose (u:=.mem (twoMore p) z) (v:=rename twoMore v) (a:=rename twoMore u)
     (Nat.zero_le _) ((depth_rename ..).le.trans a)
     (t.right cost) (carry i x.write)
-  apply pad (l.andI r _) (by omega)
+  apply Force.pad (l.andI r _) (by omega)
   simp only [price,K,depth_and,depth,depth_rename]; omega
 
 private theorem both {u v u' v' : HF.Formula n} (x : Reading Γ u v k h)
@@ -80,7 +80,7 @@ private theorem both {u v u' v' : HF.Formula n} (x : Reading Γ u v k h)
   have r := transfer y sm i 0 q (pair.right (by
     simp only [price,K,value,depth_and,depth,depth_rename]; omega))
   have z := l.andI r (by simp only [price,K,value,depth_and,depth,depth_rename]; omega)
-  exact pad (out.andI z (by simp only [price,K,value,depth_and,depth,depth_rename,fe]; omega))
+  exact Force.pad (out.andI z (by simp only [price,K,value,depth_and,depth,depth_rename,fe]; omega))
     (by omega)
 
 private theorem exMap {A B : HF.Formula (n+2)} (a : depth A ≤ 2^244)
@@ -96,7 +96,7 @@ private theorem exMap {A B : HF.Formula (n+2)} (a : depth A ≤ 2^244)
   have z := w.exE (q:=ex B) y' (by simp only [price,K,depth_ex]; omega)
     (by simp only [price,K,depth_ex]; omega)
   have z' := z.exFresh (by simp only [price,K,depth_ex]; omega)
-  exact pad (t.exE (q:=ex (ex B)) z' (by simp only [price,K,depth_ex]; omega)
+  exact Force.pad (t.exE (q:=ex (ex B)) z' (by simp only [price,K,depth_ex]; omega)
     (by simp only [price,K,depth_ex]; omega)) (by omega)
 
 theorem evaluatedFrom (sm : depth a' ≤ 2^220+1) (paid : 2 ≤ h)
@@ -156,7 +156,7 @@ theorem images (i : Force.extend α (head Ω) Γ)
   have vy := ((registryAt _).map k).member dy (carrierImage k) vd
   exact evaluatedFrom (E:=(sourceSite α R S).map twoMore) (F:=(targetSite α).map twoMore)
     (e:=twoMore (α 5)) (p:=1) (q:=0) (σ:=twoMore ∘ σ) (τ:=twoMore ∘ τ)
-    sm paid g g' (pad vd (by decide)) vy (fun j => pad (carry l (live j)) (by decide))
+    sm paid g g' (Force.pad vd (by decide)) vy (fun j => Force.pad (carry l (live j)) (by decide))
     (fun j => carry l (namedAt i sn (links j) (live j))) z
 
 /-- Both evaluations take place in the linked scope, before the negative
@@ -186,7 +186,7 @@ theorem backwardOfRooms {c x : Fin n} {j : Nat} (i : Force.extend α (head Ω) �
   have o := images (R:=R) (a':=Force.N a') i sn live links
     (by simp only [depth]; omega) paid g g' z
   exact backwardOfImages (S:=S) (σ:=σ) (τ:=τ) (a:=a') i col desc vq qp cut
-    (pad o space) sm width cost yes
+    (Force.pad o space) sm width cost yes
 
 end Q5Bounds.Frontend.SetProof.Measure.Pinned.Signed
 end

@@ -57,16 +57,21 @@ theorem hL : H scope (arrive L) ceiling := liveThree liveL
 theorem hY : H scope target ceiling :=
   Stored.grow ((((Third.live.lift .raw).weaken (ranked (up L))).lift .raw).weaken (ranked (up Third.Y)))
 
-theorem readRank {P : Assumptions F} (x : Idx F) :
-    H (ranked x :: liftHyps .raw P) .here 10 ∧
-    D (ranked x :: liftHyps .raw P) (value .here (up x)) 10 := by
-  have h : Deduction (ranked x :: liftHyps .raw P) (ranked x) 0 0 := .hyp .here
-  have small := priceValue (.here : Idx (.raw :: F)) (up x)
+private theorem readPair {P : Assumptions F} (p q : Form F)
+    (hp : formulaRank p ≤ 3000) (hq : formulaRank q ≤ 3000) :
+    D (p.conj q :: P) p 10 ∧ D (p.conj q :: P) q 10 := by
+  have h : Deduction (p.conj q :: P) (p.conj q) 0 0 := .hyp .here
   constructor
   · apply h.left.enlarge _ (by decide)
-    simp only [formulaRank,guardRank,K]; omega
+    simp only [formulaRank,K]; omega
   · apply h.right.enlarge _ (by decide)
-    simp only [formulaRank,guardRank,K]; omega
+    simp only [formulaRank,K]; omega
+
+theorem readRank {P : Assumptions F} (x : Idx F) :
+    H (ranked x :: liftHyps .raw P) .here 10 ∧
+    D (ranked x :: liftHyps .raw P) (value .here (up x)) 10 :=
+  readPair (P:=liftHyps .raw P) (guard top) (value .here (up x))
+    ((guardRank _).le.trans (by decide)) (priceValue ..)
 
 theorem hK : H scope kappa ceiling :=
   Stored.grow ((((readRank (P:=Third.scope) (up L)).1).lift .raw).weaken (ranked (up Third.Y)))
@@ -88,8 +93,8 @@ private theorem keepJ {P : Form (.raw :: F)} (i : D Γ (J e x y) d) :
 
 theorem wr : D scope (J (arrive E) (arrive W) (arrive R)) ceiling :=
   Stored.grow (keepJ (keepJ (keepJ Early.arrow)))
-theorem ly : D scope (J (arrive E) (arrive L) target) ceiling :=
-  Stored.grow (keepJ (keepJ Third.arrow))
+theorem ly : D scope (Stored.J2 (arrive E) (arrive L) target) ceiling :=
+  Stored.grow (Stored.keepStep (Stored.keepStep Third.arrow))
 
 theorem yr : D scope (mem target (arrive R)) ceiling := by
   have a : D scope (lit target (arrive R)) 100002 :=

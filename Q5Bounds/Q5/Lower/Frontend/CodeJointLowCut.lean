@@ -48,7 +48,7 @@ theorem makeCut (a : Decide.CheckRank.Frame Γ c L) (q : Fin n) :
       exact ⟨get List.mem_cons_self,by simp only [z,Compose.belongs,depth_and,depth]; omega⟩
     have k := h.map (added z _)
     have l := memOfIn (k.ground.uniformAt (ordOfReg k.reg)) k.lev w.right.pf
-    have e := ap (extra z j.pf) (((done w.left.pf).leftRight (done l)) j.assume.size)
+    have e := ap (Order.extra z j.pf) (((done w.left.pf).leftRight (done l)) j.assume.size)
     have f := (((done i.left.pf).leftRight (done y)).imp.leftRight (done e).imp).all
     exact pad (f (small (dep_cut ..))) (by decide)
   have s : depth (ex (cutF q.succ c.succ 0)) ≤ 430 := by
@@ -78,7 +78,7 @@ private theorem bound (a : Cut Γ q c L r) (l : Hit Γ (rank q c b) 24) :
   have f := ((l.fresh.under p).ap u.left.pf).ap u.right.pf
   exact (done f.pf).imp.all (small (boundedDepth ..))
 
-theorem inside (a : Cut Γ q c L r) (rawQ : Hit Γ (raw q) 72) :
+theorem inside (a : Cut Γ q c L r) (rawQ : Hit Γ (Order.Compose.raw q) 72) :
     Pf Γ (.mem r L) (2^100+176) := by
   let P := andF (.mem 0 c.succ) (rank q.succ c.succ 0)
   have l := rawQ.ranksAt a.low.reg
@@ -88,16 +88,16 @@ theorem inside (a : Cut Γ q c L r) (rawQ : Hit Γ (raw q) 72) :
 
 private theorem rowLow (a : Cut Γ q c L r) (m : Pf Γ (.mem x r) 24)
     (h : Hit Γ (rowF x t i y z) 24) : Pf Γ (inLevelF t c) (2^100+5200) := by
-  let P := andF (ordered t.succ.succ i.succ.succ 1)
-    (andF (ordered y.succ.succ z.succ.succ 0) (ordered 1 0 x.succ.succ))
+  let P := andF (VonNeumannArithmetic.ordered t.succ.succ i.succ.succ 1)
+    (andF (VonNeumannArithmetic.ordered y.succ.succ z.succ.succ 0) (VonNeumannArithmetic.ordered 1 0 x.succ.succ))
   have hit : Hit Γ (ex (ex P)) 24 := h
   have f := comp (added (ex P) Γ) (added P _)
   have k := (a.map f).low
   have l := Rank.carryIn f (a.desc.was m).right.pf
   have w := hit.opened.opened
-  let R := ordered (1 : Fin (n+2)) 0 x.succ.succ
-  have first := Decide.NameChild.first (k.ground.push R) (extra R (ordOfReg k.reg))
-    (extra R l) (y:=1) (a:=0) ⟨get List.mem_cons_self,w.right.right.size⟩
+  let R := VonNeumannArithmetic.ordered (1 : Fin (n+2)) 0 x.succ.succ
+  have first := Decide.NameChild.first (k.ground.push R) (Order.extra R (ordOfReg k.reg))
+    (Order.extra R l) (y:=1) (a:=0) ⟨get List.mem_cons_self,w.right.right.size⟩
   have left := first.inlineProof w.right.right.pf
   have u := Decide.NameChild.first k.ground (ordOfReg k.reg) left w.left
   apply pad (d:=max 24 (2^100+5148)+48) _ (by decide)

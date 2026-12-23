@@ -17,7 +17,8 @@ open Search.Reflection.Operation.Forward.Joint
 open Prepared.Bearing
 open Pinned (targetSite)
 open SetArithmetic (rename two three)
-open Superhuge (domain subset both orderType)
+open Superhuge (subset both)
+open Two (domain orderType)
 open CodeInduction
 open private smallFilter from Q5Bounds.Q5.Lower.Frontend.ForcingMeasureSelection
 open private Force.trRename from Q5Bounds.Q5.Lower.Frontend.CodeSetForceProof

@@ -70,7 +70,7 @@ theorem Prior.obtainName (s : Prior Γ E R d) {P : Form (.raw :: F)}
 def description (E W R κ l L : Idx F) : Form F :=
   ((guard (nm W)).conj ((guard (nm κ)).conj ((guard (nm l)).conj (guard (nm L))))).conj
   (((boundLaw W l).conj ((J E W R).conj ((mem κ W).conj (mem l R)))).conj
-    ((J E κ l).conj ((atGraph κ dcStage).conj ((levelLaw L κ).conj
+    ((Stored.J2 E κ l).conj ((atGraph κ dcStage).conj ((levelLaw L κ).conj
       ((fixedLaw E L).conj (atGraph κ aboveOmega))))))
 
 private theorem atCost (P : HF.Formula 1) (x : Idx F) (s : depth P ≤ 700) :
@@ -99,7 +99,7 @@ theorem priceDescription (E W R κ l L : Idx F) :
   have h := memRank .here (up L)
   have i := memRank κ W
   have j := memRank l R
-  have m := Stored.rankJ E κ l
+  have m := Stored.rankStep E κ l
   have n := Stored.rankJ E W R
   have r := Stored.rankJ (up E) .here .here
   have c₁ : formulaRank (boundLaw W l) ≤ 4000 :=

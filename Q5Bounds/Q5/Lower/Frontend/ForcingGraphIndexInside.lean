@@ -49,30 +49,26 @@ open Force (Pf get)
 open GraphKit (Test standard)
 open private Q5Bounds.Q5.Lower.GraphKit.transitivity from Q5Bounds.Q5.Lower.GraphFacts
 
-private def memberInputs : List (HF.Formula 5) :=
-  [registered 0 (.move (.mem 0 1 : HF.Formula 2)), entry 0 1 2, entry 0 3 4, .mem 2 4]
+open private Stored.readAll Stored.readImp from Q5Bounds.Q5.Lower.Frontend.ForcingGraphFunction
+open private Stored.readExists from Q5Bounds.Q5.Lower.Frontend.ForcingGraphDown
 
-private theorem backwards : Pf memberInputs (.mem 1 3) 125 := by
-  have p := applyTwo (P:=.mem 0 1) (E:=0) (x:=1) (y:=2) (u:=3) (v:=4)
-    (Γ:=memberInputs) (h:=0) (d:=0) (by decide) (get (.head _))
-    (get (.tail _ (.head _))) (get (.tail _ (.tail _ (.head _))))
-  have i : Pf memberInputs ((HF.Formula.mem 2 4).imp (.mem 1 3)) 124 :=
-    p.right (of_decide_eq_true rfl)
-  exact Force.ap i (get (d:=0) (.tail _ (.tail _ (.tail _ (.head _)))))
+private def memberInputs : List (HF.Formula 5) :=
+  [registered 0 (.move (.mem 0 1 : HF.Formula 2)), VonNeumannArithmetic.twoStep 0 1 2,
+   entry 0 3 4, covered 0 4]
+
+private theorem backwards : Pf memberInputs (.mem 1 3) 240 :=
+  stepInW (E:=0) (R:=4) (y:=2) (get (.head _)) (get (.tail _ (.head _)))
+    (get (.tail _ (.tail _ (.head _)))) (get (.tail _ (.tail _ (.tail _ (.head _)))))
 
 private def args : Fin 5 → Idx (.raw :: env) :=
   Fin.cases (up E) (Fin.cases (up L) (SetArithmetic.three Third.Y (up W) (up R)))
 
 private theorem beforeRanks : D Third.scope (mem (up L) (up W)) (2^253+1200) := by
   have prior₀ := ((Prior.initial.enter first).enter second).enter Third.law
-  have g := (lowerScope.lift.weaken Third.law).m.l
-  have y : D Third.scope (mem Third.Y (up R)) 21000 :=
-    Stored.grow (Stored.putMember (Stored.grow Third.literal (k:=20502))
-      (Stored.reflexive g (by decide) (Stored.grow Third.live (k:=20500))))
   have a := (Early.arrow.lift .raw).weaken Third.law
   rw [Compose.weaken,Stored.rJ] at a
-  have t : Stored.S Third.scope args memberInputs (2^253+1000) := by
-    have h : ∀ i, H Third.scope (args i) (2^253+1000) :=
+  have t : Stored.S Third.scope args memberInputs (2^253+950) := by
+    have h : ∀ i, H Third.scope (args i) (2^253+950) :=
       Fin.cases (Stored.grow prior₀.graph)
         (Fin.cases (Stored.grow ((liveL.lift .raw).weaken Third.law))
           (Fin.cases (Stored.grow Third.live)
@@ -84,9 +80,11 @@ private theorem beforeRanks : D Third.scope (mem (up L) (up W)) (2^253+1200) := 
     simp only [memberInputs,List.mem_cons,List.not_mem_nil,or_false] at hp
     rcases hp with rfl|rfl|rfl|rfl
     · rw [registered,Local.ambientRename]; exact Stored.grow prior₀.tests.relate
-    · rw [Stored.readEntry]; exact Stored.grow Third.arrow
+    · rw [Stored.readStep]; exact Stored.grow Third.arrow
     · rw [Stored.readEntry]; exact Stored.grow a
-    · rw [Stored.readMember]; exact Stored.grow y
+    · rw [covered,Measure.Pinned.image,Stored.readAll,Stored.readImp,Stored.readMember,
+        Stored.readExists,Stored.readEntry]
+      exact Stored.grow prior₀.inside
   have r := backwards.transport le_rfl t
   rw [Line.read_ambient,Stored.readMember] at r
   exact Stored.grow r
@@ -122,7 +120,7 @@ private theorem rise (s : D inside (lower .here (up (up w))) 520) :
     D inside (lower .here (up (up q))) 700 := by
   have ht : Test.deduction Q5Bounds.Q5.Lower.GraphKit.transitivity ∈ standard requests :=
     List.mem_append_left _ (.tail _ (.tail _ (.head _)))
-  have mid : Deduction context (below Local.leftCut image) 5961 113 :=
+  have mid : Deduction context (below Local.leftCut Local.upperCut) 5961 113 :=
     initialFacts.left.left.right.left.right.enlarge (by decide +kernel) le_rfl
   have a := (((mid.lift .raw).weaken Local.GraphDomain.packet).lift .raw).weaken
     (roster classKey .here)
@@ -132,7 +130,7 @@ private theorem rise (s : D inside (lower .here (up (up w))) 520) :
   have st : Deduction context (Formula.forallFreeTop (σ:=language) Kind.raw
       ((lower .here (up initialW)).imp
        ((lower (up initialW) (up initialQ)).imp (lower .here (up initialQ))))) 5961 110 := by
-    apply (((test ht).allEBound image).allEBound Local.leftCut).enlarge
+    apply (((test ht).allEBound Local.upperCut).allEBound Local.leftCut).enlarge
     all_goals decide +kernel
   have h := (((st.lift .raw).weaken Local.GraphDomain.packet).lift .raw).weaken
     (roster classKey .here)
@@ -190,7 +188,6 @@ private theorem through (law : D Γ (sends a b) 900) (old : D Γ (mem x a) d) :
   unfold K; omega
 
 open Order.Compose (sub)
-open private Stored.readAll Stored.readImp from Q5Bounds.Q5.Lower.Frontend.ForcingGraphFunction
 
 theorem belowImage : D scope
     (ambient (sub 0 1) (two (nm (arrive W)) (nm target))) 2000 := by
@@ -224,4 +221,3 @@ theorem levelMemberAt : D scope (mem (arrive L) target) ceiling :=
 end Index
 end Q5Bounds.Frontend.SetProof.GraphCollect.Assemble.Gap.Early
 end
-

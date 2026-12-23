@@ -82,7 +82,7 @@ theorem sharedKey (U : Ctx) :
     intro m x s h
     obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,win,_,_,eq⟩ := h
     rw [eq]
-    exact ⟨_,_,_,win.relay,rfl⟩
+    exact ⟨_,_,_,_,win.relay,rfl⟩
   | cons i U ih => exact fun m x s h => ih m ((tail m _ i).run x) s h
 
 theorem sharedCut (U : Ctx) :

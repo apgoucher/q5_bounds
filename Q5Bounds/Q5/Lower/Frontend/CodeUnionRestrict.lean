@@ -177,7 +177,7 @@ private theorem checkPoint (p : depth P ≤ 100) :
 abbrev result (P : HF.Formula 5) := owner P (up ∘ env) (up src) .here
 abbrev selected (P : HF.Formula 5) := owner P (up ∘ inc ∘ env) (up arg) slot
 
-private theorem closeAt (p : depth P ≤ 100) :
+private theorem closeRestrictionAt (p : depth P ≤ 100) :
     Deduction (published P) (selected P) 5961 143 := by
   apply (checkPoint p).allI.enlarge _ le_rfl
   exact max_le le_rfl ((Nat.add_le_add_right (pointRank p ..) 2).trans (by decide))
@@ -190,7 +190,7 @@ private theorem inClass (p : depth P ≤ 100) :
   rw [Q5Bounds.Frontend.Sets.rename_exists,result,renameOwner]
   change Deduction (classified P) ((selected P).existsFreeTop Kind.raw) _ _
   obtain ⟨u,ur,uh⟩ := issue.weaken (classLaw (classBody P))
-  obtain ⟨w,wr,wh⟩ := closeAt p
+  obtain ⟨w,wr,wh⟩ := closeRestrictionAt p
   refine ⟨u.exE w.exIHere,?_,?_⟩
   · erw [rank_exE,rank_exIHere,formulaRank_ex]
     have h : formulaRank (selected P) ≤ 432 := ownerRank p _ _ _

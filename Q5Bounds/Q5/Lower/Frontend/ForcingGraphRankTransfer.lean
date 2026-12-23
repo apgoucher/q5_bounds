@@ -1,5 +1,6 @@
 import Q5Bounds.Q5.Lower.Frontend.ForcingGraphGapNext
 import Q5Bounds.Q5.Lower.Frontend.ForcingMeasureRegistryUnique
+import Q5Bounds.Q5.Lower.Frontend.ForcingGraphDouble
 
 /-! # Functions whose graphs are among the registered tests
 
@@ -135,6 +136,97 @@ theorem FunctionAt.ranks (s : FunctionAt Γ E P)
   have impl : Pf Γ ((HF.Formula.mem v R).imp (.mem u W)) 1324 :=
     t.right (of_decide_eq_true rfl)
   exact ⟨j,pad (ap impl vr) (by decide),vr⟩
+
+theorem FunctionAt.arrowShort (s : FunctionAt Γ E P) (xy : Pf Γ (entry E x y) 0)
+    (ux : Pf Γ (binary P u x) 0) (vy : Pf Γ (binary P v y) 0) :
+    Pf Γ (entry E u v) 750 := by
+  have dom : Pf Γ (image E x) 12 :=
+    Deriv.exI (p:=entry E.succ x.succ 0) y xy (of_decide_eq_true rfl)
+  refine pad (openImage (s.close dom ux) (p:=entry E u v) (h:=700)
+    (of_decide_eq_true rfl) ?_) (by decide)
+  intro m Δ f e t ut
+  have q := s.map e
+  have send := applyTwo (s.sm.trans (by decide)) q.send ut
+    (show Pf Δ (entry (f E) (f x) (f y)) 0 from carry e xy)
+  have first := send.left (capGap (by
+    have := s.sm
+    simp only [depth_and,depth,binary,depth_rename]; omega))
+  have a := carry e ux
+  have b := carry e vy
+  rw [renBinary] at a b
+  have eq := q.eqOf (ap first a) b
+  let Q : HF.Formula 3 := entry 0 1 2
+  have j := q.eq.substitute Q (of_decide_eq_true rfl)
+    (d:=133) (three (f E) (f u) t) (three (f E) (f u) (f v))
+    (Fin.cases (pad (q.eq.refl _) (by decide)) (Fin.cases (pad (q.eq.refl _) (by decide))
+      (fun _ => eq)))
+  exact pad (ap j ut) (by have : depth Q = 24 := rfl; omega)
+
+/-- Name the intermediate point and its functional value together.
+Both first and second edges have height zero for the continuation. -/
+theorem FunctionAt.openMiddle (s : FunctionAt Γ E P) (xy : Pf Γ (twoStep E x y) 0)
+    (ux : Pf Γ (binary P u x) 0) (vy : Pf Γ (binary P v y) 0)
+    (sz : depth p ≤ 750)
+    (body : ∀ {m} {Δ : List (HF.Formula m)} {f : Fin n → Fin m}, Force.extend f Γ Δ →
+      ∀ z w, Pf Δ (entry (f E) (f x) z) 0 → Pf Δ (entry (f E) z (f y)) 0 →
+        Pf Δ (binary P w z) 0 → Pf Δ (entry (f E) (f u) w) 0 →
+          Pf Δ (entry (f E) w (f v)) 0 → Pf Δ (rename f p) h) :
+    Pf Γ p (h+1020) := by
+  apply pad (openStep (p:=p) xy (h:=h+924) sz ?_) (by omega)
+  intro m Δ f e z xz zy
+  have dom : Pf Δ (image (f E) (f x)) 12 :=
+    Deriv.exI (p:=entry (f E).succ (f x).succ 0) z xz (of_decide_eq_true rfl)
+  have ux₁ := carry e ux
+  rw [renBinary] at ux₁
+  apply pad (openImage ((s.map e).close dom ux₁) (h:=h+876) (p:=rename f p)
+    (by rw [depth_rename]; exact sz) ?_) (by omega)
+  intro r Ω g i w uw
+  let j := Force.comp e i
+  have a : Pf Ω (entry (g (f E)) (g (f x)) (g z)) 0 := carry i xz
+  have b : Pf Ω (entry (g (f E)) (g z) (g (f y))) 0 := carry i zy
+  have q := s.map j
+  have send := applyTwo (s.sm.trans (by decide)) q.send uw a
+  have first := send.left (capGap (by
+    have := s.sm
+    simp only [depth_and,depth,binary,depth_rename]; omega))
+  have ux₂ := carry i ux₁
+  have vy₂ := carry j vy
+  rw [renBinary] at ux₂ vy₂
+  let A := binary P w (g z)
+  let B := entry (g (f E)) w (g (f v))
+  have pa : Pf Ω A 125 := ap first ux₂
+  let e' := Force.addContext Ω A
+  have pb : Pf (A :: Ω) B 750 := (q.map e').arrowShort (Order.extra A b)
+    (get (.head _)) (Order.extra A vy₂)
+  let j' := Force.comp j (Force.comp e' (Force.addContext (A :: Ω) B))
+  have r := body j' (g z) w (Order.extra B (Order.extra A a))
+    (Order.extra B (Order.extra A b)) (get (.tail _ (.head _)))
+    (Order.extra B (Order.extra A uw)) (get (.head _))
+  rw [Line.rename_comp]
+  exact pad ((r.inlineProof pb).inlineProof pa) (by omega)
+
+theorem FunctionAt.doubleRanks (s : FunctionAt Γ E P)
+    (totalAt : Pf Γ (total E R) 0) (back : Pf Γ (covered E R) 0)
+    (memLaw : Pf Γ (registered E (.move (.mem 0 1 : HF.Formula 2))) 0)
+    (wr : Pf Γ (entry E W R) 0) (xy : Pf Γ (twoStep E x y) 0)
+    (yr : Pf Γ (.mem y R) 0)
+    (ux : Pf Γ (binary P u x) 0) (vy : Pf Γ (binary P v y) 0) :
+    Pf Γ (twoStep E u v) 1200 ∧ Pf Γ (.mem u W) 1500 ∧ Pf Γ (.mem v R) 800 := by
+  have j : Pf Γ (twoStep E u v) 1200 := by
+    apply pad (s.openMiddle xy ux vy (h:=36) (p:=twoStep E u v) (of_decide_eq_true rfl) ?_)
+      (by decide)
+    intro m Δ f i z w xz zy wz uw wv
+    exact introStep uw wv
+  have source : Pf Γ (image E y) 3 :=
+    ap (u:=.mem y R) (v:=image E y)
+      ((totalAt.allE y).enlarge (of_decide_eq_true rfl) le_rfl) yr
+  have dest := s.close source vy
+  have vr : Pf Γ (.mem v R) 800 := pad (ap (u:=image E v) (v:=.mem v R)
+    ((back.allE v).enlarge (of_decide_eq_true rfl) le_rfl) dest) (by decide)
+  have inside : Pf (twoStep E u v :: Γ) (.mem u W) 240 :=
+    stepInW (E:=E) (R:=R) (y:=v) (Order.extra _ memLaw) (get (.head _))
+      (Order.extra _ wr) (Order.extra _ back)
+  exact ⟨j,pad (inside.inlineProof j) (by decide),vr⟩
 
 end Q5Bounds.Frontend.SetProof.GraphCollect.Assemble.Gap
 end

@@ -30,7 +30,8 @@ open Measure (down cut low first next)
 open Measure.Seed (defines hit reflects enumerates regression transferRegression fiber slice)
 open Measure.Seed.Support (test)
 open Measure.Seed.Support.Pick (Selections assign afterHeight ordinals ordinalCuts)
-open Superhuge (domain uncountableCardinal subset bijective)
+open Superhuge (uncountableCardinal subset bijective)
+open Two (domain)
 open Q5Bounds.Theory (transitiveFormula)
 
 /-- Until the two selections, use the old listing in the vacant slots. -/
@@ -106,42 +107,12 @@ end Frame
 /-! The enumerating bijection also witnesses the order type when it preserves
 and reflects membership. Its coverage provides half the regression test. -/
 open Measure (Pr take)
-open Superhuge (both orderType)
+open Superhuge (both)
 variable {p : Fin n} {w : Force.Site n}
 
 def preserves (j : Fin n) : HF.Formula n :=
   .all (.all (.all (.all (.imp (entry j.succ.succ.succ.succ 3 1)
     (.imp (entry j.succ.succ.succ.succ 2 0) (both (.mem 3 2) (.mem 1 0)))))))
-
-private def tests : List (HF.Formula 3) := [bijective 0 1 2,preserves 0]
-
-private theorem iso : Pr tests (rename (two 2 1) (orderType 0 1)) 36 := by
-  have bij : Pr tests (bijective 0 1 2) 0 := take List.mem_cons_self
-  have ord : Pr tests (preserves 0) 0 := take (.tail _ List.mem_cons_self)
-  exact Deriv.exI 0 (bij.andI ord (by decide +kernel)) (by decide +kernel)
-
-private theorem small : ∀ q ∈ tests, depth q ≤ 2^220 := by
-  simp only [tests,List.forall_mem_cons,List.not_mem_nil,IsEmpty.forall_iff,implies_true,and_true]
-  decide +kernel
-
-theorem orderTypeAt (laws : Force.Laws Γ w) (vp : Pf Γ (Force.valid w p) T)
-    (names : ∀ i, Pf Γ (named w (ρ i)) T)
-    (live : Pf Γ (named w j) T)
-    (bij : Pf Γ (tr w p (three j (ρ 2) (ρ 6)) (bijective 0 1 2)) (320*T))
-    (ord : Pf Γ (tr w p (fun _ => j) (preserves (0 : Fin 1))) (320*T)) :
-    Pf Γ (tr w p (two (ρ 6) (ρ 2)) (orderType 0 1)) (320*T+720) := by
-  let σ := three j (ρ 2) (ρ 6)
-  have r : Bundle.Ready Γ w p σ tests (320*T) := by
-    refine ⟨⟨fun q h => ?_⟩,vp,Fin.cases live (Fin.cases (names 2) (fun _ => names 6))⟩
-    rcases List.mem_cons.mp h with rfl | h
-    · exact bij
-    obtain rfl := List.mem_singleton.mp h
-    rw [show preserves (0 : Fin 3) = rename (fun _ => 0) (preserves (0 : Fin 1)) from rfl,
-      Force.trRename]
-    exact ord
-  have ans := r.force iso le_rfl small laws (by decide)
-  rw [Force.trRename,SetArithmetic.two_map] at ans
-  exact ans
 
 theorem graphRegression (laws : Force.Laws Γ w) (vp : Pf Γ (Force.valid w p) T)
     (names : ∀ i, Pf Γ (named w (ρ i)) T)

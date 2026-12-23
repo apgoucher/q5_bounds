@@ -57,6 +57,24 @@ private theorem cheap {n : Nat} {p : HF.Formula n} (v : Fin n → Raw F)
   (Line.read_rank _ _).trans ((Nat.add_le_add_left (Nat.mul_le_mul_left 4 h) 18).trans
     (by decide))
 
+private theorem numD {n : Nat} (x : Fin n) :
+    depth (VonNeumannArithmetic.number x) = 19 := rfl
+
+private theorem refuteBind {a : Form (.raw :: F)} {b c : Form (.raw :: .raw :: F)}
+    {q : Form F} (ha : formulaRank a ≤ 2^255) (hb : formulaRank b ≤ 2^255)
+    (hc : formulaRank c ≤ 2^255) (hq : formulaRank q ≤ 28)
+    (body : Deduction (c :: Link.Accept.bind (Link.Accept.bind Γ a) b)
+      ((q.weakenFree Kind.raw).weakenFree Kind.raw) (2^256) d) :
+    Deduction (c :: Link.Accept.bind (Link.Accept.bind (q.neg :: Γ) a) b)
+      .falsum (2^256) (d+20) := by
+  apply refute _ _ _ _ _ _ body
+  · exact hc
+  · exact hb
+  · rw [rank_guard]; decide
+  · rw [formulaRank_weaken]; exact ha
+  · rw [formulaRank_weaken,rank_guard]; decide
+  · rw [formulaRank_weaken,formulaRank_weaken]; exact hq
+
 private theorem unroll (p : HF.Formula 1) (m : HF.Formula 3)
     (eq : p = numExists (numExists m)) (small : depth p ≤ 2^250)
     (i : Variable F Kind.num) (w : Fin 1 → Raw F)
@@ -66,18 +84,14 @@ private theorem unroll (p : HF.Formula 1) (m : HF.Formula 3)
   have r := cheap w small
   have s := ReturnCheck.guarded_rank i
   have cap : depth m ≤ 2^250 := by
-    simp only [numExists,depth_ex,depth_and] at small
+    simp only [numExists,depth_ex,depth_and,numD] at small
     omega
   apply conclude r s
   apply Link.Accept.eliminate w m (r.trans (by decide))
   rw [← liftGuarded,← liftGuarded] at h
-  apply refute _ _ _ _ _ _ h
-  · exact cheap _ cap
-  · exact cheap _ (by decide +kernel)
-  · rw [rank_guard]; decide
-  · rw [formulaRank_weaken]; exact cheap _ (by decide +kernel)
-  · rw [formulaRank_weaken,rank_guard]; decide
-  · rw [formulaRank_weaken,formulaRank_weaken]; exact s
+  refine refuteBind ?_ ?_ (cheap _ cap) s h
+  · exact cheap _ (by rw [numD]; decide)
+  · exact cheap _ (by rw [numD]; decide)
 
 def input : Fin 1 → Raw Env := fun _ => name z
 def opened := Link.Accept.two (returned Link.kept) input matrix

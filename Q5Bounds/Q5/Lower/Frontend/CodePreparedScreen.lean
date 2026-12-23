@@ -55,8 +55,12 @@ theorem first : depth (someNat (matrix MatrixEval.reject))+2048 ≤ 2^244 :=
   two (u:=matrix MatrixEval.reject)
     (Eq.mp (congrArg (fun x => depth x+2048 ≤ 2^244) (searchEq _)) search)
 
+private theorem unSomeDepth (u : HF.Formula 3)
+    (h : depth (someNat u)+2048 ≤ 2^244) : depth u+2048 ≤ 2^244 :=
+  (Nat.add_le_add_right (inner u) 2048).trans h
+
 theorem last : depth (matrix MatrixEval.reject)+2048 ≤ 2^244 :=
-  (Nat.add_le_add_right (inner (matrix MatrixEval.reject)) 2048).trans first
+  unSomeDepth (matrix MatrixEval.reject) first
 
 end RejectSize
 

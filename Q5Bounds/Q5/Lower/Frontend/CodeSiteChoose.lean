@@ -1,7 +1,8 @@
-import Q5Bounds.Q5.Lower.Frontend.CodeSiteChooseMix
+import Q5Bounds.Q5.Lower.Frontend.CodeSiteChooseCheck
+import Q5Bounds.Q5.Lower.Frontend.CodeJointLow
 import Q5Bounds.Q5.Lower.Frontend.CodeJointLookup
 
-/-! # Forcing site selection in the decoder's actual joint theory -/
+/-! The initial joint theory retains the input axioms and the projection law. -/
 noncomputable section
 namespace Q5Bounds.Frontend.SetProof.Prepared.Bearing.HeadSite.Five
 open Q5Bounds.Q5.Lower
@@ -18,17 +19,6 @@ open Q5Bounds.Theory (ordinalFormula)
 variable {n m d : Nat} {Γ : List (HF.Formula n)} {Δ : List (HF.Formula m)}
   {Ω : List (HF.Formula 1)} {f : Fin 19 → Fin n} {b x c L N : Fin n}
 
-open Source.Forcing.Realize
-
-theorem chooseFromMix {h : Nat} (law : closedAtInput domainLaw ∈ Ω)
-    (graph : closedAtInput Critical.graph ∈ Ω)
-    (mix : Pf (context (setupTheory Ω)) (telescope 19 2 mixes) h)
-    (height : h ≤ 2^253-3304) :
-    Pf (Line.acceptable :: setupTheory Ω) (chosen HeadSite.R) (2^253-2048) :=
-  Five.choose (k:=4) (u:=block) (d:=3) (q:=2) (N:=1) (z:=0)
-    (setupKept graph) (groundAt Ω) (allocate law mix height) blockPrice
-    (by unfold Pin.P; decide) (fun _ _ _ _ => remaining)
-
 open Search.Reflection Search.Reflection.Operation Search.Reflection.Operation.Forward
 open Search.Reflection.Operation.Forward.Joint
 
@@ -42,14 +32,12 @@ theorem keptInitial {u : HF.Formula 1} (i : u ∈ Ω) : u ∈ initial Ω := by
     .tail _ (.tail _ (.tail _ (.tail _ (.tail _ (List.mem_append_right _ (.tail _ a))))))
   exact collectionKept (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ k))))))
 
-/-- This is the exact choice field for `Lookup.Plan Ω`, with
-`HeadSite.R`. Both registrations descend from the original background. -/
-theorem chooseForLookup {h : Nat} (law : closedAtInput domainLaw ∈ Ω)
-    (graph : closedAtInput Critical.graph ∈ Ω)
-    (mix : Pf (context (Lookup.target Ω)) (telescope 19 2 mixes) h)
-    (height : h ≤ 2^253-3304) :
-    Pf (Line.acceptable :: Lookup.target Ω) (chosen HeadSite.R) (2^253-2048) :=
-  chooseFromMix (Ω:=initial Ω) (keptInitial law) (keptInitial graph) mix height
+private theorem lowTagLaw (Ω : List (HF.Formula 1)) :
+    closedAtInput LowTag.law ∈ initial Ω := by
+  have k : closedAtInput LowTag.law ∈ Search.Reflection.Operation.Forward.Joint.full
+      (Search.Reflection.Operation.Forward.Joint.augment (Lookup.baseList Ω)) :=
+    .tail _ (.tail _ (.tail _ (.tail _ (.tail _ (List.mem_append_right _ List.mem_cons_self)))))
+  exact collectionKept (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ k))))))
 
 end Q5Bounds.Frontend.SetProof.Prepared.Bearing.HeadSite.Five
 end

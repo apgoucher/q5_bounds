@@ -23,7 +23,7 @@ variable {n m d e : Nat} {Γ : List (HF.Formula n)} {Δ : List (HF.Formula m)}
 
 def closedAt (O : HF.Formula 5) (N U a b Y : Fin n) : HF.Formula n :=
   .all (.imp (.mem 0 N.succ)
-    (.imp (test O (four Y.succ U.succ a.succ b.succ) 0) (.mem 0 Y.succ)))
+    (.imp (Strong.test O (four Y.succ U.succ a.succ b.succ) 0) (.mem 0 Y.succ)))
 
 def belongs (O : HF.Formula 5) (N U a b i : Fin n) : HF.Formula n :=
   .all (.imp (.mem 0 U.succ)
@@ -42,13 +42,13 @@ theorem belongsMap (f : Fin n → Fin m) (O : HF.Formula 5) (N U a b i : Fin n) 
   rfl
 
 theorem familyAt (O : HF.Formula 5) (N U a b i : Fin n) :
-    test (family O) (four N U a b) i = belongs O N U a b i := by
-  rw [test,family,belongsMap]
+    Strong.test (family O) (four N U a b) i = belongs O N U a b i := by
+  rw [Strong.test,family,belongsMap]
   rfl
 
 theorem closedDepth (O : HF.Formula 5) (N U a b Y : Fin n) :
     depth (closedAt O N U a b Y) = depth O + 3 := by
-  simp only [closedAt,depth,test,depth_rename]
+  simp only [closedAt,depth,Strong.test,depth_rename]
   omega
 
 theorem belongsDepth (O : HF.Formula 5) (N U a b i : Fin n) :
@@ -57,15 +57,14 @@ theorem belongsDepth (O : HF.Formula 5) (N U a b i : Fin n) :
   omega
 
 theorem familyDepth (O : HF.Formula 5) : depth (family O) = depth O + 6 :=
-  belongsDepth .. 
+  belongsDepth ..
 
 def Monotone (Γ : List (HF.Formula n)) (O : HF.Formula 5) (U a b : Fin n) : Prop :=
   ∀ {m} {Δ : List (HF.Formula m)} {f : Fin n → Fin m}, Force.extend f Γ Δ →
-    ∀ X Y i, Pf Δ (subset X Y) 0 → Pf Δ (test O (four X (f U) (f a) (f b)) i) 0 →
-      Pf Δ (test O (four Y (f U) (f a) (f b)) i) (2^235)
+    ∀ X Y i, Pf Δ (subset X Y) 0 → Pf Δ (Strong.test O (four X (f U) (f a) (f b)) i) 0 →
+      Pf Δ (Strong.test O (four Y (f U) (f a) (f b)) i) (2^235)
 
 theorem Monotone.map (mono : Monotone Γ O U a b) (k : Force.extend f Γ Δ) :
     Monotone Δ O (f U) (f a) (f b) := fun g => mono (Force.comp k g)
 end Q5Bounds.Frontend.SetProof.Prepared.Comparison.Root.Proof.Scan.Least
 end
-

@@ -26,7 +26,7 @@ namespace Reading
 
 theorem grow {b d : Nat} (x : Reading Γ u v k h) (l : k ≤ b) (r : h ≤ d) :
     Reading Γ u v b d :=
-  ⟨x.left.trans l,x.right.trans l,pad x.read r,pad x.write r⟩
+  ⟨x.left.trans l,x.right.trans l,Force.pad x.read r,Force.pad x.write r⟩
 
 private theorem contra (x : Pf Γ (v.imp u) h) (y : Pf Γ (a.imp b) h)
     (p : depth u ≤ 2^240) (q : depth v ≤ 2^240) (r : depth a ≤ 2^240)
@@ -35,7 +35,7 @@ private theorem contra (x : Pf Γ (v.imp u) h) (y : Pf Γ (a.imp b) h)
   have i : ∀ z ∈ Γ, z ∈ Ξ := fun _ l => .tail _ (.tail _ l)
   have g : Pf Ξ (u.imp a) 0 := get (.tail _ List.mem_cons_self)
   have t : Pf Ξ v 0 := get List.mem_cons_self
-  have z := ap (y.weaken i) (ap g (ap (x.weaken i) t))
+  have z := Force.ap (y.weaken i) (Force.ap g (Force.ap (x.weaken i) t))
   apply z.impI.impI.enlarge
   · simp only [price,K,depth]; omega
   · omega
@@ -69,7 +69,7 @@ theorem guarded {P Q A B : HF.Formula (n+1)}
       rcases List.mem_cons.mp i with rfl|i
       · exact List.mem_cons_self
       exact .tail _ (.tail _ (.tail _ i)))
-    have t := ap w (ap b (get (d:=0) List.mem_cons_self))
+    have t := Force.ap w (Force.ap b (get (d:=0) List.mem_cons_self))
     apply t.impI.impI.allI.impI.enlarge
     · simp only [price,K,depth,H,sp,sq]; omega
     · omega
@@ -84,7 +84,7 @@ theorem guarded {P Q A B : HF.Formula (n+1)}
     have b : Pf Ξ (Q.imp (P.imp B)) 2 := by
       apply (t.fresh.weaken (Θ:=Ξ) (fun _ l => .tail _ l)).enlarge _ le_rfl
       simp only [price,K,depth,sp,sq]; omega
-    have t := ap (x.write.weaken j) (ap (ap b (room.weaken j)) (get (d:=0) List.mem_cons_self))
+    have t := Force.ap (x.write.weaken j) (Force.ap (Force.ap b (room.weaken j)) (get (d:=0) List.mem_cons_self))
     apply t.impI.allI.impI.enlarge
     · simp only [price,K,depth,H,sp,sq]; omega
     · omega
@@ -189,7 +189,7 @@ theorem readQuery (paid : 2 ≤ h) (a : HF.Formula r) (s : depth a ≤ 2^220+1) 
     have w := (g l).order p.succ 0 (Force.carryValid l hp) hp'
     have z := Reading.imp (k:=128+5*D+1) (h:=h+30*D+7) (w.grow (by omega) (by omega)) m k
     have v := Reading.guarded (P:=P) (Γ:=Γ) z
-      (pad ((g l).condition 0 hp') (by omega)) rfl rfl (by omega)
+      (Force.pad ((g l).condition 0 hp') (by omega)) rfl rfl (by omega)
     rw [query, tr, Restricted.translate]
     simp only [depth]
     exact v.grow (by unfold D; omega) (by unfold D; omega)
@@ -207,7 +207,7 @@ theorem readQuery (paid : 2 ≤ h) (a : HF.Formula r) (s : depth a ≤ 2^220+1) 
     rw [depth] at s
     have u := i (by omega) (Fin.cases 0 (Fin.succ ∘ σ)) g' hp' hs'
     have v := Reading.guarded (P:=P) (Γ:=Γ) u
-      (pad ((g l).name 0 (get List.mem_cons_self)) (by omega)) rfl rfl (by omega)
+      (Force.pad ((g l).name 0 (get List.mem_cons_self)) (by omega)) rfl rfl (by omega)
     rw [query, tr, Restricted.translate]
     simp only [depth]
     exact v.grow (by omega) (by omega)

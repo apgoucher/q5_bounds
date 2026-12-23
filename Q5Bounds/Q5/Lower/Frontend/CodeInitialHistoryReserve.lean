@@ -61,9 +61,10 @@ private theorem settled (s : Shared Φ) : Shared (provision extra Φ) := by
   exact Stored.grow (atRanks (GroundRules.atInput (charges extra) z hz))
 
 theorem provided (s : Shared Φ) (cost : ∀ p ∈ Φ, price p ≤ K)
-    (len : Φ.length ≤ 2^232) (a : Coverage.Enumeration (provision extra Φ)) :
+    (len : Φ.length ≤ 2^232) (stable : Stable Φ) (a : Coverage.Enumeration (provision extra Φ)) :
     DC.Exclusion := by
-  refine Coverage.ofEnumeration (settled (extra:=extra) s) ?_ ?_ a
+  refine Coverage.ofEnumeration (settled (extra:=extra) s) ?_ ?_
+    (Stable.append (Stable.closedMap (charges extra) _) stable) a
   · intro p hp
     rcases List.mem_append.mp hp with v | v
     · obtain ⟨z,_,rfl⟩ := List.mem_map.mp v

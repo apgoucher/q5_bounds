@@ -37,8 +37,9 @@ private theorem paidChecks (s : Shared Φ) : Shared (checked Φ) := by
   exact s.facts p hp
 
 theorem ofChecked (s : Shared Φ) (cost : ∀ p ∈ Φ, price p ≤ K)
-    (len : Φ.length ≤ 2^234) (a : Listing (checked Φ)) : DC.Exclusion := by
-  refine ofListing (paidChecks s) ?_ ?_ a
+    (len : Φ.length ≤ 2^234) (stable : Stable Φ) (a : Listing (checked Φ)) : DC.Exclusion := by
+  refine ofListing (paidChecks s) ?_ ?_
+    (Stable.consClosed _ stable) a
   · intro p hp
     rcases List.mem_cons.mp hp with rfl|hp
     · exact capGap (by rw [Order.closed,depth_rename]; decide +kernel)

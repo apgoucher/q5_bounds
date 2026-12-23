@@ -57,7 +57,7 @@ private theorem initialEntry (B : Tag.Supplied Γ G s Λ)
   have l := initialSum B.basis ni zero
   have r := initialSum B.basis ni zero'
   have out : Fits Γ (trackEntry (s 2) (s 4) σ σ i w z) 9000 := by
-    unfold trackEntry someIn
+    unfold trackEntry Least.someIn
     apply Fits.pad (d:=_)
     · apply Fits.some i
       simp only [Line.rename_and,Line.rename_ex,trackAtMap,rename]

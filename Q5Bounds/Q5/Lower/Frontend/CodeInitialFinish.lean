@@ -56,6 +56,11 @@ private theorem stageTogether
   have both := ord.andI second (capGap (by simp only [depth_and,depth]; omega))
   exact pad both (by decide)
 
+theorem ordersFit : depth Orders.both ≤ 750 := by
+  have b := Source.Forcing.Realize.Critical.stageTight
+  rw [Source.Forcing.Realize.dcStage,depth_and] at b
+  omega
+
 theorem Context.both (c : Context Γ E W R L Y κ l) (t : Tests Γ E)
     (r : Pf Γ (atIndex (Binary.law Orders.badF) R) 0) :
     Pf Γ (atIndex Orders.both κ) (2^241) := by
@@ -70,10 +75,10 @@ theorem Context.both (c : Context Γ E W R L Y κ l) (t : Tests Γ E)
       fun j _ hx => pad ((c.toCore.map j).fixed hx) (by decide),
       fun j _ hx => pad ((c.toCore.map j).levelFixed hx) (by decide)⟩
   have a := reg.limitStage ord ne lim
-  have b := allCases kl c.toCore.ranks.2.2 c.part.wr c.domain c.part.back (t.receipt 1) (t.receipt 2)
+  have b := allCases c.firstMove c.part.stairs c.domain c.part.back (t.receipt 1) (t.receipt 2)
     (t.receipt 3) (fun j _ h => (c.map j).casesIn h)
   have head := stageTogether ord lim b
-  have sz : depth Orders.both ≤ 1000 := by decide +kernel
+  have sz : depth Orders.both ≤ 1000 := ordersFit.trans (by decide)
   rw [atIndex,Orders.both,Line.rename_and]
   exact pad (head.andI a (capGap (by
     unfold atIndex

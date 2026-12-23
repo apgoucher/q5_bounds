@@ -34,7 +34,7 @@ theorem belowImage (down : Pf Γ (downward e) h) (im : Pf Γ (entry e H H') h)
     (g.atSlot H).atSlot H'
   have t : Hit Γ ((HF.Formula.mem x H).imp (image e x)) (max (h+4) h+3) :=
     (b.ap im).atSlot x
-  exact pad (t.ap m).pf (by omega)
+  exact Force.pad (t.ap m).pf (by omega)
 
 structure Tags (Γ : List (HF.Formula n)) (e H : Fin n) (h : Nat) : Prop where
   graph : Registry Γ e
@@ -68,7 +68,7 @@ theorem Tags.sends (b : Tags Γ e H h) (u : Clause.move P ∈ tests.clauses)
   intro m Δ f i x y z w x' y' z' w' d pay _ l j k a p
   exact sendFour (b.graph.map i) u s (b.paid.trans pay) l j k a p
 
-theorem Sends.step (t : Sends Γ e H (branch P Q) h k) (b : Tags Γ e H h)
+theorem Sends.step (t : Sends Γ e H (Source.Forcing.Realize.branch P Q) h k) (b : Tags Γ e H h)
     (s : depth P ≤ 470) (r : depth Q ≤ 470) (j : Bool) :
     Sends Γ e H (if j then Q else P) h (k+2^16) := by
   intro m Δ f scope x y z w x' y' z' w' d pay mx xx yy zz ww p
@@ -82,15 +82,15 @@ theorem Sends.step (t : Sends Γ e H (branch P Q) h k) (b : Tags Γ e H h)
   have oo : Pf Λ O 0 := get List.mem_cons_self
   have mo : Pf Λ (.mem 0 (f H).succ) (d+33) :=
     ((tag.box.map u).grow pay).pair (x:=i.succ) (y:=x.succ)
-      (pad (carry u mi) pay) (carry u mx) (pad oo (by decide))
-  have src : Pf Λ (payload (branch P Q) 0 y.succ z.succ w.succ) (d+88) := by
+      (Force.pad (carry u mi) pay) (carry u mx) (Force.pad oo (by decide))
+  have src : Pf Λ (payload (Source.Forcing.Realize.branch P Q) 0 y.succ z.succ w.succ) (d+88) := by
     have q := carry u p
     rw [renPayload] at q
     have l : Pf Λ (flag i.succ j) h := by cases j <;> exact carry u li
-    exact pack s r j (pad l pay) (pad oo (by omega)) q
+    exact pack s r j (Force.pad l pay) (Force.pad oo (by omega)) q
   have a : Pf Λ (image (f e).succ 0) (d+41) :=
-    belowImage (H:=(f H).succ) (H':=D.succ) (h:=d+33) (pad (carry u tag.down) (by omega))
-      (pad (carry u im) (by omega)) mo
+    belowImage (H:=(f H).succ) (H':=D.succ) (h:=d+33) (Force.pad (carry u tag.down) (by omega))
+      (Force.pad (carry u im) (by omega)) mo
   let A := entry (f e).succ.succ 1 0
   let Ξ := A :: Λ.map (rename Fin.succ)
   have v := added A Λ
@@ -98,15 +98,15 @@ theorem Sends.step (t : Sends Γ e H (branch P Q) h k) (b : Tags Γ e H h)
   have no : Pf Ξ A 0 := get List.mem_cons_self
   have po : Pf Ξ (ordered i'.succ.succ x'.succ.succ 0) (d+98) :=
     sendThree (tag.graph.map uv) pay' (x:=i.succ.succ) (y:=x.succ.succ) (z:=1)
-      (pad (carry uv ii) pay) (carry uv xx) (pad no (by omega)) (pad (carry v oo) (by omega))
-  have dst : Pf Ξ (payload (branch P Q) 0 y'.succ.succ z'.succ.succ w'.succ.succ)
+      (Force.pad (carry uv ii) pay) (carry uv xx) (Force.pad no (by omega)) (Force.pad (carry v oo) (by omega))
+  have dst : Pf Ξ (payload (Source.Forcing.Realize.branch P Q) 0 y'.succ.succ z'.succ.succ w'.succ.succ)
       (d+88+k) := by
     have sr := carry v src
     rw [renPayload] at sr
     exact t (Force.comp scope uv) (x:=1) (y:=y.succ.succ) (z:=z.succ.succ)
-      (w:=w.succ.succ) (by omega) (pad (carry v mo) (by omega)) (pad no (by omega))
-      (pad (carry uv yy) (by omega)) (pad (carry uv zz) (by omega))
-      (pad (carry uv ww) (by omega)) sr
+      (w:=w.succ.succ) (by omega) (Force.pad (carry v mo) (by omega)) (Force.pad no (by omega))
+      (Force.pad (carry uv yy) (by omega)) (Force.pad (carry uv zz) (by omega))
+      (Force.pad (carry uv ww) (by omega)) sr
   have lf : Pf Ξ (flag i'.succ.succ j) h := by cases j <;> exact carry uv li'
   let S := if j then Q else P
   have sd : depth S ≤ 470 := by unfold S; split <;> assumption
@@ -115,11 +115,11 @@ theorem Sends.step (t : Sends Γ e H (branch P Q) h k) (b : Tags Γ e H h)
   have child : Pf Ξ (rename Fin.succ (rename Fin.succ G)) (d+98+k+8288) := by
     unfold G
     rw [renPayload,renPayload]
-    exact unpack s r j (tag.box.eqs.map uv) (pad lf (by omega))
-      (pad po (by omega)) (pad dst (by omega))
+    exact unpack s r j (tag.box.eqs.map uv) (Force.pad lf (by omega))
+      (Force.pad po (by omega)) (Force.pad dst (by omega))
   have c := a.exE (q:=rename Fin.succ G) child (of_decide_eq_true rfl)
     (by simp only [price,K,depth_rename]; omega)
-  exact pad ((Order.makePairs tag.pair i x).exE (q:=G) c (of_decide_eq_true rfl)
+  exact Force.pad ((Order.makePairs tag.pair i x).exE (q:=G) c (of_decide_eq_true rfl)
     (by unfold price K; omega)) (by omega)
 
 end Q5Bounds.Frontend.SetProof.Measure.Pinned.Signed

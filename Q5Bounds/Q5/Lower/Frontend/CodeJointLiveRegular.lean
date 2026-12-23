@@ -39,7 +39,7 @@ def common (α β b : Fin n) :=
 
 theorem requestOf (a : CheckRank.Frame Γ b M) (lt : Pf Γ (.mem κ b) 24) :
     Hit Γ (request κ b) 99 := by
-  have r := Hit.mk a.reg (small (regDepth ..))
+  have r := Hit.mk a.reg (Order.Compose.small (regDepth ..))
   rw [regularF,GraphKit.Orders.regular,Line.rename_and] at r
   have p := r.right.right.right.atSlot κ
   simp only [rename,Line.rename_ex,Line.rename_and,Line.rename_comp,SetArithmetic.two_map,

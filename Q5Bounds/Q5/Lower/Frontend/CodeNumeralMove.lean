@@ -57,7 +57,7 @@ private theorem quotientStep (x : Variable F Kind.raw) (y z : Raw F)
   rw [Line.read_ambient] at h ⊢
   change Deduction Γ (((guard top).imp (both (a.imp b) (b.imp a))).forallFreeTop Kind.raw) _ _ at h
   change Deduction Γ (((guard top).imp (both (a.imp c) (c.imp a))).forallFreeTop Kind.raw) _ _
-  have i := opened (D:=(guard top).imp (both (a.imp b) (b.imp a))) h
+  have i := Source.Forcing.Realize.Critical.Local.Owner.opened (D:=(guard top).imp (both (a.imp b) (b.imp a))) h
   have j : Deduction Δ (both (a.imp b) (b.imp a)) 16000 8200 := by
     apply ((i.weaken (guard top)).mp (.hyp .here)).enlarge
     · simp only [both,formulaRank,gr]; omega

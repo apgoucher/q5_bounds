@@ -44,8 +44,8 @@ open Atoms.EqLogic (carryActive)
 open private lower from Q5Bounds.Q5.Lower.Frontend.CodeSiteRankDown
 variable {o : Fin n}
 
-private def test : HF.Formula 4 := andF (.mem 0 2) (.mem 1 0)
-private def reject : HF.Formula 3 := .all (.imp (.mem 0 3) (N test))
+private def testUnion : HF.Formula 4 := andF (.mem 0 2) (.mem 1 0)
+private def reject : HF.Formula 3 := .all (.imp (.mem 0 3) (N testUnion))
 
 private theorem Denial.curry (σ : Fin 4 → Fin n)
     (h : Denial Γ w r t (σ 1) (σ 2) u z d) :
@@ -63,7 +63,7 @@ private theorem Denial.curry (σ : Fin 4 → Fin n)
 
 private theorem Denial.refute (σ : Fin 4 → Fin n)
     (h : Denial Γ w r t (σ 1) (σ 2) u z d)
-    (src : Pf Γ (tr w t σ test) 512) :
+    (src : Pf Γ (tr w t σ testUnion) 512) :
     Pf Γ .bot (max d Decide.H + 1610) := by
   have l := Force.self h.data.order (pad h.vt (by decide))
   exact pad (Force.mp (σ:=σ) (a:=.imp (.mem 0 2) (N (.mem 1 0))) (b:=.bot)
@@ -78,7 +78,7 @@ private theorem Denial.refuter (σ : Fin 3 → Fin n)
   refine belowI (d:=max d Decide.H + 1684) (by decide) ?_
   intro k Ξ g j s vs st _
   have hs := h.next (comp i j) s vs st
-  refine belowI (a:=test) (b:=.bot) (d:=max d Decide.H + 1674) (by decide) ?_
+  refine belowI (a:=testUnion) (b:=.bot) (d:=max d Decide.H + 1674) (by decide) ?_
   intro l Θ k' j' q vq qs src
   let ρ : Fin 4 → Fin l := k' ∘ g ∘ Fin.cases v (f ∘ σ)
   have a : Denial Θ (((w.map f).map g).map k') (k' (g (f r))) q (ρ 1) (ρ 2)

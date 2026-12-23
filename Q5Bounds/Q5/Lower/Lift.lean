@@ -1,8 +1,27 @@
 import Q5Bounds.Q5.Lower.AtlasConstants
-import Q5Bounds.Q5.Lower.LiftBase
 
 namespace Q5Bounds.Q5.Lower
 open FiniteTable
+
+/-- Small table entries used to calculate the two actors. -/
+structure LiftRows (A : BinaryFamily) (m : Nat) : Prop where
+  large : 9 ≤ m
+  j0 : act A m 1 0 = 1
+  j1 : act A m 1 1 = 2
+  j2 : act A m 1 2 = 4
+  a30 : act A m 3 0 = 2
+  a31 : act A m 3 1 = 3
+  a32 : act A m 3 2 = 4
+  a83 : act A m 8 3 = 4
+  k0 : act A m 11 0 = 2
+  k1 : act A m 11 1 = 4
+  k2 : act A m 11 2 = act A m 7 2
+  a130 : act A m 13 0 = 1
+  a132 : 5 < act A m 13 2
+  a134 : act A m 13 4 = act A m 7 2
+  a151 : act A m 15 1 = 5
+  lower : 9 ≤ act A m 7 2
+  mu_lt : act A m 7 2 < act A m 11 4
 
 theorem liftRows {A : BinaryFamily} {m : Nat} (hm : PeriodAtLeast32 (A m)) :
     LiftRows A m := by
@@ -28,15 +47,6 @@ theorem liftRows {A : BinaryFamily} {m : Nat} (hm : PeriodAtLeast32 (A m)) :
     rw [← eq, application_at A m 12 1 a122 j2, a124]
   exact ⟨h9, j0, j1, j2, a30, a31, a32, a83, R.k0, R.k1, R.k2, a130,
     Nat.lt_of_lt_of_le (by decide : 5 < 9) a132, a134, a151, R.mu_lower, R.mu_lt_five⟩
-
-/-- The entire grid is moved by one action. In particular the actor
-agreeing on the low rows is independent of the number of those rows. -/
-theorem liftGrid {A : BinaryFamily} {m n s H : Nat} {t : Nat → Nat}
-    (hm : PeriodAtLeast32 (A m)) (precision : LiftPrecision A m)
-    (h0 : act A m H 0 = 0) (hlive : act A m H (act A m 9 3) < m)
-    (grid : Grid A m n t) (start : t 0 = 0) (brk : t s = act A m H 1)
-    (last : t n = act A m H 2) (hs : s ≤ n) : LiftData A m n s :=
-  (liftRows hm).liftGridOfRows precision h0 hlive grid start brk last hs
 
 end Q5Bounds.Q5.Lower
 

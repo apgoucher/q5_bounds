@@ -23,7 +23,7 @@ private theorem replaceOutput (sz : depth O ≤ 2^243) (t : Pf Γ (law O N X σ)
     (left : Pf Γ (subset H X) 200) (right : Pf Γ (subset X H) 128) :
     Pf Γ (law O N H σ) 1000 := by
   let A := HF.Formula.mem 0 H.succ
-  let B := part O N.succ (Fin.succ ∘ σ) 0
+  let B := Strong.part O N.succ (Fin.succ ∘ σ) 0
   have h := t.subst Fin.succ
   rw [Strong.renameLaw] at h
   have dirs := rowAt (sz.trans (by decide)) h 0
@@ -71,11 +71,11 @@ theorem Fixed.map (t : Fixed Γ O N U a b H) (k : Force.extend f Γ Δ) :
   exact ⟨t.small, carry k t.live, r, s⟩
 
 theorem Fixed.into (t : Fixed Γ O N U a b H) (ni : Pf Γ (.mem i N) d)
-    (h : Pf Γ (test O (four H U a b) i) e) : Pf Γ (.mem i H) (max d e+64) :=
+    (h : Pf Γ (Strong.test O (four H U a b) i) e) : Pf Γ (.mem i H) (max d e+64) :=
   writeAt (t.small.trans (by decide)) t.equation ni h
 
 theorem Fixed.out (t : Fixed Γ O N U a b H) (h : Pf Γ (.mem i H) 0) :
-    Pf Γ (.mem i N) 51 ∧ Pf Γ (test O (four H U a b) i) 51 :=
+    Pf Γ (.mem i N) 51 ∧ Pf Γ (Strong.test O (four H U a b) i) 51 :=
   readAt (t.small.trans (by decide)) t.equation h
 
 theorem Fixed.below (t : Fixed Γ O N U a b H) (ly : Pf Γ (.mem Y U) 0)
@@ -83,4 +83,3 @@ theorem Fixed.below (t : Fixed Γ O N U a b H) (ly : Pf Γ (.mem Y U) 0)
   least t.small t.intersection ly cl
 end Q5Bounds.Frontend.SetProof.Prepared.Comparison.Root.Proof.Scan.Least
 end
-

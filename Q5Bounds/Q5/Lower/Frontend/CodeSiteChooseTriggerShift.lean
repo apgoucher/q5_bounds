@@ -1,4 +1,5 @@
-import Q5Bounds.Q5.Lower.Frontend.CodeSiteChooseSecond
+import Q5Bounds.Q5.Lower.Frontend.CodeSiteChooseOriginJoint
+import Q5Bounds.Q5.Lower.Frontend.CodeSiteChooseSupported
 import Q5Bounds.Q5.Lower.Frontend.CodeSiteChooseTriggerCut
 import Q5Bounds.Q5.Lower.Frontend.CodeSiteChooseSelector
 
@@ -9,31 +10,25 @@ namespace Q5Bounds.Frontend.SetProof.Prepared.Bearing.HeadSite.Five.Mixing
 open Q5Bounds.Q5.Lower
 open LaverWA0 VonNeumannArithmetic
 open CodeInduction CodeInduction.ForcedFinish
-open SetArithmetic (rename two three)
+open SetArithmetic (rename)
 open GraphKit
 open Force (Pf get carry pad ap)
-open private Line.rename_comp Line.rename_and Line.rename_ex Line.rename_number
-  from Q5Bounds.Q5.Lower.Frontend.CodeLineTheory
+open private Line.rename_comp from Q5Bounds.Q5.Lower.Frontend.CodeLineTheory
 open Q5Bounds.Frontend.SetProof.Order
 open Order.Compose
-open Q5Bounds.Theory (ordinalFormula)
 variable {n m d : Nat} {Γ : List (HF.Formula n)} {Δ : List (HF.Formula m)}
   {Ω : List (HF.Formula 1)} {f : Fin 19 → Fin n} {b x c L N : Fin n}
 
-open Q5Bounds.Choice.SetForcing.Term (rowF hasF unionF)
 open Q5Bounds.Choice.SetForcing.Certificate (tripleF)
-open GraphKit.Orders (stepF dep_fire inLevelF cutF dep_cut)
+open GraphKit.Orders (stepF inLevelF cutF dep_cut)
 open Q5Bounds.Frontend.SetProof.Decide
 open Atoms.Equation (Unions)
-open private Q5Bounds.Choice.SetForcing.Term.fireF from Q5Bounds.Choice.TermTest
-local notation "fires" => Q5Bounds.Choice.SetForcing.Term.fireF
 variable {M V H B D η e w τ i p y a δ T g t ρ U C : Fin n} {Q : HF.Formula n}
 
-open GraphKit.Orders (coordinateF dep_coord dep_in regularF dep_step dep_con)
+open GraphKit.Orders (regularF dep_step)
 open PinBuild
 variable {s r j u h X q z Y W : Fin n}
-open private Five.inRank Five.fixedLow Five.gaps from Q5Bounds.Q5.Lower.Frontend.CodeSiteChooseRight
-open private Five.currentPair from Q5Bounds.Q5.Lower.Frontend.CodeSiteChooseMono
+open private Five.fixedLow from Q5Bounds.Q5.Lower.Frontend.CodeSiteChooseRight
 
 /-- The trigger uses only the input theory. It works both with the five
 retained pairs and at a local cutoff inside the expanded head context. -/
@@ -65,9 +60,6 @@ theorem TriggerInputs.union (scope : TriggerInputs Ω Γ o) : Unions Γ := by
   rw [closedAtInput,Line.rename_comp, show (fun _ : Fin 1 => o) ∘ Fin.elim0 =
     Fin.elim0 from funext fun i => i.elim0] at h
   exact h
-
-theorem unionsAt (scope : Force.extend f (context (setupTheory Ω)) Γ) : Unions Γ :=
-  (TriggerInputs.fromScope scope).union
 
 /-- A trigger only reads the pair and union laws and an order proof.
 The latter may be checked over a smaller list of sentences at the
@@ -130,26 +122,6 @@ theorem nextStepAt (scope : TriggerInputs Ω Γ o)
     (k : Pf Γ (stepF g τ a p) (2^158)) :
     Pf Γ (stepF g τ r p) (2^225+5) :=
   nextStepOf (TriggerInputs.basis scope) Z l k
-
-theorem stepSelectorAt (scope : TriggerInputs Ω Γ o)
-    (Z : Stage Γ g ρ U) (K : Stage Γ g τ T) (lt : Pf Γ (.mem τ ρ) 0)
-    (sel : Pf Γ (stepF g ρ t p) 0) (test : Pf Γ (Order.Compose.test g t τ r) 0)
-    (np : Pf Γ (inLevelF p τ) (2^100+1024)) (rp : Hit Γ (raw p) 203) :
-    Pf Γ (stepF g τ r p) (2^225+53) :=
-  stepSelectorOf (TriggerInputs.basis scope) Z K lt sel test np rp
-
-theorem nextStep (scope : Force.extend f (context (setupTheory Ω)) Γ)
-    (Z : Stage Γ g τ T) (l : Pf Γ (stepF g τ r a) 64)
-    (k : Pf Γ (stepF g τ a p) (2^158)) :
-    Pf Γ (stepF g τ r p) (2^225+5) :=
-  nextStepAt (TriggerInputs.fromScope scope) Z l k
-
-theorem stepSelector (scope : Force.extend f (context (setupTheory Ω)) Γ)
-    (Z : Stage Γ g ρ U) (K : Stage Γ g τ T) (lt : Pf Γ (.mem τ ρ) 0)
-    (sel : Pf Γ (stepF g ρ t p) 0) (test : Pf Γ (Order.Compose.test g t τ r) 0)
-    (np : Pf Γ (inLevelF p τ) (2^100+1024)) (rp : Hit Γ (raw p) 203) :
-    Pf Γ (stepF g τ r p) (2^225+53) :=
-  stepSelectorAt (TriggerInputs.fromScope scope) Z K lt sel test np rp
 
 end Q5Bounds.Frontend.SetProof.Prepared.Bearing.HeadSite.Five.Mixing
 end

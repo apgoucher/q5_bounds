@@ -37,7 +37,7 @@ private theorem atOne {ρ : Fin m → Fin n} {v : Fin (m+1)} {A : HF.Formula (m+
     Pf Γ (rename (Fin.cases p ρ) A) (h+3) := by
   have g := t.specialise p (by unfold price K; omega)
   rw [rename] at g
-  exact pad (ap g vp) (by omega)
+  exact Force.pad (Force.ap g vp) (by omega)
 
 private theorem atSpec {φ : HF.Formula 5} {x y : Fin n} (s : depth φ ≤ 86)
     (t : Pf Γ (spec φ E X) h) (pay : T+709 ≤ h)
@@ -67,7 +67,7 @@ private theorem tableRead {φ : HF.Formula 5} {x y : Fin n} (s : depth φ ≤ 86
     simp only [price,K,Superhuge.both,depth_and,depth,c]; omega
   have l := compose (a.trans (by decide)) (abs.right.trans (by decide)) (z.right m) abs.read
   have r := compose (abs.right.trans (by decide)) (a.trans (by decide)) abs.write (z.left m)
-  exact ⟨a.trans (by decide),abs.right,pad l (by omega),pad r (by omega)⟩
+  exact ⟨a.trans (by decide),abs.right,Force.pad l (by omega),Force.pad r (by omega)⟩
 
 /-- The two tables need only absolute lookup, with no forcing relation
 in the absoluteness hypotheses. -/
@@ -90,7 +90,7 @@ theorem fromTables (pay : T+709 ≤ h)
   have b := carry j mem
   rw [renameSpec] at e b
   have w := look j
-  refine ⟨fun p l => pad (w.condition p l) (by omega), fun x l => pad (w.name x l) (by omega),
+  refine ⟨fun p l => Force.pad (w.condition p l) (by omega), fun x l => Force.pad (w.name x l) (by omega),
     fun p q l r => (w.order p q l r).grow le_rfl (by omega), ?_, ?_⟩
   · intro p x y vp vx vy
     have s : depth atomic.equal ≤ 86 := by

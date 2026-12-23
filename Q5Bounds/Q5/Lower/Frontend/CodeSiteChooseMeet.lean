@@ -1,7 +1,7 @@
 import Q5Bounds.Q5.Lower.Frontend.CodeSiteChooseMeetCut
 import Q5Bounds.Q5.Lower.Frontend.CodeSiteChooseMeetLink
 
-/-! Both mixes can use the same proof that an active pair admits
+/-! Each mix uses the same proof that an active pair admits
 a common selector and a common upper image. -/
 noncomputable section
 namespace Q5Bounds.Frontend.SetProof.Prepared.Bearing.HeadSite.Five.Mixing

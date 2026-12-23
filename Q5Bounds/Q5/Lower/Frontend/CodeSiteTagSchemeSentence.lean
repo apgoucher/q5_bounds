@@ -39,8 +39,7 @@ open MatrixEval (E)
 open MatrixEval.Coding (pair)
 variable {goal : MatrixEval.P} {o : Nat} {Θ : List (HF.Formula o)} {g : Fin n → Fin o}
 
-open private DecoderArithmetic.Unpair.beforeStart DecoderArithmetic.Unpair.beforeStep from
-  Q5Bounds.Q5.Lower.Frontend.CodeDecoderNextOrder
+open private DecoderArithmetic.Unpair.beforeStart DecoderArithmetic.Unpair.beforeStep from Q5Bounds.Q5.Lower.Frontend.CodeDecoderNextOrder
 
 private theorem zeroSmall (A : Base Γ)
     (nx : AddSeed.Pf Γ (number x) 512) (nr : AddSeed.Pf Γ (number r) 0)

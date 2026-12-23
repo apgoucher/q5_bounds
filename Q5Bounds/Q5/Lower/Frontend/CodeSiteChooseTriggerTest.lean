@@ -1,46 +1,33 @@
 import Q5Bounds.Q5.Lower.Frontend.CodeSiteChooseTriggerBase
 import Q5Bounds.Q5.Lower.Frontend.CodeSiteChooseTriggerPrompt
 
-/-! # Both forms of the trigger, using one comparison theorem
-
-At the full height take both own cuts. At a proper coordinate use the
-actual cut in the test and produce the image cut as a witness. -/
+/-! Send a firing to a common test at a proper coordinate. -/
 noncomputable section
 namespace Q5Bounds.Frontend.SetProof.Prepared.Bearing.HeadSite.Five.Mixing
 open Q5Bounds.Q5.Lower
 open LaverWA0 VonNeumannArithmetic
 open CodeInduction CodeInduction.ForcedFinish
-open SetArithmetic (rename two three)
+open SetArithmetic (rename)
 open GraphKit
 open Force (Pf get carry pad ap)
-open private Line.rename_comp Line.rename_and Line.rename_ex Line.rename_number
-  from Q5Bounds.Q5.Lower.Frontend.CodeLineTheory
+open private Line.rename_comp Line.rename_ex from Q5Bounds.Q5.Lower.Frontend.CodeLineTheory
 open Q5Bounds.Frontend.SetProof.Order
 open Order.Compose
 open Q5Bounds.Theory (ordinalFormula)
 variable {n m d : Nat} {Γ : List (HF.Formula n)} {Δ : List (HF.Formula m)}
   {Ω : List (HF.Formula 1)} {f : Fin 19 → Fin n} {b x c L N : Fin n}
 
-open Q5Bounds.Choice.SetForcing.Term (rowF hasF unionF)
 open Q5Bounds.Choice.SetForcing.Certificate (tripleF)
-open GraphKit.Orders (stepF dep_fire inLevelF cutF dep_cut)
+open GraphKit.Orders (stepF inLevelF cutF dep_cut)
 open Q5Bounds.Frontend.SetProof.Decide
-open Atoms.Equation (Unions)
-open private Q5Bounds.Choice.SetForcing.Term.fireF from Q5Bounds.Choice.TermTest
-local notation "fires" => Q5Bounds.Choice.SetForcing.Term.fireF
 variable {M V H B D η e w τ i p y a δ T g t ρ U C : Fin n} {Q : HF.Formula n}
 
-open GraphKit.Orders (coordinateF dep_coord dep_in regularF dep_step dep_con)
+open GraphKit.Orders (coordinateF regularF)
 open PinBuild
 variable {s r j u h X q z Y W : Fin n}
-open private Five.inRank Five.fixedLow Five.gaps from Q5Bounds.Q5.Lower.Frontend.CodeSiteChooseRight
-open private Five.currentPair from Q5Bounds.Q5.Lower.Frontend.CodeSiteChooseMono
-
-open Q5Bounds.Choice.SetForcing.Term (consistentF)
-open GraphKit.Orders (limitStage)
+open private Five.inRank from Q5Bounds.Q5.Lower.Frontend.CodeSiteChooseRight
 
 open private introduceTest from Q5Bounds.Q5.Lower.Frontend.CodeComposeTrigger
-open private Decide.NameChild.existsLevel from Q5Bounds.Q5.Lower.Frontend.CodeNameChildLevel
 
 attribute [local irreducible] stepF regularF cutF inLevelF ordinalFormula
 private theorem Prompt.inTest (z : Prompt Γ g s B D η δ X V M H e p y b)
@@ -107,49 +94,6 @@ theorem Prompt.trigger (z : Prompt Γ g s B D η δ X V M H e p y b)
     ((depth_rename ..).le.trans (Order.Compose.small (depthTest ..)))
   rw [Line.rename_comp,renTest]
   exact done u
-
-attribute [local irreducible] coordinateF Order.Compose.test entry
-theorem First.trigger (z : First Γ f g X U V h u)
-    (scope : Force.extend f (context (setupTheory Ω)) Γ)
-    (laws : Joint.Ordinals.Inputs Γ)
-    (lt : Pf Γ (.mem τ (f 15)) 0) (co : Pf Γ (coordinateF τ) 0)
-    (test : Pf Γ (Order.Compose.test g u τ t) 0)
-    (hp : Pf Γ (.mem p (f 8)) 0) (hy : Pf Γ (.mem y (f 2)) 0)
-    (edge : Pf Γ (entry (f 10) p y) 0) (sel : Pf Γ (stepF g τ t p) 0)
-    (cut : Pf Γ (cutF y (f 13) r) 0) (low : Pf Γ (stepF g τ t r) 0) :
-    Pf Γ (Order.Compose.test g y τ t) (2^232) :=
-  (z.prompt scope laws hp hy edge cut).trigger scope lt co test sel low
-
-theorem First.triggerStep (z : First Γ f g X U V h u)
-    (scope : Force.extend f (context (setupTheory Ω)) Γ)
-    (laws : Joint.Ordinals.Inputs Γ)
-    (main : Pf Γ (stepF g (f 15) t u) 0)
-    (hp : Pf Γ (.mem p (f 8)) 0) (hy : Pf Γ (.mem y (f 2)) 0)
-    (edge : Pf Γ (entry (f 10) p y) 0) (sel : Pf Γ (stepF g (f 15) t p) 0)
-    (cut : Pf Γ (cutF y (f 13) r) 0) (low : Pf Γ (stepF g (f 15) t r) 0) :
-    Pf Γ (stepF g (f 15) t y) (2^232) :=
-  (z.prompt scope laws hp hy edge cut).triggerStep scope main sel low
-
-theorem Second.trigger (z : Second Γ f g X U V h u q)
-    (scope : Force.extend f (context (setupTheory Ω)) Γ)
-    (laws : Joint.Ordinals.Inputs Γ)
-    (lt : Pf Γ (.mem τ (f 16)) 0) (co : Pf Γ (coordinateF τ) 0)
-    (test : Pf Γ (Order.Compose.test g q τ t) 0)
-    (hp : Pf Γ (.mem p (f 4)) 0) (hy : Pf Γ (.mem y (f 0)) 0)
-    (edge : Pf Γ (entry (f 10) p y) 0) (sel : Pf Γ (stepF g τ t p) 0)
-    (cut : Pf Γ (cutF y (f 15) r) 0) (low : Pf Γ (stepF g τ t r) 0) :
-    Pf Γ (Order.Compose.test g y τ t) (2^232) :=
-  (z.prompt scope laws hp hy edge cut).trigger scope lt co test sel low
-
-theorem Second.triggerStep (z : Second Γ f g X U V h u q)
-    (scope : Force.extend f (context (setupTheory Ω)) Γ)
-    (laws : Joint.Ordinals.Inputs Γ)
-    (main : Pf Γ (stepF g (f 16) t q) 0)
-    (hp : Pf Γ (.mem p (f 4)) 0) (hy : Pf Γ (.mem y (f 0)) 0)
-    (edge : Pf Γ (entry (f 10) p y) 0) (sel : Pf Γ (stepF g (f 16) t p) 0)
-    (cut : Pf Γ (cutF y (f 15) r) 0) (low : Pf Γ (stepF g (f 16) t r) 0) :
-    Pf Γ (stepF g (f 16) t y) (2^232) :=
-  (z.prompt scope laws hp hy edge cut).triggerStep scope main sel low
 
 end Q5Bounds.Frontend.SetProof.Prepared.Bearing.HeadSite.Five.Mixing
 end

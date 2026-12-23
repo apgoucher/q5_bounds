@@ -22,7 +22,7 @@ abbrev Pr {n : Nat} (Γ : List (HF.Formula n)) (p : HF.Formula n) (d : Nat) :=
 
 variable {n m : Nat}
 
-def bigTest : HF.Formula 2 := Superhuge.hugeAt 0 1
+def bigTest : HF.Formula 2 := Two.hugeAt 0 1
 def innerTest : HF.Formula 3 := rel bigTest 0 (two 1 2)
 def ordTest : HF.Formula 2 := rel (ordinalFormula (0 : Fin 1)) 0 (fun _ => 1)
 
@@ -63,7 +63,7 @@ def conclusion (u : Fin n) : HF.Formula n :=
   .all (.imp (.mem 0 u.succ) (.imp (ord u.succ 0) (ask u.succ (choose u.succ 0))))
 
 theorem conclusion_exact :
-    conclusion (0 : Fin 1) = rel Superhuge.unbounded (0 : Fin 1) Fin.succ := by
+    conclusion (0 : Fin 1) = rel Two.unbounded (0 : Fin 1) Fin.succ := by
   rfl
 
 theorem relDepth {r : Nat} (p : HF.Formula r) (c : Fin n) (σ : Fin r → Fin n) :

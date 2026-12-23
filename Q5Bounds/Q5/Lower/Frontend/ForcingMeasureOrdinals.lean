@@ -10,7 +10,8 @@ open LaverWA0 VonNeumannArithmetic
 open GraphKit (depth)
 open Force (Pf T Site tr Bundle)
 open SetArithmetic (rename two)
-open Superhuge (domain subset both)
+open Superhuge (subset both)
+open Two (domain)
 open CodeInduction
 open Q5Bounds.Theory (ordinalFormula transitiveFormula)
 open Superhuge (uncountableCardinal)

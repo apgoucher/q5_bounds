@@ -36,7 +36,7 @@ open private Stored.grow from Q5Bounds.Q5.Lower.Frontend.ForcingGraphEdgeBackRow
 open GraphSetup (names)
 
 private theorem record {g : C F} {x z b y : Idx F}
-    (h : Lowering Γ g z b d) (hd : d ≤ 8) (hx : H Γ x 500) (hz : H Γ y 500)
+    (h : Lowering Γ g z b d) (hd : d ≤ 10) (hx : H Γ x 500) (hz : H Γ y 500)
     (lt : D Γ (lit x z) 500) (row : Deduction Γ (liveEdge g x t) 0 0)
     (eq : Deduction Γ (ep y t) 16000 14012) :
     D Γ (J b x y) 50110 := by
@@ -54,7 +54,7 @@ private theorem record {g : C F} {x z b y : Idx F}
   simp only [formulaRank,K]; omega
 
 private theorem link {ρ : VariableRenaming names F} {x y z b u v : Idx F}
-    (h : Lowering Γ (ρ .here) z b (4+d)) (hd : d ≤ 2)
+    (h : Lowering Γ (ρ .here) z b (4+d)) (hd : d ≤ 4)
     (tests : TestScope Γ ρ (116+d)) (pairs : Merge.pairs Γ 135)
     (len : F.length ≤ 90) (short : Γ.length ≤ 90)
     (source : Deduction Γ (sectionAt x u) 16000 100)

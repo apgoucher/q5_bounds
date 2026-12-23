@@ -20,13 +20,13 @@ def reject : P := .either combined compareRoot
 theorem compares : Detects ArithmeticPath.canonical (mismatch ArithmeticPath.canonical) :=
   fun ρ => mismatch_iff _ ρ
 
-theorem compareRoot_safe : Rejector ZFCsuperhuge compareRoot := safe_link compares
+theorem compareRoot_safe : Rejector ZFCsuperTwo compareRoot := safe_link compares
 
 theorem compareRoot_depth : testDepth compareRoot = 34 := by
   rw [compareRoot,link_depth,mismatch_depth]
   rfl
 
-theorem reject_safe : Rejector ZFCsuperhuge reject := combined_safe.either compareRoot_safe
+theorem reject_safe : Rejector ZFCsuperTwo reject := combined_safe.either compareRoot_safe
 
 theorem reject_depth : testDepth reject = 42 := by
   rw [reject,testDepth,combined_depth,compareRoot_depth]

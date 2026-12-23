@@ -24,12 +24,35 @@ variable {n m d h k : Nat} {Γ : List (HF.Formula n)} {Δ : List (HF.Formula m)}
   {f : Fin n → Fin m} {E x y z u v w κ l W R U L Y i a b r t : Fin n}
   {p q : HF.Formula n}
 
+/-- Two bounded pullbacks, from R to V then via V ⊆ T from T to W.
+Here W is the first image of the critical level and T the second. -/
+def Stairs (Γ : List (HF.Formula n)) (E W R l : Fin n) : Prop :=
+  ∃ T V t, Pf Γ (entry E W T) 0 ∧ Pf Γ (entry E V R) 0 ∧ Pf Γ (sub V T) 0 ∧
+    Pf Γ (entry E l t) 0 ∧ Pf Γ (.mem t R) 800
+
+theorem Stairs.map (s : Stairs Γ E W R l) (i : Force.extend f Γ Δ) :
+    Stairs Δ (f E) (f W) (f R) (f l) := by
+  obtain ⟨T,V,t,wt,vr,b,lt,tr⟩ := s
+  exact ⟨f T,f V,f t,carry i wt,carry i vr,carry i b,carry i lt,carry i tr⟩
+
+structure Part (Γ : List (HF.Formula n)) (E W R L Y l : Fin n) : Prop where
+  back : Pf Γ (covered E R) 0
+  test : Pf Γ (registered E (.move (.mem 0 1 : HF.Formula 2))) 0
+  ly : Pf Γ (entry E L Y) 0
+  same : W = Y
+  fixed : Pf Γ (fixedOn E L) 0
+  stairs : Stairs Γ E W R l
+
+theorem Part.map (s : Part Γ E W R L Y l) (i : Force.extend f Γ Δ) :
+    Part Δ (f E) (f W) (f R) (f L) (f Y) (f l) :=
+  ⟨carry i s.back,renLaw _ i s.test,carry i s.ly,congrArg f s.same,carry i s.fixed,s.stairs.map i⟩
+
 structure Core (Γ : List (HF.Formula n)) (E W R L Y κ l : Fin n) : Prop where
   upper : Enclose.Upper Γ L
-  part : Section Γ E W R L Y
+  part : Part Γ E W R L Y l
   rank : FunctionAt Γ E rankFormula
   domain : Pf Γ (total E R) 0
-  inside : Pf Γ (.mem Y R) 0
+  firstMove : Pf Γ (entry E κ l) 0
   first : Pf Γ (Rho.rank L κ) 0
   second : Pf Γ (Rho.rank Y l) 0
   values : Pf Γ (.all (Rho.value 0)) 0
@@ -44,13 +67,28 @@ theorem Core.map (c : Core Γ E W R L Y κ l) (j : Force.extend f Γ Δ) :
   rw [Rho.renRank] at b t
   rw [rename,Rho.renValue] at o
   rw [rename,Rho.renF] at a
-  exact ⟨c.upper.map j,c.part.map j,c.rank.map j,carry j c.domain,carry j c.inside,b,t,o,a⟩
+  exact ⟨c.upper.map j,c.part.map j,c.rank.map j,carry j c.domain,carry j c.firstMove,b,t,o,a⟩
 
 variable (c : Core Γ E W R L Y κ l)
 include c
 
 theorem Core.ranks : Pf Γ (entry E κ l) 1200 ∧ Pf Γ (.mem κ W) 1500 ∧ Pf Γ (.mem l R) 800 :=
-  c.rank.ranks c.domain c.part.back c.part.test c.part.wr c.part.ly c.inside c.first c.second
+  by
+    obtain ⟨T,V,t,wt,vr,b,lt,tr⟩ := c.part.stairs
+    have a := applyTwo (P:=.mem 0 1) (by decide) c.part.test lt vr
+    have r : Pf Γ ((HF.Formula.mem t R).imp (.mem l V)) 124 :=
+      a.right (of_decide_eq_true rfl)
+    have inc : Pf Γ ((HF.Formula.mem l V).imp (.mem l T)) 2 :=
+      (b.allE l).enlarge (of_decide_eq_true rfl) le_rfl
+    have z := applyTwo (P:=.mem 0 1) (by decide) c.part.test c.firstMove wt
+    have q : Pf Γ ((HF.Formula.mem l T).imp (.mem κ W)) 124 :=
+      z.right (of_decide_eq_true rfl)
+    have im : Pf Γ (image E l) 12 :=
+      Deriv.exI (p:=entry E.succ l.succ 0) t lt (of_decide_eq_true rfl)
+    have low : Pf Γ (.mem l R) 13 :=
+      ap (u:=image E l) (v:=.mem l R)
+        ((c.part.back.allE l).enlarge (of_decide_eq_true rfl) le_rfl) im
+    exact ⟨pad c.firstMove (by decide),pad (ap q (ap inc (ap r tr))) (by decide),pad low (by decide)⟩
 
 theorem Core.ord (r : Pf Γ (Rho.rank x y) d) :
     Pf Γ (ordinalFormula y) (max 4 d + 1) := by
@@ -65,11 +103,12 @@ open private Early.Index.DC.recover from Q5Bounds.Q5.Lower.Frontend.ForcingGraph
 
 theorem Core.insideImage (m : Pf Γ (.mem x W) 0) (o : Pf Γ (ordinalFormula x) 72) :
     Pf Γ (.mem x l) 1600 := by
-  have t : Pf Γ ((HF.Formula.mem x W).imp (.mem x Y)) 2 :=
-    (c.part.includeW.allE x).enlarge (of_decide_eq_true rfl) le_rfl
+  have t : Pf Γ (.mem x Y) 3 := by
+    rw [← c.part.same]
+    exact pad m (by decide)
   have w := Rho.lower (s:=Y) (u:=l) (t:=x) (c.upper.eq.push (.mem x Y))
     (Order.extra _ c.second) (get List.mem_cons_self)
-  exact Early.Index.DC.recover c.upper.eq (pad c.ordinalId (by decide)) o (w.inlineProof (ap t m))
+  exact Early.Index.DC.recover c.upper.eq (pad c.ordinalId (by decide)) o (w.inlineProof t)
 
 theorem Core.critical : Pf Γ (.mem κ l) 3100 := by
   let j := Force.addContext Γ (.mem κ W)

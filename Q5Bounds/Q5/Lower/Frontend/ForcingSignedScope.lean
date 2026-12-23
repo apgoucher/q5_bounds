@@ -36,7 +36,7 @@ structure Scope (Γ : List (HF.Formula n)) (e H U V : Fin n) (h : Nat) : Prop wh
   linked : Pf Γ (entry e U V) h
   small : Pf Γ (.mem U H) h
   paid : T ≤ h
-  sep : Ready Γ Collection.rules
+  sep : GroundRules.Ready Γ Collection.rules
   subs : ∀ {m} {Δ : List (HF.Formula m)} {f : Fin n → Fin m}, Force.extend f Γ Δ →
     ∀ R, Pf Δ (subF (f U) R) 96 → Pf Δ (.mem R (f H)) h
 

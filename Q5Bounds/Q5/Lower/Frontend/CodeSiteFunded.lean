@@ -20,9 +20,6 @@ import Q5Bounds.Q5.Lower.Frontend.CodeSiteRankUnionFilter
 import Q5Bounds.Q5.Lower.Frontend.CodeRowTermInductBase
 import Q5Bounds.Q5.Lower.Frontend.CodeSitePureInduction
 import Q5Bounds.Q5.Lower.Frontend.CodeSiteRankOmegaRules
-import Q5Bounds.Q5.Lower.Frontend.CodeSiteChooseMeeting
-import Q5Bounds.Q5.Lower.Frontend.CodeSiteChooseSecondLift
-import Q5Bounds.Q5.Lower.Frontend.CodeSiteChooseTriggerBoth
 import Q5Bounds.Q5.Lower.Frontend.CodeSiteChooseBuild
 import Q5Bounds.Q5.Lower.Frontend.CodeSiteChooseCollectCore
 import Q5Bounds.Q5.Lower.Frontend.CodeSiteRegisters
@@ -30,11 +27,13 @@ import Q5Bounds.Q5.Lower.Frontend.CodeSitePositiveGuard
 import Q5Bounds.Q5.Lower.Frontend.CodeTableInductionAnswer
 import Q5Bounds.Q5.Lower.Frontend.CodeSiteTagSchemeRules
 import Q5Bounds.Q5.Lower.Frontend.ForcingGraphEarlyPack
+import Q5Bounds.Q5.Lower.Frontend.CodeSiteWalkFinish
 
 /-! # Registering the graph and support instances at one site
 
-The ground side pays for the two mixed conditions and for both common
-bounds, Union, Foundation and the low names of the finite ordinals.
+The four mixing steps reuse the same ground rules and two support
+bounds. The ground theory also supplies Union, Foundation and the
+low names of the finite ordinals.
 The decoder also pays for term totality and the two schema filters.
 The predicate list can be extended for the final arithmetic comparison.
 -/
@@ -222,19 +221,10 @@ theorem supportPaid :
   fun _ h => Five.keptInitial (Lookup.retained
     (paid (List.mem_append_right Five.Mixing.rules h)))
 
-theorem conditions (one : Five.Mixing.FirstValid (first ps))
-    (two : Five.Mixing.SecondValid (first ps)) :
-    Pf (Five.context (target (site (inputs ps)))) (Prepared.telescope 19 2 Five.Four)
-      (2^253-3307) :=
-  Five.Mixing.assemble (Ω:=endowed (inputs ps))
-    (fun _ i => paid (List.mem_append_left _ i)) one two
-
 theorem pins (ps : List (HF.Formula 5)) :
     Pf (Five.context (target (site (inputs ps)))) (Prepared.telescope 19 2 Five.Four)
       (2^253-3307) :=
-  conditions (Five.Mixing.firstValidOfMeeting supportPaid (Five.Mixing.meetsFirst _))
-    (Five.Mixing.secondValidOfMeeting supportPaid (Five.Mixing.meetsSecond _)
-      Five.Mixing.answersSecond)
+  Five.Mixing.assemble (Ω:=endowed (inputs ps)) (fun _ h => paid h)
 
 theorem termPaid : Row.Rejection.Term.law ∈ adjoinF :: extra ps :=
   .tail _ (List.mem_map_of_mem (f:=RawSeparate.sepF)

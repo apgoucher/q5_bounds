@@ -124,7 +124,7 @@ theorem irreflexive : Deduction start (Line.read noSelf Fin.elim0) 16000 14200 :
     refine ⟨Proof.hereditaryInduction _,?_,?_⟩
     · apply (rank_hereditaryInduction _).trans
       have r := safeRank base
-      have l : base.length = 9 := rfl
+      have l : base.length ≤ 32 := by decide +kernel
       omega
     · rw [height_hereditaryInduction]
       decide +kernel

@@ -57,6 +57,19 @@ open GraphKit (ambient depth)
 open Hierarchy.FirstHead (bad)
 open Stored (D)
 
+private theorem closeShared {Θ : List (HF.Formula 3)} {u : HF.Formula 3}
+    (s : Supply tables positioned Θ Force.K h)
+    (cost : ∀ v ∈ Θ, price v ≤ Force.K)
+    (proof : Force.Pf Θ (u.imp .bot) d)
+    (budget : max h (24+d) + 3*Θ.length ≤ ceiling)
+    (size : depth u ≤ 623) :
+    D tables (ambient (u.imp .bot) positioned) ceiling := by
+  have q : price (u.imp .bot) ≤ Force.K := by
+    rw [price,depth,depth]; unfold Force.K; omega
+  have t := proof.transportShared le_rfl s liveAtTables cost q
+  rw [Line.read_ambient] at t
+  exact t.enlarge le_rfl budget
+
 /-- A pure exclusion proof at the actual carrier, order and first rank.
 All closed induction instances and the first-stage order law may be
 supplied at the same high bound. -/
@@ -66,12 +79,7 @@ theorem noContainerOfShared {Θ : List (HF.Formula 3)}
     (proof : Force.Pf Θ ((bad 2).imp .bot) d)
     (budget : max h (24+d) + 3*Θ.length ≤ ceiling) :
     D tables (ambient ((bad 2).imp .bot) positioned) ceiling := by
-  have size := Hierarchy.FirstHead.badDepth (2 : Fin 3)
-  have q : price ((bad (2 : Fin 3)).imp .bot) ≤ Force.K := by
-    rw [price,depth,depth]; unfold Force.K; omega
-  have t := proof.transportShared le_rfl s liveAtTables cost q
-  rw [Line.read_ambient] at t
-  exact t.enlarge le_rfl budget
+  exact closeShared s cost proof budget (Hierarchy.FirstHead.badDepth (2 : Fin 3))
 
 end GraphCollect.Assemble.Gap.Early.Index.DC
 end Q5Bounds.Frontend.SetProof

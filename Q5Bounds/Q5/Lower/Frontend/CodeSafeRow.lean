@@ -35,8 +35,8 @@ theorem ranks8 {F : Ctx} {B : HF.Formula 1} {b : Nat} (smallB : depth B ≤ b)
     formulaRank (read (Restricted.test atomic (premise B)) η) ≤ rowCost b ∧
     formulaRank (read (Restricted.test atomic (.imp (premise B) response)) η) ≤ rowCost b ∧
     formulaRank (read (Restricted.test atomic response) η) ≤ rowCost b := by
-  have r : depth replay.line ≤ 800 := by decide +kernel
-  have a : depth satF ≤ 800 := by decide +kernel
+  have r : depth replay.line ≤ 800 := replayDepth
+  have a : depth satF ≤ 800 := satDepth
   have l : depth (premise B) ≤ b + 969 := by
     simp only [premise,depth_and,depth_rename]
     have := book_depth

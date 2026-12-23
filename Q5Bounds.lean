@@ -3,20 +3,22 @@ import Q5Bounds.Q5.Lower
 /-!
 # The proof-theoretic lower bound for q(5)
 
-Let T be ZFC with a proper class of 1-superhuge cardinals. Consider the
+Let T be ZFC with a proper class of 2-superhuge cardinals. Consider the
 sentences ∃ n, δ(n) with δ bounded arithmetic that admit a T-proof of at
-most f_{ε₀}(120) symbols. Each has a standard witness by `q5_witness_bound`.
+most f_{ε₀}(2^2046) symbols. Each has a standard witness by `q5_witness_bound`.
 The least natural upper bound of their least witnesses is `maxLeastWitness`.
 
 Assuming the first-row period ever reaches 32, that maximum lies strictly
 below the first index where this happens.
+
+Both improvements are due to hzy (hzyhhzy/laver-table-results, two-superhuge).
 -/
 
 namespace Q5Bounds
 open Q5 Q5.Lower
 
 theorem q5_theory_bound (h : ∃ d, 32 ≤ period d 1) :
-    maxLeastWitness ZFCsuperhuge (Hierarchy.fastEpsilon 120) < q5 h := by
+    maxLeastWitness ZFCsuperTwo (Hierarchy.fastEpsilon (2^2046)) < q5 h := by
   apply WitnessBound.leastWitnesses_lt (q5_witness_bound h)
   -- The table at index zero has period one.
   apply Nat.pos_of_ne_zero

@@ -75,12 +75,19 @@ structure Details (Γ : List (HF.Formula n)) (s : Fin 6 → Fin n)
   path : D Γ (pairAt reach v i) d
   header : D Γ (pairAt head i a) d
 
+private theorem activePiece {s : Nat} {u v : HF.Formula s} {t : HF.Formula (s+2)}
+    (a : depth (andF u (andF v (ex (ex t)))) ≤ 800) : depth t ≤ 800 := by
+  simp only [depth_and,GraphKit.depth_ex] at a
+  omega
+
 private theorem witnessDepth (r u v i a σ : Fin n) :
     depth (witness r u v i a σ) ≤ 800 := by
   let ρ : Fin 6 → Fin n := Fin.cases v (Fin.cases u (Decoder.four r i a σ))
   have h := depth_rename ρ (witness 2 1 0 3 4 5)
   rw [renameWitness] at h
-  exact h.le.trans (by decide +kernel)
+  have k := activeDepth (fun _ => (0 : Fin 4)) 1 2 3
+  rw [openActive] at k
+  exact h.le.trans (activePiece k)
 
 private theorem fivePrices {p q r t w : HF.Formula n}
     (h : depth (andF p (andF q (andF r (andF t w)))) ≤ 800) :

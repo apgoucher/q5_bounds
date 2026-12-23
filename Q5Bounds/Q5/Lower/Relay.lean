@@ -164,15 +164,4 @@ theorem Relay.forward (h : Relay tables s j radius J G) (p : Form F)
   obtain ⟨_,drop,rows⟩ := h.enter
   exact transfer p wide stable drop rows (h.matchTuple args) value kont
 
-/-- Reverse transport acts on the entire formula, without choosing any
-preimage of a witness bound by an existential in p. -/
-theorem Relay.backward (h : Relay tables s j radius J G) (p : Form F)
-    (wide : formulaRank p + 1 < j.val) (args : Follows (key radius J) σ τ)
-    (stable : Keeps tables E) (value : E s ((atForm m p).run τ) v)
-    (kont : E s (.kont ((atForm m p).run σ)) k) :
-    Checked tables Q E s (.declare (.call 0 [1])) (k :: v :: vs) := by
-  obtain ⟨_,drop,rows⟩ := h.enter
-  exact transfer p wide stable drop (fun i hi => (rows i hi).symm)
-    (h.matchTuple args).symm value kont
-
 end Q5Bounds.Q5.Lower

@@ -44,8 +44,8 @@ theorem liveSeven : ∀ i, H scope (seven i) (2^253+2^243) := by
 theorem shortWr : D scope (J (arrive E) (arrive W) (arrive R)) (2^253+2^243) :=
   Stored.grow (keepJ (keepJ (keepJ Early.arrow)))
 
-theorem shortLy : D scope (J (arrive E) (arrive L) target) (2^253+2^243) :=
-  Stored.grow (keepJ (keepJ Third.arrow))
+theorem shortLy : D scope (Stored.J2 (arrive E) (arrive L) target) (2^253+2^243) :=
+  Stored.grow (Stored.keepStep (Stored.keepStep Third.arrow))
 
 theorem shortYr : D scope (mem target (arrive R)) (2^253+2^243) := by
   have a : D scope (lit target (arrive R)) 100002 :=

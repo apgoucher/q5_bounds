@@ -111,5 +111,44 @@ theorem cofinal
   simp only [cofinalHeads,rename,Line.rename_ex,Line.rename_and,Line.rename_comp]
   exact z
 
+theorem cofinalDouble {m : Fin n}
+    (fixed : Pf Γ (.all (.imp (.mem 0 k.succ) (entry E.succ 0 0))) d)
+    (mem : Pf Γ (.mem k l) d) (crit : Pf Γ (entry E k m) d) (next : Pf Γ (entry E m l) d)
+    (head : Pf Γ (rename (fun _ => k) goodHead) d)
+    (law : Pf Γ (registered E (.move (boundedStage goodHead))) d) :
+    Pf Γ (rename (fun _ => k) cofinalHeads) (d+1000) := by
+  let Δ := HF.Formula.mem 0 k.succ :: Γ.map (rename Fin.succ)
+  have i : Force.extend Fin.succ Γ Δ := fun p h =>
+    .tail _ (List.mem_map.mpr ⟨p,h,rfl⟩)
+  have low : Pf Δ (.mem 0 k.succ) 0 := get List.mem_cons_self
+  have ident : Pf Δ (.all (.imp (.mem 0 k.succ.succ) (entry E.succ.succ 0 0))) d :=
+    carry i fixed
+  have fix : Pf Δ ((HF.Formula.mem 0 k.succ).imp (entry E.succ 0 0)) (d+2) :=
+    (ident.allE 0).enlarge (of_decide_eq_true rfl) le_rfl
+  have arrow := ap fix low
+  have main : Pf Δ (entry E.succ k.succ m.succ) d := carry i crit
+  have last : Pf Δ (entry E.succ m.succ l.succ) d := carry i next
+  have data := carry i law
+  rw [registered,Line.rename_comp] at data
+  have mv : Pf Δ (registered E.succ (.move (boundedStage goodHead))) d := data
+  have h := carry i head
+  rw [Line.rename_comp] at h
+  have witness := introduce (x:=0) (k:=k.succ) (l:=l.succ) (pad low (Nat.zero_le d)) (carry i mem) h
+  have s := boundedDepth _ (Critical.goodHeadDepth.trans (by decide))
+  have a := applyTwo (s.trans (by decide)) mv arrow (pad main (by omega))
+  have imp := a.right (capGap (by
+    simp only [depth_and,depth,binary,depth_rename]; omega))
+  have a₂ := applyTwo (s.trans (by decide)) mv arrow (pad last (by omega))
+  have imp₂ := a₂.right (capGap (by
+    simp only [depth_and,depth,binary,depth_rename]; omega))
+  have out := exchange (ap imp (ap imp₂ witness))
+  have z : Pf Γ (.all (.imp (.mem 0 k.succ) (ex (orderedF (0 : Fin (n+1)).succ 0 k.succ.succ)))) (d+1000) := by
+    refine out.impI.allI.enlarge ?_ (by omega)
+    have : depth (orderedF (0 : Fin (n+1)).succ 0 k.succ.succ) ≤ 570 := (size ..).2
+    exact max_le (max_le le_rfl (capGap (by rw [depth,depth,depth_ex]; omega)))
+      (capGap (by rw [depth,depth,depth,depth_ex]; omega))
+  simp only [cofinalHeads,rename,Line.rename_ex,Line.rename_and,Line.rename_comp]
+  exact z
+
 end Q5Bounds.Frontend.SetProof.GraphCollect.Assemble.Gap
 end

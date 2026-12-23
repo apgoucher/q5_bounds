@@ -32,8 +32,8 @@ private theorem sameEntry (E : Order.EqEnv Γ) (h : Pf Γ (entry A x y) k)
   have changeVal : Pf Γ ((entry A x y).imp (entry A x z)) (2+69+12*depth P) := by
     apply E.substitute P (sm.le.trans (by decide)) (three A x y) (three A x z)
     exact Fin.cases (E.refl A) (Fin.cases (E.refl x)
-      (Fin.cases (pad e (by decide)) (fun i => i.elim0)))
-  exact pad (ap changeVal h) (by rw [sm]; omega)
+      (Fin.cases (Force.pad e (by decide)) (fun i => i.elim0)))
+  exact Force.pad (Force.ap changeVal h) (by rw [sm]; omega)
 
 theorem eqValue (a : Absolute.Box Γ U k) (law : Pf Γ (output .eq U A B R) 0)
     (lo : Pf Γ (.mem x U) k) (r : Reads Γ A x y k) (s : Reads Γ B x z k) :
@@ -46,17 +46,17 @@ theorem eqValue (a : Absolute.Box Γ U k) (law : Pf Γ (output .eq U A B R) 0)
       have t := sameEntry (z:=z) (a.eqs.push q) (extra q r.hit) (get List.mem_cons_self)
       have w := (done t).leftRight (done (extra q s.hit))
       have b := Goal.witness (P:=P) z w
-      exact pad (b.imp (by simp only [q,depth,depth_ex]; omega)) (by omega)
+      exact Force.pad (b.imp (by simp only [q,depth,depth_ex]; omega)) (by omega)
     · let Θ := ex P :: Γ
       let Δ := P :: Θ.map (rename Fin.succ)
       have j := Force.comp (Force.addContext Γ (ex P)) (added P Θ)
       have h : Hit Δ P 0 := ⟨get List.mem_cons_self,sm.trans (by decide)⟩
-      have l := r.unique j 0 (pad h.left.pf (by decide))
-      have u := s.unique j 0 (pad h.right.pf (by decide))
+      have l := r.unique j 0 (Force.pad h.left.pf (by decide))
+      have u := s.unique j 0 (Force.pad h.right.pf (by decide))
       have E := a.eqs.map j
       have t := E.trans (E.symm l) u
       have v : Hit Θ (ex P) 0 := ⟨get List.mem_cons_self,by rw [depth_ex]; omega⟩
-      exact pad ((v.elim (p:=.eq y z) (done t)).imp
+      exact Force.pad ((v.elim (p:=.eq y z) (done t)).imp
         (by simp only [depth,depth_ex]; omega)) (by omega)
   exact (chain read (atValue law lo) (by decide) (by decide)).grow (by decide) (by omega)
 
@@ -76,20 +76,20 @@ theorem memValue (a : Absolute.Box Γ U k) (law : Pf Γ (output .mem U A B R) 0)
         (andF (entry B.succ x.succ 0) (.mem y.succ 0))
       have b := Goal.witness (P:=Q) z w
       have c := Goal.witness (P:=ex P) y b
-      exact pad (c.imp (by simp only [q,depth,depth_ex]; omega)) (by omega)
+      exact Force.pad (c.imp (by simp only [q,depth,depth_ex]; omega)) (by omega)
     · let Θ := ex (ex P) :: Γ
       let Ξ := ex P :: Θ.map (rename Fin.succ)
       let Δ := P :: Ξ.map (rename Fin.succ)
       have j := Force.comp (Force.addContext Γ (ex (ex P)))
         (Force.comp (added (ex P) Θ) (added P Ξ))
       have h : Hit Δ P 0 := ⟨get List.mem_cons_self,sm.trans (by decide)⟩
-      have l := r.unique j 1 (pad h.left.pf (by decide))
-      have u := s.unique j 0 (pad h.right.left.pf (by decide))
-      have t := ap ((a.eqs.map j).mem l u) h.right.right.pf
+      have l := r.unique j 1 (Force.pad h.left.pf (by decide))
+      have u := s.unique j 0 (Force.pad h.right.left.pf (by decide))
+      have t := Force.ap ((a.eqs.map j).mem l u) h.right.right.pf
       have v : Hit Ξ (ex P) 0 := ⟨get List.mem_cons_self,by rw [depth_ex]; omega⟩
       have w : Hit Θ (ex (ex P)) 0 := ⟨get List.mem_cons_self,by rw [depth_ex,depth_ex]; omega⟩
       have b := v.elim (p:=.mem y.succ z.succ) (done t)
-      exact pad ((w.elim (p:=.mem y z) b).imp (by simp only [depth,depth_ex]; omega)) (by omega)
+      exact Force.pad ((w.elim (p:=.mem y z) b).imp (by simp only [depth,depth_ex]; omega)) (by omega)
   exact (chain read (atValue law lo) (by decide) (by decide)).grow (by decide) (by omega)
 
 end Calc

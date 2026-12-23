@@ -103,7 +103,7 @@ theorem openActive (s : Fin 6 → Fin n) (i a σ : Fin n) :
 theorem activeDepth (s : Fin 6 → Fin n) (i a σ : Fin n) :
     depth (active s i a σ) ≤ 800 := by
   rw [active,depth_rename]
-  decide +kernel
+  exact Line.replayDepth
 
 end Children
 end Q5Bounds.Frontend.SetProof

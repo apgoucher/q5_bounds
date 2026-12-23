@@ -40,7 +40,7 @@ def entries : List (HF.Formula 6) :=
     GraphKit.Premise.atIndex GraphKit.Premise.downward 0,
     registered 0 (.move dcStage), registered 0 (.move (boundedStage dcStage)),
     registered 0 (.reflect (stageAbove dcStage)), registered 0 (.move (.mem 0 1 : HF.Formula 2)),
-    .mem 3 1, .mem 4 2, entry 0 3 4, GraphKit.Premise.atIndex dcStage 3,
+    .mem 3 1, .mem 4 2, VonNeumannArithmetic.twoStep 0 3 4, GraphKit.Premise.atIndex dcStage 3,
     binary levelFormula 5 3, fixedOn 0 5, GraphKit.Premise.atIndex aboveOmega 3]
 
 private theorem readTotal (σ : Fin 6 → Idx F) :
@@ -87,7 +87,7 @@ theorem Input.supply (a : Input Γ E W R κ l L d) (g : Laws Γ E d) :
   · rw [registered,Local.ambientRename]; exact g.relate
   · exact a.start
   · exact a.old
-  · rw [Stored.readEntry]; exact a.sendK
+  · rw [Stored.readStep]; exact a.sendK
   · rw [GraphKit.Premise.atIndex,Local.ambientRename]; exact a.stageK
   · rw [readLevel]; exact a.levelK
   · rw [readFixed]; exact a.fixed

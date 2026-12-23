@@ -15,7 +15,7 @@ theorem listedFrom (run : Measure.Pinned.Signed.Calc.PointTransfer) (paid : Paym
     (boxes : WithScope Ω) {n} {Γ : List (HF.Formula n)} {α : Fin 19 → Fin n}
     (e : Force.extend α (expanded (target (site Ω))) Γ)
     {W M A S} (a : Domain Γ α W M A S) {U} (u : Universe Γ α U W M)
-    {L V} (v : Universe Γ (middle α L) V W M) : Pf Γ (entry (α 5) U V) (60*T) := by
+    {L V} (v : Middle Γ α L V W M) : Pf Γ (entry (α 5) U V) (60*T) := by
   refine Listed.result paid ?_ boxes e a u v
   intro m Δ q H B F b σ τ lo links
   exact b.readingFrom run Listed.clause 0 (by decide) (by decide) lo links

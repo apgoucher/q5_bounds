@@ -29,7 +29,7 @@ private theorem priceAt {φ : HF.Formula 8} (h : depth φ ≤ 2^250+1) :
 
 private theorem readoutBound : formulaRank (atNames readout η) + 2 ≤ 2^255 := by
   apply priceAt
-  have a : depth Line.satF ≤ 800 := by decide +kernel
+  have a : depth Line.satF ≤ 800 := Line.satDepth
   rw [readout,depth,Line.Ground.response,Line.Ground.positive,depth_rename,depth_rename]
   have cap (x y : Nat) (h : x ≤ 800) (l : y ≤ 2^250) : max x y + 1 ≤ 2^250+1 :=
     Nat.add_le_add_right (max_le (h.trans (by decide)) l) 1

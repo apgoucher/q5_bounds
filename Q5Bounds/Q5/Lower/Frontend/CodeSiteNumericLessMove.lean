@@ -95,7 +95,7 @@ theorem entry (B : Tag.Supplied Γ G s Λ) (add : adjoinF ∈ Λ)
   have lx := Least.liveNum B.ground nx
   have ly := Least.liveNum B.ground ny
   have out : Fits Γ (trackEntry (s 2) (s 4) σ τ i w' r) (2^233+600) := by
-    unfold trackEntry someIn
+    unfold trackEntry Least.someIn
     apply Fits.pad (d:=_)
     · apply Fits.some x
       simp only [Line.rename_and,Line.rename_ex,trackAtMap,rename]

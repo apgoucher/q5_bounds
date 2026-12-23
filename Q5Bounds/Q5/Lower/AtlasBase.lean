@@ -18,11 +18,6 @@ theorem predecessor_successor (a : Nat) :
   have h₂ : a + 1 + (size - 1) = a + size := by have := T.positive; omega
   rw [h₂, Nat.add_mod_right]
 
-theorem comp_zero (a : Nat) : T.comp a 0 = a % size := by
-  unfold comp
-  rw [T.mul_one]
-  exact T.predecessor_successor a
-
 theorem zero_comp (a : Nat) : T.comp 0 a = a % size := by
   unfold comp
   rw [T.zero_mul]
@@ -30,11 +25,6 @@ theorem zero_comp (a : Nat) : T.comp 0 a = a % size := by
 
 theorem comp_mod_left (a b : Nat) : T.comp (a % size) b = T.comp a b := by
   simp only [comp, T.mul_mod_left]
-
-theorem comp_mod_right (a b : Nat) : T.comp a (b % size) = T.comp a b := by
-  have he : T.mul a (b % size + 1) = T.mul a (b + 1) := by
-    rw [← T.mul_mod_right a (b % size + 1), Nat.mod_add_mod, T.mul_mod_right]
-  simp only [comp, he]
 
 theorem comp_swap (a b : Nat) : T.comp a b = T.comp (T.mul a b) a := by
   unfold comp
@@ -165,20 +155,6 @@ theorem congruent_mul (family : BinaryFamily) (m : Nat) {r a b c d : Nat}
     ← (family k).mul_mod_right (a % 2 ^ k) c,
     ← (family k).mul_mod_right (b % 2 ^ k) d, hab, hcd]
 
-theorem congruent_comp (family : BinaryFamily) (m : Nat) {r a b c d : Nat}
-    (hab : congruent m r a b) (hcd : congruent m r c d) :
-    congruent m r ((family m).comp a c) ((family m).comp b d) := by
-  let k := min r m
-  change a % 2 ^ k = b % 2 ^ k at hab
-  change c % 2 ^ k = d % 2 ^ k at hcd
-  change (family m).comp a c % 2 ^ k = (family m).comp b d % 2 ^ k
-  have hk : k ≤ m := Nat.min_le_right _ _
-  rw [(family m).comp_projection (family k) (Nat.pow_dvd_pow 2 hk),
-    (family m).comp_projection (family k) (Nat.pow_dvd_pow 2 hk),
-    ← (family k).comp_mod_left a c, ← (family k).comp_mod_left b d,
-    ← (family k).comp_mod_right (a % 2 ^ k) c,
-    ← (family k).comp_mod_right (b % 2 ^ k) d, hab, hcd]
-
 theorem app_critical (family : BinaryFamily) (m a b : Nat) :
     congruent m (signature m a) ((family m).mul a b) b := by
   have hr := signature_le m a
@@ -194,14 +170,6 @@ theorem comp_critical_left (family : BinaryFamily) (m a b : Nat) :
   unfold congruent
   rw [Nat.min_eq_left hr, (family m).comp_projection (family (signature m a)) (Nat.pow_dvd_pow 2 hr),
     ← (family (signature m a)).comp_mod_left a b, hz, (family (signature m a)).zero_comp]
-
-theorem comp_critical_right (family : BinaryFamily) (m a b : Nat) :
-    congruent m (signature m b) ((family m).comp a b) a := by
-  have hr := signature_le m b
-  have hz := (le_signature m b (signature m b) hr).mp (Nat.le_refl _)
-  unfold congruent
-  rw [Nat.min_eq_left hr, (family m).comp_projection (family (signature m b)) (Nat.pow_dvd_pow 2 hr),
-    ← (family (signature m b)).comp_mod_right a b, hz, (family (signature m b)).comp_zero]
 
 /-- Saturated outputs are allowed in this cutoff statement. -/
 theorem app_comp_congruent (family : BinaryFamily) (m a b : Nat) :

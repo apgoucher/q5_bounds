@@ -42,7 +42,7 @@ theorem renBody (f : Fin n → Fin m) (P Q : HF.Formula 4) (i x t y z w : Fin n)
   rfl
 
 theorem branchBody (P Q : HF.Formula 4) (t y z w : Fin n) :
-    payload (branch P Q) t y z w = ex (ex
+    payload (Source.Forcing.Realize.branch P Q) t y z w = ex (ex
       (tagBody P Q 1 0 (twoMore t) (twoMore y) (twoMore z) (twoMore w))) := by
   simp only [payload,Source.Forcing.Realize.branch,Line.rename_ex,Line.rename_and,orF,LaverWA0.VonNeumannArithmetic.neg,rename,
     Line.rename_comp,Source.Forcing.Realize.four_map,tagBody,fork]
@@ -59,13 +59,13 @@ private theorem bodyDepth (s : depth P ≤ 470) (r : depth Q ≤ 470) :
 theorem pack (s : depth P ≤ 470) (r : depth Q ≤ 470) (j : Bool)
     (l : Pf Γ (flag i j) h) (o : Pf Γ (ordered i x t) h)
     (p : Pf Γ (payload (if j then Q else P) x y z w) h) :
-    Pf Γ (payload (branch P Q) t y z w) (h+88) := by
+    Pf Γ (payload (Source.Forcing.Realize.branch P Q) t y z w) (h+88) := by
   have q : Pf Γ (if j then payload Q x y z w else payload P x y z w) h := by
     cases j <;> exact p
   have a := putBit (a:=payload P x y z w) (b:=payload Q x y z w) i ((depth_rename ..).le.trans s) ((depth_rename ..).le.trans r) j l q
   have d : depth (tagBody P Q i x t y z w) ≤ 500 := bodyDepth s r
   have g : Pf Γ (tagBody P Q i x t y z w) (h+64) := by
-    exact pad (o.andI a (show price (tagBody P Q i x t y z w) ≤ K by unfold price K; omega))
+    exact Force.pad (o.andI a (show price (tagBody P Q i x t y z w) ≤ K by unfold price K; omega))
       (by omega)
   rw [branchBody]
   have u : depth (tagBody P Q 1 0 (twoMore t) (twoMore y) (twoMore z) (twoMore w)) ≤ 500 :=
@@ -94,9 +94,9 @@ private theorem readBody {i' : Fin n} (s : depth P ≤ 470) (r : depth Q ≤ 470
     (fun _ => i) (fun _ => i') (fun _ => eq.1)
   have iL : Pf Ξ ((flag i j).imp (flag i' j)) (496+69+12*depth (flag (0:Fin 1) j)) := by
     cases j <;> exact iEq
-  have m := ap iL (extra B (extra A l))
+  have m := Force.ap iL (extra B (extra A l))
   have bound := flagDepth (0 : Fin 1) j
-  have il : Pf Ξ (flag i' j) (h+620) := pad m (by omega)
+  have il : Pf Ξ (flag i' j) (h+620) := Force.pad m (by omega)
   have c : price (tagBody P Q i' x' t y z w) ≤ K := by
     have g : depth (tagBody P Q i' x' t y z w) ≤ 500 := bodyDepth s r
     unfold price K; omega
@@ -107,14 +107,14 @@ private theorem readBody {i' : Fin n} (s : depth P ≤ 470) (r : depth Q ≤ 470
   have z' : Pf Ξ (payload S x' y z w) (h+684) := by
     have z' := getBit (a:=payload P x' y z w) (b:=payload Q x' y z w)
       i' ((depth_rename ..).le.trans s) ((depth_rename ..).le.trans r) j il
-      (pad v (by omega))
+      (Force.pad v (by omega))
     unfold S
     cases j <;> exact z'
   have pass := f.substitute S (sd.trans (by decide))
     (NameTests.four x' y z w) (NameTests.four x y z w) (d:=501) (by
       refine Fin.cases (f.symm eq.2) (fun k => ?_)
-      exact pad (f.refl (three y z w k)) (by decide))
-  have q := ap pass z'
+      exact Force.pad (f.refl (three y z w k)) (by decide))
+  have q := Force.ap pass z'
   apply (o.cut ((extra A (body.left c)).cut q)).enlarge _ (by omega)
   have da : depth A = 19 := rfl
   have db : depth B = 19 := rfl
@@ -125,7 +125,7 @@ private theorem readBody {i' : Fin n} (s : depth P ≤ 470) (r : depth Q ≤ 470
 
 theorem unpack (s : depth P ≤ 470) (r : depth Q ≤ 470) (j : Bool)
     (d : EqEnv Γ) (l : Pf Γ (flag i j) h) (o : Pf Γ (ordered i x t) h)
-    (a : Pf Γ (payload (branch P Q) t y z w) h) :
+    (a : Pf Γ (payload (Source.Forcing.Realize.branch P Q) t y z w) h) :
     Pf Γ (payload (if j then Q else P) x y z w) (h+8288) := by
   rw [branchBody] at a
   let A := tagBody P Q 1 0 (twoMore t) (twoMore y) (twoMore z) (twoMore w)
@@ -147,7 +147,7 @@ theorem unpack (s : depth P ≤ 470) (r : depth Q ≤ 470) (j : Bool)
     (by simp only [price,K,depth_ex]; omega)
     (by simp only [price,K,payload,depth_rename]; omega)
   have q : Pf Γ (ex (ex A)) h := a
-  exact pad (q.exE (q:=payload S x y z w) c
+  exact Force.pad (q.exE (q:=payload S x y z w) c
     (by simp only [price,K,depth_ex]; omega)
     (by simp only [price,K,payload,depth_rename]; omega)) (by omega)
 

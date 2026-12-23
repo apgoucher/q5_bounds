@@ -26,7 +26,7 @@ structure Cases (Γ : List (HF.Formula n)) (w : Site n) (R : HF.Formula 3) (d : 
     ∀ {p a x b y c z i}, Pf Δ (Force.valid (w.map f) p) T →
       Pf Δ (earlier R (w.map f) p a x b) 0 →
       Args Δ (w.map f) (three a b c) (three x y z) → Pf Δ (rel R a b c) T →
-      Pf Δ (.mem i b) 512 → Pf Δ (number i) 512 → Pf Δ (successor i b) 512 →
+      Pf Δ (.mem i b) 512 → Pf Δ (number i) 512 → Pf Δ (VonNeumannArithmetic.successor i b) 512 →
       Pf Δ (tr (w.map f) p (three x y z) R) d
 
 theorem mapArgs (h : Force.extend f Γ Δ) (u : Args Γ w (three a b c) (three x y z)) :
@@ -68,7 +68,7 @@ theorem Cases.step (c : Cases Γ w R d) (s : depth R ≤ 200) (k : Decompose Γ)
   have h := partDepth 0 b.succ
   have l := room (h.trans (by decide))
   have H := B.right l
-  have j₀ : price (andF (number 0) (successor 0 b.succ)) ≤ K := by
+  have j₀ : price (andF (number 0) (VonNeumannArithmetic.successor 0 b.succ)) ≤ K := by
     rw [part,depth_and] at h
     exact room (by omega)
   have vp' := carryValid j vp

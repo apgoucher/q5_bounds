@@ -1,4 +1,4 @@
-import Q5Bounds.Q5.Lower.Frontend.CodePathSeparateTransfer
+import Q5Bounds.Q5.Lower.Frontend.CodePathSeparateWide
 
 noncomputable section
 namespace Q5Bounds.Frontend.SetProof.PathSeparate
@@ -45,7 +45,7 @@ theorem descRank (p : depth P ≤ (1000+δ)) (σ : Fin n → Idx F) (a : Idx F) 
   simp only [describe,both,formulaRank_all,formulaRank,guardRank]
   omega
 
-theorem specified (h : Inputs Γ d) (ed : d ≤ 30) (f : F.length ≤ 17) (g : Γ.length ≤ 15)
+theorem specified (h : Inputs Γ d) (ed : d ≤ 30) (f : F.length ≤ 18) (g : Γ.length ≤ 15)
     (p : depth P ≤ (1000+δ)) (ga : Live Γ a) (s : ∀ i, Live Γ (σ i)) :
     Deduction (result P σ a :: liftHyps .raw Γ) (describe P σ a) (32768+4*δ) (27095+12*δ) := by
   let r := result P σ a
@@ -55,14 +55,14 @@ theorem specified (h : Inputs Γ d) (ed : d ≤ 30) (f : F.length ≤ 17) (g : �
   have j : Ref Ξ (owner P (up ∘ up ∘ σ) (up (up a)) (up .here)) := .there (raiseOwner v)
   have l := (h.push .raw r).add.laws
   have le : 14140 + (d+2+2) + 3 ≤ 15000 := by omega
-  have small : (.raw :: .raw :: F).length + 1 ≤ 20 := by simp; omega
+  have small : (.raw :: .raw :: F).length + 1 ≤ 21 := by simp; omega
   have short : Ξ.length + 2 ≤ 20 := by
     simp only [Ξ,Δ,Quot.Input.add,List.length_cons,liftHyps,List.length_map]; omega
   have x : Live Ξ .here := ⟨.here⟩
   have live : ∀ i, Live Ξ ((up ∘ up ∘ σ) i) :=
     fun i => ((s i).push r).push _
-  have u := outgoing p l le small short ((ga.push r).push _) x live j
-  have w := incoming p l le small short ((ga.push r).push _) x live j
+  have u := outgoingWide p l le small short ((ga.push r).push _) x live j
+  have w := incomingWide p l le small short ((ga.push r).push _) x live j
   have t := targetRank p (up ∘ up ∘ σ) (up (up a)) .here
   have m := memRank (.here : Idx (.raw :: .raw :: F)) (up .here)
   have k := bothAt (δ:=δ) (p:=(mem .here (up .here)).imp
@@ -88,7 +88,7 @@ private theorem fresh {p : Form (.raw :: F)} {Ξ : Assumptions (.raw :: F)}
   · simp only [no,test,formulaRank_weaken,formulaRank_all,formulaRank,guardRank]; omega
   · omega
 
-theorem existsAt (h : Inputs Γ d) (ed : d ≤ 30) (f : F.length ≤ 17) (g : Γ.length ≤ 15)
+theorem existsAt (h : Inputs Γ d) (ed : d ≤ 30) (f : F.length ≤ 18) (g : Γ.length ≤ 15)
     (p : depth P ≤ (1000+δ)) (ga : Live Γ a) (s : ∀ i, Live Γ (σ i)) :
     Deduction Γ (quantified (describe P σ a)) (32768+4*δ) (27103+12*δ) := by
   have v := guardOwner (Ξ:=result P σ a :: liftHyps .raw Γ) (σ:=up ∘ σ) p
@@ -134,7 +134,7 @@ theorem readSchema (P : HF.Formula (n+1)) (σ : Fin n → Idx F) (a : Idx F) :
 
 def available (δ : Nat) (p : HF.Formula n) (d : Nat) : Prop :=
   ∀ {F : Ctx} {Γ : Assumptions F},
-    Inputs Γ (2*n) → F.length ≤ 7+n → Γ.length ≤ 5+n →
+    Inputs Γ (2*n) → F.length ≤ 8+n → Γ.length ≤ 5+n →
     ∀ σ : Fin n → Idx F, (∀ i, Live Γ (σ i)) →
       Deduction Γ (ambient p (nm ∘ σ)) (32768+4*δ) d
 

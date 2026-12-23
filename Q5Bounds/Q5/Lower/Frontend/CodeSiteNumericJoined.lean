@@ -80,19 +80,26 @@ private theorem mergeLt : Merge 0 Rest.ltLaw := by
   refine mergeGuards _ (by decide) ?_
   apply mergeTwo <;> decide
 
-private theorem mergeSome : Merge 0 Rest.someLaw := by
-  refine Merge.block (k:=28) ?_
-  unfold Rest.someBody
-  refine mergeGuards _ (by decide) ?_
-  apply mergeBinder
-  decide
+private theorem byIndex (u : Fin (1+k)) (h : u = shiftSlots 1 k 0)
+    (P : HF.Formula (1+k)) (a : Merge u P) : Merge (0 : Fin 1) (universals 1 k P) := by
+  subst u
+  exact Merge.block a
 
-private theorem mergeAll : Merge 0 Rest.allLaw := by
-  refine Merge.block (k:=29) ?_
+private theorem mergeSomeBody : Merge (28 : Fin 29) Rest.someBody := by
+  unfold Rest.someBody
+  refine mergeGuards (t:=(28 : Fin 29)) _ (by decide) ?_
+  exact mergeBinder false (by decide)
+
+private theorem mergeSome : Merge 0 Rest.someLaw :=
+  byIndex (k:=28) 28 rfl Rest.someBody mergeSomeBody
+
+private theorem mergeAllBody : Merge (29 : Fin 30) Rest.allBody := by
   unfold Rest.allBody
-  refine mergeGuards _ (by decide) ?_
-  apply mergeBinder
-  decide
+  refine mergeGuards (t:=(29 : Fin 30)) _ (by decide) ?_
+  exact mergeBinder true (by decide)
+
+private theorem mergeAll : Merge 0 Rest.allLaw :=
+  byIndex (k:=29) 29 rfl Rest.allBody mergeAllBody
 
 theorem mergeRest (p : HF.Formula 1) (h : p ∈ Rest.laws) : Merge 0 p := by
   simp only [Rest.laws,List.mem_cons,List.not_mem_nil,or_false] at h

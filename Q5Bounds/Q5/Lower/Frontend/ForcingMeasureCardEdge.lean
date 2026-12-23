@@ -76,9 +76,9 @@ private theorem firstEdge {j : Fin 8 → Fin n} (g : Pf Γ (rename j anchor) 0) 
   have third := Pin.reg (Order.Given.left (Order.Given.split afterTwo)) (by decide)
   have chain := Order.Given.left (Order.Given.split (Order.Given.right (Order.Given.split u)))
   have k : Pf Γ (.mem (j 1) (j 2)) 512 :=
-    pad (Order.Given.pf (Order.Given.left (Order.Given.split chain))) (by decide)
+    Force.pad (Order.Given.pf (Order.Given.left (Order.Given.split chain))) (by decide)
   have l : Pf Γ (.mem (j 2) (j 3)) 512 :=
-    pad (Order.Given.pf (Order.Given.left
+    Force.pad (Order.Given.pf (Order.Given.left
       (Order.Given.split (Order.Given.right (Order.Given.split chain))))) (by decide)
   exact Order.Compose.trans (HeadSite.PinBuild.ordinal third) l k
 
@@ -115,7 +115,7 @@ theorem cardEdgeAtHead (ρ : Fin 7 → Fin n)
   have uq : Decide.CheckUnique.Small Γ :=
     Decide.CheckUnique.derive E (c _ (setupExt Ω)) (c _ ax)
   have m : Pf Γ (.mem (α 6) (α 8)) 950 := Force.carry i (groundCardEdge _)
-  exact pad (cardEdge ρ (Pinned.siteAt i (setupSite col)) E pair zero uq v m k l)
+  exact Force.pad (cardEdge ρ (Pinned.siteAt i (setupSite col)) E pair zero uq v m k l)
     (by unfold T; omega)
 
 end Q5Bounds.Frontend.SetProof.Measure.Seed.Support

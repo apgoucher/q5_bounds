@@ -1,5 +1,7 @@
 import Q5Bounds.Q5.Lower.Frontend.CodeSiteRankUnionStageBase
-import Q5Bounds.Q5.Lower.Frontend.CodeSiteChooseSix
+import Q5Bounds.Q5.Lower.Frontend.CodeSiteChooseRight
+import Q5Bounds.Q5.Lower.Frontend.CodeSiteChoose
+import Q5Bounds.Q5.Lower.Frontend.ForcingJointSub
 import Q5Bounds.Q5.Lower.Frontend.ForcingJointThrough
 import Q5Bounds.Q5.Lower.Frontend.CodeJointHeadChoice
 
@@ -42,7 +44,7 @@ open private Order.Given Order.Given.mk Order.Given.left Order.Given.right
 open private Prepared.Bearing.anchorDepth from Q5Bounds.Q5.Lower.Frontend.ForcingBearing
 open private Prepared.Bearing.Pin.stages from Q5Bounds.Q5.Lower.Frontend.ForcingBearingPack
 open private Prepared.Bearing.HeadSite.Five.lowTagLaw
-  from Q5Bounds.Q5.Lower.Frontend.CodeSiteChooseSix
+  from Q5Bounds.Q5.Lower.Frontend.CodeSiteChoose
 
 private theorem limits {j : Fin 8 → Fin n} (h : Pf Γ (rename j anchor) 0) :
     Pf Γ (Head.limitAt (j 1)) 96 := by

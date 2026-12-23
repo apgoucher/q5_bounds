@@ -62,7 +62,7 @@ private theorem install (a : Basis Γ w κ L b)
   · exact a.names
   exact get i
 
-theorem atLevels (a : Basis Γ w κ L b) (low : Pf Γ (above κ) 8192)
+theorem atLevels (a : Basis Γ w κ L b) (low : Pf Γ (FamilySite.above κ) 8192)
     (high : Pf Γ (ex (level b.succ 0)) 8192)
     (size : price q + 64 ≤ K) (body : Use Γ w κ L b q d) :
     Pf Γ q (8192+d+96) := by
@@ -71,11 +71,11 @@ theorem atLevels (a : Basis Γ w κ L b) (low : Pf Γ (above κ) 8192)
   let Δ := p :: Γ.map (rename Fin.succ)
   have i := Order.added p Γ
   have j := Order.added r Δ
-  have s : price (above κ)+64 ≤ K := by
+  have s : price (FamilySite.above κ)+64 ≤ K := by
     have v := numbersDepth (0 : Fin (n+1))
-    rw [price,above,depth_ex,depth_and,depth]; unfold K; omega
+    rw [price,FamilySite.above,depth_ex,depth_and,depth]; unfold K; omega
   have sp : price p ≤ K := by
-    rw [price,above,depth_ex] at s
+    rw [price,FamilySite.above,depth_ex] at s
     unfold p price
     omega
   have sr : price (ex r) + 64 ≤ K := by

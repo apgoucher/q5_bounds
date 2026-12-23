@@ -33,15 +33,15 @@ private theorem readConstants {φ σ : Fin r → Fin n} {a : HF.Formula r}
   have c := b.grow (d:=h+74) (by omega)
   have rd (j) := constReads c pair (rows j) (l pt) (l j)
   have u := t (k:=h+74+2^16) (Force.sameContext Γ) (c.grow (by omega)) pair (σ pt) σ
-    (pad (l pt) (by omega)) (fun j => pad (l j) (by omega)) rd
+    (Force.pad (l pt) (by omega)) (fun j => Force.pad (l j) (by omega)) rd
   exact u.grow (by omega) (by omega)
 
 theorem runFrom (b : Build) : PointTransfer := by
   intro n r d h Γ e H U V a A pt small rr size σ τ lo links body
   have pay : 560 ≤ h := le_trans (by decide) a.tags.paid
   have live (j) : Pf Γ (.mem (τ j) V) (h+74) :=
-    pad (a.tags.graph.member (links j) a.linked (lo j)) (by omega)
-  refine pad (vector (d:=max h d + mass A * 2^34) a .const links ?_) (by omega)
+    Force.pad (a.tags.graph.member (links j) a.linked (lo j)) (by omega)
+  refine Force.pad (vector (d:=max h d + mass A * 2^34) a .const links ?_) (by omega)
   intro m Δ f j φ ψ link l v
   refine b (d:=d) (φ:=φ) (ψ:=ψ) (a.map j) A small (by omega) link ?_
   intro k Ξ g i R R' t x y
@@ -49,7 +49,7 @@ theorem runFrom (b : Build) : PointTransfer := by
   have scope := a.map ji
   refine body ji R R' t ?_ ?_
   · rw [relMap]
-    exact readConstants scope.left scope.tags.pair (fun u => pad (carry ji (lo u)) (by omega))
+    exact readConstants scope.left scope.tags.pair (fun u => Force.pad (carry ji (lo u)) (by omega))
       (l.map i) x pt small
   · rw [relMap]
     exact readConstants scope.right scope.tags.pair (fun u => carry ji (live u))

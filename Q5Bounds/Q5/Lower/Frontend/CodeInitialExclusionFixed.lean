@@ -89,8 +89,9 @@ theorem Positive.solve {Φ : List (HF.Formula 7)} (a : Positive Φ) :
 
 theorem ofPositive {Φ : List (HF.Formula 7)}
     (s : Shared Φ) (cost : ∀ p ∈ Φ, price p ≤ K) (len : Φ.length ≤ 2^237)
-    (a : Positive Φ) : Exclusion := by
-  refine ofSolution (Shared.append fixedPaid s) ?_ ?_ a.solve
+    (stable : Stable Φ) (a : Positive Φ) : Exclusion := by
+  refine ofSolution (Shared.append fixedPaid s) ?_ ?_
+    (by have z : Stable fixedTheory := Stable.closedMap CheckLow.rules _; exact fun {_} f g e => Stable.append z stable f g e) a.solve
   · intro p h
     exact (List.mem_append.mp h).elim (fixedCost p) (cost p)
   · rw [List.length_append,fixedLength]; omega

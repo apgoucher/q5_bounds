@@ -94,6 +94,6 @@ theorem setupCost : size (standard requests) ≤ 5960 := by
 theorem install (L : Nat) : FiniteTest.Install (Fixed.setup requests) L := by
   apply GraphKit.install
   have room := Fixed.margin L
-  exact (Nat.add_le_add_right setupCost 24).trans (by omega)
+  exact (Nat.add_le_add_right setupCost 27).trans (by omega)
 
 end Q5Bounds.Frontend.Source.Forcing.Realize.Critical

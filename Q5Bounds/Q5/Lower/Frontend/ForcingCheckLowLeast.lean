@@ -53,7 +53,7 @@ private theorem choose (r : Pf Γ (regularF κ) 24) (ih : Pf Γ (priorBound s u 
   rw [Line.rename_and,rename,renMin]
   exact (done sk).leftRight smallAt
 
-private theorem advance (r : Pf Γ (regularF κ) 24) (ih : Pf Γ (priorBound s u κ) 0) :
+private theorem advanceLeast (r : Pf Γ (regularF κ) 24) (ih : Pf Γ (priorBound s u κ) 0) :
     Goal Γ (seek s u κ) 164 := by
   let A := HF.Formula.mem s κ
   let B := Order.Compose.bounded u s
@@ -75,7 +75,7 @@ theorem least (a : CheckRank.Frame Γ κ L) (u : Fin n)
   let P := priorBound 0 u.succ κ.succ
   have m := seekDepth 0 u.succ κ.succ
   have j := priorSize 0 u.succ κ.succ
-  have adv := advance (u:=u.succ) (s:=0) (a.map (added P Γ)).reg
+  have adv := advanceLeast (u:=u.succ) (s:=0) (a.map (added P Γ)).reg
     (get List.mem_cons_self)
   have g : Pf Γ (.all (P.imp (seek 0 u.succ κ.succ))) 170 :=
     adv.imp.all (by simp only [P,depth]; omega)

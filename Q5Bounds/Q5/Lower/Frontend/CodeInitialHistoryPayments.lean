@@ -67,9 +67,10 @@ theorem resources (paid : Ready Γ auxiliary) :
   · exact paid.restrict (fun _ h => .tail _ (.tail _ (.tail _ h)))
 
 theorem withPayments (s : Shared Φ) (cost : ∀ p ∈ Φ, price p ≤ K)
-    (len : Φ.length ≤ 2^233) (supply : Listing (checked (payments ++ Φ))) :
+    (len : Φ.length ≤ 2^233) (stable : Stable Φ) (supply : Listing (checked (payments ++ Φ))) :
     DC.Exclusion := by
-  refine ofChecked (Shared.append funded s) ?_ ?_ supply
+  refine ofChecked (Shared.append funded s) ?_ ?_
+    (by have z : Stable payments := Stable.closedMap auxiliary _; exact fun {_} f g e => Stable.append z stable f g e) supply
   · intro p h
     exact (List.mem_append.mp h).elim (priceBound p) (cost p)
   · rw [List.length_append,paymentCount]

@@ -32,6 +32,7 @@ structure TraceFrame (ps : List (HF.Formula 5)) (Γ : List (HF.Formula n))
     (ρ : Fin 7 → Fin n) (j S u : Fin n) : Prop where
   frame : Frame ps Γ α W M L H t ρ j
   dom : Collection.Domain Γ α W M L S
+  middle : ∃ m, Checked.Card.FirstCheck Γ α m ∧ Inside Γ (targetSite α) L m 0
   atom : Atomic Γ α S
   graph : GraphOn Γ α S (t 5) (ρ 5)
   live : Pf Γ (named (targetSite α) u) 0
@@ -41,7 +42,9 @@ structure TraceFrame (ps : List (HF.Formula 5)) (Γ : List (HF.Formula n))
 theorem TraceFrame.map (a : TraceFrame ps Γ α W M L H t ρ j S u)
     (i : Force.extend f Γ Δ) :
     TraceFrame ps Δ (f ∘ α) (f W) (f M) (f L) (f H) (f ∘ t) (f ∘ ρ) (f j) (f S) (f u) :=
-  ⟨a.frame.map i,a.dom.map i,a.atom.map i,a.graph.map i,carry i a.live,
+  ⟨a.frame.map i,a.dom.map i,by
+      obtain ⟨m,j,t⟩ := a.middle
+      exact ⟨f m,j.map i,t.map i⟩,a.atom.map i,a.graph.map i,carry i a.live,
     carry i a.link,a.witness.map i⟩
 
 theorem TraceFrame.function (a : TraceFrame ps Γ α W M L H t ρ j S u) :

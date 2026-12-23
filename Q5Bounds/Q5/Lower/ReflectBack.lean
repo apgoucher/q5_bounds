@@ -3,7 +3,7 @@ import Q5Bounds.Q5.Lower.ReserveReflection
 
 /-! # Returning a bounded witness through the graph
 
-The caller moves by J. The evidence moves by G, which fixes a witness
+The caller moves by G. The evidence moves by G*G, which fixes a witness
 below the declared guard D. There is no search for a graph preimage. -/
 
 namespace Q5Bounds.Q5.Lower
@@ -40,40 +40,40 @@ theorem Installed.reflectBack {rest : List Cell}
     (P : Form (.raw::U)) (wide : formulaRank P + 1 < j.val)
     (hc : valueTerm c = true) (owner : Within (s.coords 0) (raw σ c))
     (hit : guardAt V (raw σ c) = some r) (ok : ClearArgs ρ)
-    (args : Follows (key D J) (arguments ρ σ) τ)
+    (args : Follows (key D G) (arguments ρ σ) τ)
     (small : Within D y) (keep : Keeps tables E)
     (value : E s (read P (empty m) (cons y τ)) v)
     (caller : E s (.kont (read (bounded c (pullNext P ρ)) (empty m) σ)) k) :
     Checked tables (fun _ _ => False) E s (.declare send) (v::k::rest) := by
-  obtain ⟨t,drop,both⟩ := h.relay.enter
-  have left : Rows tables [J] s t (formulaRank P + 1) :=
+  obtain ⟨t,drop,both⟩ := h.relay.back.enter
+  have left : Rows tables [G] s t (formulaRank P + 1) :=
     fun i hi => (both i (Nat.lt_of_le_of_lt hi wide)).1
-  have right : Rows tables [G] s t (formulaRank P) :=
+  have right : Rows tables [(tab m).mul G G] s t (formulaRank P) :=
     fun i hi => (both i (Nat.lt_of_le_of_lt (Nat.le_succ_of_le hi) wide)).2
-  have fixed : rename tab [G] y = y := small.fix G h.relay.fixes
+  have fixed : rename tab [(tab m).mul G G] y = y := small.fix ((tab m).mul G G) h.relay.back.fixes
   have young : Within (t.coords 0) y := by
-    have fit : Within (t.coords 0) (rename tab [G] y) :=
+    have fit : Within (t.coords 0) (rename tab [(tab m).mul G G] y) :=
       right.live (X := obj tab m) (x := y) (LaverWA0.MoveLive.valueHigher small h.live.le)
     rwa [fixed] at fit
-  have bound : IsSmallAt V y (raw ((space m F).act [J] σ) c) := by
-    refine .inr ⟨_,?_,LaverWA0.MoveLive.valueHigher small h.window.covers⟩
+  have bound : IsSmallAt V y (raw ((space m F).act [G] σ) c) := by
+    refine .inr ⟨_,?_,LaverWA0.MoveLive.valueHigher small h.relay.jump⟩
     rw [raw_move,MoveLiveNest.guardAt_rename,hit]
     rfl
-  have owns : Within (t.coords 0) (raw ((space m F).act [J] σ) c) := by
+  have owns : Within (t.coords 0) (raw ((space m F).act [G] σ) c) := by
     rw [raw_move]
     exact left.live (X := obj tab m) (x := raw σ c) owner
   have align : Eq (α := (space m (.raw::U)).carrier)
-      (@Space.act tab m (space m (.raw::U)) [G] (cons y τ))
-      (cons y (arguments ρ ((space m F).act [J] σ))) := by
-    refine (cons_map tab [G] y τ).trans ?_
+      (@Space.act tab m (space m (.raw::U)) [(tab m).mul G G] (cons y τ))
+      (cons y (arguments ρ ((space m F).act [G] σ))) := by
+    refine (cons_map tab [(tab m).mul G G] y τ).trans ?_
     rw [fixed]
     exact congrArg (fun x : Tuple m U => @cons m _ Kind.raw y x)
-      ((h.relay.matchTuple args).symm.trans (arguments_move ρ ok σ [J]).symm)
-  have used := ((atForm m P).act [G] (cons y τ)).trans (congrArg (atForm m P).run align)
-  have field := keep.move (fs := [G]) (t := t) value (by rw [read_rank]; exact right)
-  change E t (((atForm m P).run (cons y τ)).map tab [G]) v at field
+      ((h.relay.back.matchTuple args).symm.trans (arguments_move ρ ok σ [G]).symm)
+  have used := ((atForm m P).act [(tab m).mul G G] (cons y τ)).trans (congrArg (atForm m P).run align)
+  have field := keep.move (fs := [(tab m).mul G G]) (t := t) value (by rw [read_rank]; exact right)
+  change E t (((atForm m P).run (cons y τ)).map tab [(tab m).mul G G]) v at field
   rw [used] at field
-  have evidence := keep.convert field (read_next P ρ ok ((space m F).act [J] σ) y).symm
+  have evidence := keep.convert field (read_next P ρ ok ((space m F).act [G] σ) y).symm
   let U' := pullNext P ρ
   have rP : formulaRank U' = formulaRank P := by
     have eq := (read_next P ρ ok σ y).rank
@@ -86,15 +86,15 @@ theorem Installed.reflectBack {rest : List Cell}
     rw [eq,formulaRank]
     change max 0 (max 0 (formulaRank U')) = _
     simp [rP]
-  have moved := keep.move (t := t) (fs := [J]) caller (by
+  have moved := keep.move (t := t) (fs := [G]) caller (by
     rw [Ty.rank,read_rank]
-    change Rows tab [J] s t (formulaRank (bounded c U') + 1)
+    change Rows tab [G] s t (formulaRank (bounded c U') + 1)
     rw [rank]
     exact left)
-  have eq := ((atForm m (bounded c U')).kont).act [J] σ
-  change E t (((atForm m (bounded c U')).kont.run σ).map tab [J]) k at moved
+  have eq := ((atForm m (bounded c U')).kont).act [G] σ
+  change E t (((atForm m (bounded c U')).kont.run σ).map tab [G]) k at moved
   rw [eq] at moved
-  exact Checked.advance drop (Q5Bounds.Q5.Lower.sendWitness (σ := (space m F).act [J] σ)
+  exact Checked.advance drop (Q5Bounds.Q5.Lower.sendWitness (σ := (space m F).act [G] σ)
     hc bound owns young evidence moved)
 
 end Q5Bounds.Q5.Lower

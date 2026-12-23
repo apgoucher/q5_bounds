@@ -48,7 +48,7 @@ private theorem Known.atHeight (t : Known Γ P d) (e : d ≤ h) : D Γ P h :=
 
 theorem Prior.eliminate (s : Prior Γ E R d)
     (t : D Γ (description E W R κ l L) 0) :
-    D Γ (result E) (d+1310) := by
+    D Γ (result E) (d+1510) := by
   have x := Known.mk t (priceDescription ..)
   unfold description at x
   have y := x.left
@@ -70,25 +70,25 @@ theorem Prior.eliminate (s : Prior Γ E R d)
   exact a.heightsOf (s.tests.pad (by omega))
 
 theorem Prior.useNames (s : Prior Γ E R d) (h : D Γ (fourNames E R) k) :
-    D Γ (result E) (max d k + 1350) := by
+    D Γ (result E) (max d k + 1550) := by
   have sz := priceNames E R
   unfold fourNames at sz h
-  refine (s.obtainName (k:=d+1330) sz h ?_).enlarge le_rfl (by omega)
+  refine (s.obtainName (k:=d+1530) sz h ?_).enlarge le_rfl (by omega)
   intro a h₁
   rw [formulaRank_ex] at sz
   unfold threeNames at h₁
-  refine (a.obtainName (k:=d+1326) ((le_max_right ..).trans sz) h₁ ?_).enlarge le_rfl (by omega)
+  refine (a.obtainName (k:=d+1526) ((le_max_right ..).trans sz) h₁ ?_).enlarge le_rfl (by omega)
   intro b h₂
   unfold threeNames at sz
   rw [formulaRank_ex] at sz
   unfold twoNames at h₂
-  refine (b.obtainName (k:=d+1322) ((le_max_right ..).trans ((le_max_right ..).trans sz))
+  refine (b.obtainName (k:=d+1522) ((le_max_right ..).trans ((le_max_right ..).trans sz))
     h₂ ?_).enlarge le_rfl (by omega)
   intro c h₃
   unfold twoNames at sz
   rw [formulaRank_ex] at sz
   unfold lastName at h₃
-  refine (c.obtainName (k:=d+1318)
+  refine (c.obtainName (k:=d+1518)
     ((le_max_right ..).trans ((le_max_right ..).trans ((le_max_right ..).trans sz)))
     h₃ ?_).enlarge le_rfl (by omega)
   intro t h₄

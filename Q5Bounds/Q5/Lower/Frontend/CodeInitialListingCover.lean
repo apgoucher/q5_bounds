@@ -47,7 +47,8 @@ def args (w : Site n) (q η Y B F S : Fin n) : Fin 9 → Fin n :=
 
 theorem clauseMap (f : Fin n → Fin m) : rename f (clause w q η Y B F S a) =
     clause (w.map f) (f q) (f η) (f Y) (f B) (f F) (f S) (f a) := by
-  simp only [clause,rename,Decide.renCheck,presentMap]; rfl
+  rw [clause,rename,rename,rename,rename,Decide.renCheck,presentMap]
+  rfl
 
 theorem earlierMap (f : Fin n → Fin m) : rename f (earlier w q η Y B F S a) =
     earlier (w.map f) (f q) (f η) (f Y) (f B) (f F) (f S) (f a) := by
@@ -96,7 +97,9 @@ theorem ax (h : GroundRules.Ready Γ [registration]) (w : Site n) (q η Y B F S 
     Pf Γ (.imp (progress w q η Y B F S) (reached w q η Y B F S)) 18 := by
   have a := h.induct (P:=testAt) (a:=by decide) (s:=testSize.trans (by decide))
     List.mem_cons_self (args w q η Y B F S)
-  simp only [inductionF,progressiveF,beforeF,testAt,rename,clauseMap] at a
+  rw [Line.Ground.rename_induction,testAt,clauseMap] at a
+  unfold inductionF progressiveF beforeF at a
+  rw [clauseMap] at a
   exact a
 
 def Step (Γ : List (HF.Formula n)) (w : Site n) (q η Y B F S : Fin n) : Prop :=

@@ -1,4 +1,4 @@
-import Q5Bounds.Q5.Lower.Frontend.CodeSiteChooseMix
+import Q5Bounds.Q5.Lower.Frontend.CodeSiteChooseCheck
 import Q5Bounds.Q5.Lower.Frontend.ForcingSignedMoves
 import Q5Bounds.Q5.Lower.Frontend.ForcingMeasureComponents
 
@@ -91,60 +91,6 @@ theorem commutePoint (g : Registry Γ e) (H : Measure.Pinned.Equality Γ)
 def Images (Γ : List (HF.Formula n)) (e A : Fin n) :=
   ∀ {m : Nat} {Δ : List (HF.Formula m)} {g : Fin n → Fin m}, Force.extend g Γ Δ →
     ∀ a, Pf Δ (.mem a (g A)) (2^100+2330) → Pf Δ (image (g e) a) (2^105)
-
-private theorem commuteAt
-    (gr : Registry Γ (σ 6)) (E : Measure.Pinned.Equality Γ)
-    (l : Pf Γ (entry (σ 6) (σ 8) (σ 9)) 512)
-    (src : Pf Γ (rename σ Saved.sourceF) (2^100+2323))
-    (has : Images Γ (σ 6) (σ 0))
-    {g : Fin n → Fin m} (i : Force.extend g Γ Δ)
-    (p a y b : Fin m)
-    (v : Pf Δ (.mem p (g (σ 1))) 0)
-    (py : Pf Δ (entry (g (σ 6)) p y) 0)
-    (pa : Pf Δ (cutF p (g (σ 8)) a) 0)
-    (yb : Pf Δ (cutF y (g (σ 9)) b) 0) :
-    Pf Δ (entry (g (σ 6)) a b) (2^105+48) := by
-  have r : Saved.At Γ σ Saved.sourceF (2^100+2323) :=
-    ⟨src, PinBuild.sourceDepth.trans (by decide)⟩
-  unfold Saved.sourceF at r
-  have k := (((r.map i).inst p).inst a).pf
-  simp only [rename,renCut] at k
-  have u := has i a (pad (ap (ap k v) pa) (by decide))
-  exact commutePoint (gr.map i) (E.map i) (carry i l) u py pa yb
-
-private theorem commuteDepth : depth Saved.commuteF ≤ 430 := by
-  have h := Saved.lawsDepth
-  rw [Saved.laws,depth_and,depth_and,depth_and] at h
-  omega
-
-theorem commute
-    (gr : Registry Γ (σ 6)) (E : Measure.Pinned.Equality Γ)
-    (l : Pf Γ (entry (σ 6) (σ 8) (σ 9)) 512)
-    (src : Pf Γ (rename σ Saved.sourceF) (2^100+2323))
-    (has : Images Γ (σ 6) (σ 0)) :
-    Pf Γ (rename σ Saved.commuteF) (2^105+72) := by
-  suffices h : Goal Γ (rename σ Saved.commuteF) (2^105+72) from
-    h ((depth_rename ..).le.trans commuteDepth)
-  simp only [Saved.commuteF,rename,renCut,Order.renameEntry]
-  apply Goal.all
-  apply Goal.all
-  apply Goal.all
-  apply Goal.all
-  apply Goal.imp
-  apply Goal.imp
-  apply Goal.imp
-  apply Goal.imp
-  apply done
-  apply commuteAt (σ:=σ) gr E l src has
-    (g:=Fin.succ ∘ Fin.succ ∘ Fin.succ ∘ Fin.succ) _ 3 2 1 0
-  · exact get (.tail _ (.tail _ (.tail _ List.mem_cons_self)))
-  · exact get (.tail _ (.tail _ List.mem_cons_self))
-  · exact get (.tail _ List.mem_cons_self)
-  · exact get List.mem_cons_self
-  · intro p q
-    rw [←Line.rename_comp,←Line.rename_comp,←Line.rename_comp]
-    exact .tail _ (.tail _ (.tail _ (.tail _ (List.mem_map_of_mem
-      (List.mem_map_of_mem (List.mem_map_of_mem (List.mem_map_of_mem q)))))))
 
 end Q5Bounds.Frontend.SetProof.Prepared.Bearing.HeadSite.Five
 end

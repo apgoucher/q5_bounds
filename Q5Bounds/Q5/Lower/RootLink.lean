@@ -2,6 +2,7 @@ import Q5Bounds.Q5.Lower.Frontend.TestRank
 import Q5Bounds.Q5.Lower.RejectRoot
 import Q5Bounds.Q5.Lower.RootClose
 import Q5Bounds.Q5.Lower.Superhuge
+import Q5Bounds.Q5.Lower.Two.Theory
 
 /-! # Compare a translated body with the actual conclusion of the proof
 
@@ -61,7 +62,7 @@ theorem fields_link (correct : Detects S test) (ρ : Nat → Nat) :
   rfl
 
 theorem safe_link (correct : Detects ArithmeticPath.canonical test) :
-    Rejector ZFCsuperhuge (link ArithmeticPath.canonical test) := by
+    Rejector ZFCsuperTwo (link ArithmeticPath.canonical test) := by
   intro p hp D n L hit
   obtain ⟨x,_,a,_,t,_,eq,miss⟩ := (fields_link correct _).mp hit
   change ProofCode.input D = _ at eq

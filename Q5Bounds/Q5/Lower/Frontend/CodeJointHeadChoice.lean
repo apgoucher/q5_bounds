@@ -45,11 +45,16 @@ theorem carryCofinal (i : Force.extend f Γ Δ) (p : Pf Γ (cofinal b) d) :
 private def chosen (h c b : Fin n) := andF (.mem h c) (andF (.mem c b)
   (rename (fun _ => c) goodHead))
 
-private theorem above (v : Pf Γ (cofinal b) 48) (a : Pf Γ (.mem h b) 24) :
-    Order.Given Γ (ex (chosen h.succ 0 b.succ)) 51 := by
-  have size : depth (cofinal b) ≤ 710 := by
-    rw [cofinal,depth_rename]
-    exact ForcedFinish.Link.top_depth.trans (by decide)
+private def selected (G : HF.Formula 1) (h c b : Fin n) := andF (.mem h c) (andF (.mem c b)
+  (rename (fun _ => c) G))
+
+private def ample (G : HF.Formula 1) (b : Fin n) := rename (fun _ : Fin 1 => b)
+  (.all (.imp (.mem 0 1) (ex (andF (.mem 1 0)
+    (andF (.mem 0 2) (rename (fun _ => 0) G))))))
+
+private theorem aboveAbstract (G : HF.Formula 1) (v : Pf Γ (ample G b) 48) (a : Pf Γ (.mem h b) 24)
+    (size : depth (ample G b) ≤ 710) :
+    Order.Given Γ (ex (selected G h.succ 0 b.succ)) 51 := by
   have f := (v.allE h).enlarge (max_le le_rfl
     ((Nat.le_add_right _ 64).trans (Order.space size))) le_rfl
   have aux {P : HF.Formula (n+1)} (d : depth (.all P) ≤ 710) :
@@ -57,9 +62,16 @@ private theorem above (v : Pf Γ (cofinal b) 48) (a : Pf Γ (.mem h b) 24) :
     rw [depth_rename]; rw [depth] at d; omega
   have j := aux size
   simp only [rename,Line.rename_ex,Line.rename_and,Line.rename_comp] at f j
-  change Pf Γ ((HF.Formula.mem h b).imp (ex (chosen h.succ 0 b.succ))) 50 at f
-  change depth ((HF.Formula.mem h b).imp (ex (chosen h.succ 0 b.succ))) ≤ 710 at j
+  change Pf Γ ((HF.Formula.mem h b).imp (ex (selected G h.succ 0 b.succ))) 50 at f
+  change depth ((HF.Formula.mem h b).imp (ex (selected G h.succ 0 b.succ))) ≤ 710 at j
   exact Order.Given.mk (ap f a) (by rw [depth] at j; omega)
+
+private theorem above (v : Pf Γ (cofinal b) 48) (a : Pf Γ (.mem h b) 24) :
+    Order.Given Γ (ex (chosen h.succ 0 b.succ)) 51 := by
+  have size : depth (cofinal b) ≤ 710 := by
+    rw [cofinal,depth_rename]
+    exact ForcedFinish.Link.top_depth.trans (by decide)
+  exact aboveAbstract goodHead v a size
 
 theorem levelIn (a : CheckRank.Frame Γ b M) (j : Pf Γ (.mem c b) 24)
     (l : CheckRank.Frame Γ c L) : Pf Γ (.mem L M) (2^120) := by

@@ -33,7 +33,7 @@ theorem take {P : HF.Formula (n+1)} (h : Pf Γ (guard P) 0)
   have b := body (Force.comp (bind Γ T) (Force.comp (Force.addContext Θ R)
     (Force.addContext (R :: Θ) P))) (get (.tail _ List.mem_cons_self)) (get List.mem_cons_self)
   have a := (b.inlineProof (extra R (t.right c))).inlineProof (t.left c)
-  exact pad (Deriv.exE (p:=T) (q:=Q) h a (room (small.trans (by decide))) size) (by omega)
+  exact pad (Deriv.exE (p:=T) (q:=Q) h a (Strong.room (small.trans (by decide))) size) (by omega)
 
 theorem inside {P : HF.Formula (n+1)} (small : depth (guard P) ≤ 800) :
     depth P ≤ 800 := by rw [DecoderArithmetic.Path.guard,depth_ex,depth_and] at small; omega

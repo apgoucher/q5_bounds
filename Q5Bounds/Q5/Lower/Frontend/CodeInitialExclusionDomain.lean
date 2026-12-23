@@ -33,7 +33,8 @@ theorem childImage (c : Initial.Context Γ E W R L Y κ l)
 theorem memberDomain (c : Initial.Context Γ E W R L Y κ l)
     (low : Pf Γ (.mem T W) d) (a : Pf Γ (.mem x T) e) :
     Pf Γ (.mem x R) (max (max 7 d + 1) (max 7 e + 2) + 48) := by
-  refine openImage (childImage c c.part.wr low) (of_decide_eq_true rfl) ?_
+  obtain ⟨_,_,_,wt,_⟩ := c.part.stairs
+  refine openImage (childImage c wt low) (of_decide_eq_true rfl) ?_
   intro m Δ f h v edge
   have b := c.map h
   have hit := childImage b edge (x:=f x) (carry h a)

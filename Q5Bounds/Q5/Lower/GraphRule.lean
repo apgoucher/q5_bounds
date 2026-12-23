@@ -42,7 +42,7 @@ def reflected (j : Fin (V+1)) (c d : Raw F) (u : ClearArgs ρ) (v : ClearArgs η
   holds x s := ∃ p w q r D J G J₀,
     Installed tables s j p w q r D J G J₀ ∧
     guardAt V (raw x c) = some r ∧ guardAt V (raw x d) = some D ∧
-    Follows (key D J) (arguments ρ x) (arguments η x)
+    Follows (key D G) (arguments ρ x) (arguments η x)
   keep := by
     intro x s t fs _ h rows
     change Tuple m F at x

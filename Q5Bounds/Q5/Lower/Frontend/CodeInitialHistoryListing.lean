@@ -92,8 +92,8 @@ theorem listing (a : Enumeration Φ) : Listing (checked (payments ++ Φ)) := by
     (accept Q high r h (pad o (by decide)) (pad z.check (by decide)) reply)
 
 theorem ofEnumeration (s : Shared Φ) (cost : ∀ p ∈ Φ, price p ≤ K)
-    (len : Φ.length ≤ 2^233) (a : Enumeration Φ) : DC.Exclusion :=
-  withPayments s cost len (listing a)
+    (len : Φ.length ≤ 2^233) (stable : Stable Φ) (a : Enumeration Φ) : DC.Exclusion :=
+  withPayments s cost len stable (listing a)
 
 end Q5Bounds.Frontend.SetProof.GraphCollect.Assemble.Gap.Early.Index.DC.Exclusion.PathName.Coverage
 end

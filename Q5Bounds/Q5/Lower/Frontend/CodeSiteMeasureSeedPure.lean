@@ -202,6 +202,22 @@ theorem bijNew (h : Facts Γ J l u s j) : Pr Γ (bijective j l s) 472 := by
   have m := h.fnNew.andI (h.totalNew.andI h.noStrays (by seed_cost)) (by seed_cost)
   exact m.andI (h.onto.andI h.injNew (by seed_cost)) (by seed_cost)
 
+/-- If J sends i to l on the old domain, the increasing enumeration
+of the seed takes i to its own domain l. -/
+theorem pointed (h : Facts Γ J l u s j) (il : Pr Γ (.mem i l) 0)
+    (lu : Pr Γ (.mem l u) 0) (old : Pr Γ (entry J i l) 0) :
+    Pr Γ (Two.orderType s i) 544 := by
+  have lmem := h.hit (Measure.pad il (by decide)) (Measure.pad lu (by decide))
+    (Measure.pad old (by decide))
+  have ent := h.keep (Measure.pad il (by decide)) lmem (Measure.pad old (by decide))
+  have inner : Pr Γ (ex (andF (bijective 0 l.succ s.succ)
+      (andF (preserves 0) (entry 0 i.succ l.succ)))) 508 :=
+    Deriv.exI j (h.bijNew.andI (h.ordNew.andI ent (by seed_cost)) (by seed_cost)) (by seed_cost)
+  unfold Two.orderType
+  exact Deriv.exI l (lmem.andI inner (by seed_cost)) (by
+    unfold Two.increasing
+    seed_cost)
+
 end Facts
 end Q5Bounds.Frontend.SetProof.Search.Reflection.Operation.Forward.Joint.Lookup.Listing.SeedTests.Image
 end

@@ -2,7 +2,7 @@ import Q5Bounds.Theory
 import Q5Bounds.Theory.Ordinals
 
 /-!
-# The theory for the period-32 lower bound
+# Shared membership formulas for the period-32 lower bound
 
 All the nonlogical axioms below are pure membership sentences. The ambient
 signature is shared with the numerical translation so that the same Hilbert
@@ -10,7 +10,8 @@ proof syntax works unchanged. In particular, no axiom mentions the extra
 unary function of that signature.
 
 The ultrafilter definition uses only quantification over sets. Graphs
-use Kuratowski ordered pairs.
+use Kuratowski ordered pairs. The pointed order type and the full
+2-superhuge axiom are defined in `Two/Theory.lean`.
 -/
 
 namespace Q5Bounds.Q5.Lower
@@ -45,14 +46,6 @@ def uncountableCardinal (κ : Fin n) : Form n :=
     (ex (andF (.mem 0 κ.succ) (.all (both (.mem 0 1) (number 0)))))
     (.all (.imp (.mem 0 κ.succ) (notF (ex (bijective 0 1 κ.succ.succ))))))
 
-def orderType (s κ : Fin n) : Form n :=
-  ex (andF (bijective 0 κ.succ s.succ)
-    (.all (.all (.all (.all (.imp (entry 4 3 1)
-      (.imp (entry 4 2 0) (both (.mem 3 2) (.mem 1 0)))))))))
-
-def domain (D κ lam : Fin n) : Form n :=
-  .all (both (.mem 0 D.succ) (andF (subset 0 lam.succ) (orderType 0 κ.succ)))
-
 def ultrafilter (U D : Fin n) : Form n :=
   let proper := HF.Formula.all (.imp (.mem 0 U.succ)
     (andF (subset 0 D.succ) (ex (.mem 0 1))))
@@ -82,19 +75,6 @@ def normal (U lam : Fin n) : Form n :=
   .all (.imp (.mem 0 U.succ) (.all (.imp (mapOn 0 1 lam.succ.succ)
     (.imp regressive constant))))
 
-def hugeAt (κ lam : Fin n) : Form n :=
-  let measure : Form (n+2) :=
-    andF (domain 1 κ.succ.succ lam.succ.succ) (andF (ultrafilter 0 1)
-      (andF (fine 0 lam.succ.succ) (andF (complete 0 κ.succ.succ) (normal 0 lam.succ.succ))))
-  andF (.mem κ lam) (andF (uncountableCardinal κ)
-    (andF (uncountableCardinal lam) (ex (ex measure))))
-
-def isSuperhuge (κ : Fin n) : Form n :=
-  .all (.imp (ordinalFormula 0) (ex (andF (.mem 1 0) (hugeAt κ.succ.succ 0))))
-
-def unbounded : Form 0 :=
-  .all (.imp (ordinalFormula 0) (ex (andF (.mem 1 0) (isSuperhuge 0))))
-
 end Superhuge
 
 /-- ZF with pure Separation and Collection, in the shared signature. -/
@@ -102,10 +82,5 @@ inductive PureZF : Theory lang where
   | core (ax : PureZFCore.Axiom) : PureZF (pureSentence (PureZFCore.sentence ax))
   | sep {n} (φ : HF.Formula (n+1)) : PureZF (separation φ)
   | collect {n} (φ : HF.Formula (n+2)) : PureZF (collection φ)
-
-/-- A proper class of 1-superhuge cardinals, as a single pure sentence. -/
-def superhugeSentence : Sentence lang := pureSentence Superhuge.unbounded
-
-def ZFCsuperhuge : Theory lang := fun s => (PureZF s ∨ s = choice) ∨ s = superhugeSentence
 
 end Q5Bounds.Q5.Lower

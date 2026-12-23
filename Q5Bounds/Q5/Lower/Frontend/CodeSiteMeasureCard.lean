@@ -1,5 +1,6 @@
 import Q5Bounds.Q5.Lower.Frontend.CodeSiteMeasureCardOrdinal
 import Q5Bounds.Q5.Lower.Frontend.CodeSiteMeasureCardPure
+import Q5Bounds.Q5.Lower.Frontend.CodeSiteMeasureFirstEdge
 
 /-! # The cardinal at the first checked index
 
@@ -73,7 +74,7 @@ theorem assemble (A : Foundation.Data Γ w) (C : Decide.NameClosure Γ w)
     (nums : Pf Γ (tr w p ρ (numbersBelow 1)) (68*T))
     (edge : Pf Γ (tr w p ρ (.mem 1 2)) (318*T+100))
     (lift : Pf Γ (tr w p ρ (moves 1 2)) (318*T)) :
-    Pf Γ (tr w p ρ (uncountableCardinal 1)) (319*T) := by
+    Pf Γ (tr w p ρ (uncountableCardinal 1)) (318*T+12200) := by
   have eq : ForcedUnique.Equalities Γ w p (318*T+100) :=
     ForcedUnique.equalities A C v (by decide)
   have b : Bundle.Ready Γ w p ρ tests (318*T+100) := by
@@ -97,18 +98,18 @@ end Card
 
 attribute [local irreducible] tr checkAt
 
-theorem cardAt (e : Force.extend α (expanded (target (site (Funded.inputs ps)))) Γ)
+theorem cardAt {θ : Fin n} (e : Force.extend α (expanded (target (site (Funded.inputs ps)))) Γ)
     (un : Universe Γ α (ρ 0) W M)
     (names : ∀ j, Pf Γ (named (targetSite α) (ρ j)) 512)
     (ck : Pf Γ (checkAt (ρ 1) (α 6)) 512)
-    (cl : Pf Γ (checkAt (ρ 2) (α 8)) (318*T))
+    (kl : Pf Γ (.mem (α 6) θ) 950) (cl : Pf Γ (checkAt (ρ 2) θ) 0)
     (move : Pf Γ (tr (targetSite α) (α 13) ρ (moves 1 2)) (318*T)) :
-    Pf Γ (tr (targetSite α) (α 13) ρ (uncountableCardinal 1)) (319*T) := by
+    Pf Γ (tr (targetSite α) (α 13) ρ (uncountableCardinal 1)) (318*T+12200) := by
   have r : GroundRules.Ready Γ Measure.Seed.Support.Pick.Comparison.rules :=
     fun a h => BoundedName.receipt e (Funded.comparisonPaid a h) a List.mem_cons_self
   have col := collectionInputs
     (Operation.base (full (Forward.Joint.augment (baseList (site (Funded.inputs ps))))))
-  have edge := Measure.Seed.Support.cardEdgeAtHead ρ e col (validAt e) ck cl
+  have edge := Measure.Seed.Support.firstEdgeAtHead ρ e col (validAt e) (Force.pad kl (by decide)) ck cl
   exact Card.assemble (basis e) un.closure un.data.low.ground.equality r (validAt e) names
     (Card.ordinalAt (ρ:=ρ) e un (names 1) ck) (Card.numbersAt (ρ:=ρ) e un ck)
     (Force.pad edge (by decide)) move

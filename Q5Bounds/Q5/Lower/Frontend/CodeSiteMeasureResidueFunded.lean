@@ -27,7 +27,8 @@ variable {n m d : Nat} {Γ : List (HF.Formula n)} {Δ : List (HF.Formula m)}
 
 attribute [local irreducible] Force.tr Force.checkAt
 
-open Superhuge (subset domain orderType both)
+open Superhuge (subset both)
+open Two (domain orderType)
 open Force (edge carryValid carryEdge carryTr)
 open Atoms.EqLogic (memAt eqAt active carryEq carryActive)
 open Collection.Cross (Run ReadyRooms Boxes Up Down)
@@ -35,9 +36,9 @@ variable {x y p q S u : Fin n}
 
 attribute [local irreducible] memAt eqAt
 
-open Collection.Cross (withScope upOrderType upBijective)
+open Collection.Cross (withScope upPointed upBijective)
 
-theorem orderUp : OrderUp := upOrderType (0 : Fin 4) 2
+theorem orderUp : OrderUp := upPointed (0 : Fin 4) 2
 
 theorem Transport.funded (ps : List (HF.Formula 5)) : Transport ps :=
   Transport.ofPoints Measure.Pinned.Signed.Calc.run (withScope Funded.collectionPaid)

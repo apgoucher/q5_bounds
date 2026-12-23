@@ -38,7 +38,7 @@ theorem chain {Z : HF.Formula n} {a b : Nat}
     Reading Γ P Z (max a b) (max k d+4) :=
   ⟨l.left.trans (Nat.le_max_left _ _), r.right.trans (Nat.le_max_right _ _),
     compose (l.left.trans s) (r.right.trans t) l.read r.read,
-    pad (compose (r.right.trans t) (l.left.trans s) r.write l.write) (by omega)⟩
+    Force.pad (compose (r.right.trans t) (l.left.trans s) r.write l.write) (by omega)⟩
 
 theorem atValue (law : Pf Γ (output i U A B R) 0) (lo : Pf Γ (.mem x U) k) :
     Reading Γ (payload (formula i) x U A B) (.mem x R) 128 (k+120) := by
@@ -49,20 +49,20 @@ theorem atValue (law : Pf Γ (output i U A B R) 0) (lo : Pf Γ (.mem x U) k) :
   have z := (b.right.under F).ap
     (((done (extra F lo)).leftRight (done (get (d:=0) List.mem_cons_self))) b.right.assume.size)
   refine ⟨sm,of_decide_eq_true rfl,?_,?_⟩
-  · exact pad ((done z.pf).imp (by simp only [depth]; omega)) (by omega)
+  · exact Force.pad ((done z.pf).imp (by simp only [depth]; omega)) (by omega)
   · have q : depth ((HF.Formula.mem x R).imp F) ≤ 430 := by simp only [depth]; omega
-    exact pad ((done low.pf).imp q) (by omega)
+    exact Force.pad ((done low.pf).imp q) (by omega)
 
 end Calc
 
 theorem Scope.grow (s : Scope Γ e H U V h) (hd : h ≤ d) : Scope Γ e H U V d := by
   obtain ⟨a,b⟩ := s.tags.witness
   refine ⟨⟨s.tags.graph,s.tags.box.grow hd,s.tags.paid.trans hd,s.tags.pair,
-    ⟨a,pad b hd⟩,pad s.tags.down hd,?_⟩,s.left.grow hd,s.right.grow hd,
-    pad s.linked hd,pad s.small hd,s.paid.trans hd,s.sep,fun j x sub => pad (s.subs j x sub) hd⟩
+    ⟨a,Force.pad b hd⟩,Force.pad s.tags.down hd,?_⟩,s.left.grow hd,s.right.grow hd,
+    Force.pad s.linked hd,Force.pad s.small hd,s.paid.trans hd,s.sep,fun j x sub => Force.pad (s.subs j x sub) hd⟩
   intro i
   obtain ⟨x,y,z,t,u,v⟩ := s.tags.bits i
-  exact ⟨x,y,pad z hd,pad t hd,pad u hd,pad v hd⟩
+  exact ⟨x,y,Force.pad z hd,Force.pad t hd,Force.pad u hd,Force.pad v hd⟩
 
 end Q5Bounds.Frontend.SetProof.Measure.Pinned.Signed
 end

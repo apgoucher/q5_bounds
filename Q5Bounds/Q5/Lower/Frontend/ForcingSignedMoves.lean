@@ -69,7 +69,7 @@ private theorem join3 (l : Pf Γ (entry e x x') h) (j : Pf Γ (entry e y y') h)
     Pf Γ (links3 e x y z x' y' z') (h+72) := by
   have a := k.andI (emptyProof Γ) (by simp only [price,K,depth_and,entryDepth,emptyTail,depth]; decide)
   have b := j.andI a (by simp only [price,K,depth_and,entryDepth,emptyTail,depth]; decide)
-  exact pad (l.andI b (by simp only [price,K,depth_and,entryDepth,emptyTail,depth]; decide)) (by omega)
+  exact Force.pad (l.andI b (by simp only [price,K,depth_and,entryDepth,emptyTail,depth]; decide)) (by omega)
 
 private theorem sendTri {P : HF.Formula 3} (g : Registry Γ e)
     (u : Clause.move P ∈ tests.clauses) (s : depth P ≤ 470) (pay : 568 ≤ h)
@@ -90,9 +90,9 @@ private theorem sendTri {P : HF.Formula 3} (g : Registry Γ e)
   simp only [Superhuge.both,Line.rename_and,rename,renTri] at t
   have f : Pf Γ ((links3 e x y z x' y' z').imp
       (Superhuge.both (tri P x y z) (tri P x' y' z'))) 564 := t
-  have r := ap f (join3 l j k (by omega))
+  have r := Force.ap f (join3 l j k (by omega))
   have c := r.left (capacity (by simp only [depth_and,depth,tri,depth_rename]; omega))
-  exact pad (ap c p) (by omega)
+  exact Force.pad (Force.ap c p) (by omega)
 
 theorem sendThree (g : Registry Γ e) (pay : 568 ≤ h)
     (l : Pf Γ (entry e x x') h) (j : Pf Γ (entry e y y') h)
@@ -123,9 +123,9 @@ theorem sendFour {P : HF.Formula 4} (g : Registry Γ e)
   simp only [Superhuge.both,Line.rename_and,rename,renPayload] at t
   have f : Pf Γ ((links4 e x y z w x' y' z' w').imp
       (Superhuge.both (payload P x y z w) (payload P x' y' z' w'))) 568 := t
-  have r := ap f (l.andI (join3 j k m (by omega)) (by simp only [price,K,links3,depth_and,entryDepth,emptyTail,depth]; decide))
+  have r := Force.ap f (l.andI (join3 j k m (by omega)) (by simp only [price,K,links3,depth_and,entryDepth,emptyTail,depth]; decide))
   have c := r.left (capacity (by simp only [depth_and,depth,payload,depth_rename]; omega))
-  exact pad (ap c p) (by omega)
+  exact Force.pad (Force.ap c p) (by omega)
 
 end Q5Bounds.Frontend.SetProof.Measure.Pinned.Signed
 end

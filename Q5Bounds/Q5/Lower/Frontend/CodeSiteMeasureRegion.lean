@@ -21,7 +21,8 @@ open Prepared.Bearing.HeadSite (expanded)
 open Force (Pf T pad checkAt named tr Bundle)
 open Measure.Seed (defines)
 open Measure.Seed.Support.Pick
-open Superhuge (domain uncountableCardinal)
+open Superhuge (uncountableCardinal)
+open Two (domain)
 open Q5Bounds.Theory (transitiveFormula)
 open private Force.trRename from Q5Bounds.Q5.Lower.Frontend.CodeSetForceProof
 open private Line.Ground.depth_bound from Q5Bounds.Q5.Lower.Frontend.CodeLineGround

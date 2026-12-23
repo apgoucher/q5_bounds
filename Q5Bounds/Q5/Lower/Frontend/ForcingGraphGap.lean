@@ -47,7 +47,7 @@ private theorem startRows : BaseRows entries 0 1 2 3 4 5 where
   large := Force.get (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.tail _ (.head _))))))))))))))))
 
 theorem Input.heightsOf (a : Input Γ E W R κ l L d) (g : Laws Γ E d) :
-    D Γ (atGraph E (heights dcStage)) (d+1300) := by
+    D Γ (atGraph E (heights dcStage)) (d+1500) := by
   have v := startRows.gaps.transport le_rfl (a.supply g)
   rw [Goal,GraphKit.Premise.atIndex,Line.read_rename,Line.read_ambient] at v
   exact v

@@ -27,7 +27,8 @@ variable {n m d : Nat} {Γ : List (HF.Formula n)} {Δ : List (HF.Formula m)}
 
 attribute [local irreducible] Force.tr Force.checkAt
 
-open Superhuge (subset domain orderType both)
+open Superhuge (subset both)
+open Two (domain orderType)
 open Force (edge carryValid carryEdge carryTr)
 open Atoms.EqLogic (memAt eqAt active carryEq carryActive)
 open Collection.Cross (Run ReadyRooms Boxes Up Down)

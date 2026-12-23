@@ -16,7 +16,8 @@ open Force (Pf T Site tr Bundle)
 open Search.Reflection.Operation.Forward.Joint
 open SetArithmetic (rename two)
 open CodeInduction
-open Superhuge (both subset orderType domain)
+open Superhuge (both subset)
+open Two (orderType domain)
 open private Line.rename_and from Q5Bounds.Q5.Lower.Frontend.CodeLineTheory
 open private Force.trRename from Q5Bounds.Q5.Lower.Frontend.CodeSetForceProof
 

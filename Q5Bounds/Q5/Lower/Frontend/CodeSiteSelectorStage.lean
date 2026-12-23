@@ -36,7 +36,7 @@ private def avoid (κ β x : Fin n) :=
 private def prior (κ β x : Fin n) :=
   HF.Formula.all (.imp (.mem 0 x.succ) (avoid κ.succ β.succ 0))
 
-private def step (κ β : Fin n) :=
+private def stepSelector (κ β : Fin n) :=
   HF.Formula.all (.imp (prior κ.succ β.succ 0) (avoid κ.succ β.succ 0))
 
 private theorem avoidSize (κ β x : Fin n) : depth (avoid κ β x) ≤ 203 := by
@@ -98,7 +98,7 @@ theorem withCoordinate (law : Ready Γ [coordinateRule])
   have ind := law.induct (P:=test) (a:=by decide)
     (s:=(avoidSize ..).trans (by decide)) List.mem_cons_self (two κ β)
   simp only [inductionF,progressiveF,beforeF,test,rename,renAvoid] at ind
-  have t : Pf Γ ((step κ β).imp (.all (avoid κ.succ β.succ 0))) 4 := ind
+  have t : Pf Γ ((stepSelector κ β).imp (.all (avoid κ.succ β.succ 0))) 4 := ind
   let Ξ := regularF (0 : Fin (n+1)) :: HF.Formula.mem β.succ 0 ::
     HF.Formula.mem 0 κ.succ :: prior κ.succ β.succ 0 :: Γ.map (rename Fin.succ)
   have j : Force.extend Fin.succ Γ Ξ :=
@@ -110,10 +110,10 @@ theorem withCoordinate (law : Ready Γ [coordinateRule])
   have k := Force.addContext Ξ (coordinateF 0)
   have z := go (comp j k) 0 (get (.tail _ (.tail _ List.mem_cons_self)))
     (get (.tail _ (.tail _ (.tail _ List.mem_cons_self)))) (get List.mem_cons_self)
-  have a : Goal Γ (step κ β) (200+d+12) := (done (z.inlineProof c)).imp.imp.imp.imp.all
+  have a : Goal Γ (stepSelector κ β) (200+d+12) := (done (z.inlineProof c)).imp.imp.imp.imp.all
   have s := priorSize κ.succ β.succ 0
   have h := avoidSize κ.succ β.succ 0
-  have u := ap t (a (by simp only [step,depth]; omega))
+  have u := ap t (a (by simp only [stepSelector,depth]; omega))
   have p := Union.above l b
   have e := Union.opening p
   have w := (Hit.mk u (by rw [depth]; omega)).map e

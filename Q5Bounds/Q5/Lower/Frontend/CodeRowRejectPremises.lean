@@ -16,6 +16,7 @@ open private Line.rename_and Line.rename_num Line.rename_number Line.rename_comp
   from Q5Bounds.Q5.Lower.Frontend.CodeLineTheory
 open private Line.book_depth from Q5Bounds.Q5.Lower.Frontend.CodeLineDepth
 open private Input.liftClosed from Q5Bounds.Q5.Lower.Frontend.CodeRowInputStep
+
 open Recognize (shape site whereAt fields)
 open Quantified (ax)
 variable {n m d : Nat} {Γ : List (HF.Formula n)} {Ξ : List (HF.Formula 5)}
@@ -37,15 +38,7 @@ theorem root (b : Children.Frame Γ s) :
   exact ⟨i,a⟩
 
 theorem input (b : Children.Frame Γ s) : D Γ (number (s 1)) 24 := by
-  have t := b.checked
-  have h : price (rename (fun _ => s 1) Line.acceptable) ≤ cap := by
-    have w := Line.acceptable_depth245
-    rw [price,depth_rename,cap]
-    omega
-  unfold Children.screen Line.acceptable at t
-  unfold Line.acceptable at h
-  rw [Line.rename_and,Line.rename_number] at t h
-  exact t.left h
+  exact (readGuarded (k:=cap) (s 1) (by decide) b.checked).1
 
 theorem renameShape (f : Fin n → Fin m) (t h k v : Fin n) :
     rename f (shape t h k v) = shape (f t) (f h) (f k) (f v) := by

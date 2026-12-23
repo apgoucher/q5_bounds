@@ -54,7 +54,7 @@ private theorem dataBase : Base data := by
 
 theorem readHeader (A : Base Γ) (a : LineAt Γ f)
     (line : Pf Γ (pairAt head (f 11) (f 10)) 0) :
-    Pf Γ (index (f 6) (f 10)) (2^228) := by
+    Pf Γ (Row.MP.Witness.Mismatch.index (f 6) (f 10)) (2^228) := by
   have h := Row.Rejection.headerFromFields dataBase (AddSeed.get List.mem_cons_self)
     (AddSeed.get (.tail _ List.mem_cons_self))
   have t := h.subst f

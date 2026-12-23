@@ -1,4 +1,5 @@
 import Q5Bounds.Q5.Lower.Frontend.CodeRowRejectMap
+import Q5Bounds.Q5.Lower.Two.Accept
 
 /-! # Reusing a local report in the full compiled rejection formula -/
 noncomputable section
@@ -107,9 +108,7 @@ theorem outer : Expand (report unannotated) MatrixEval.reject 67 := by
   exact ((((a.chain b).chain c).chain f).chain g).chain h
 
 theorem searchSmall : depth (Line.searchF MatrixEval.reject) ≤ 2^245 := by
-  have h := Line.acceptable_depth245
-  rw [Line.acceptable,depth_and,depth] at h
-  omega
+  exact guardedSearchDepth
 
 def alarm (z : Fin n) := rename (fun _ => z) (Line.searchF (report badTag))
 

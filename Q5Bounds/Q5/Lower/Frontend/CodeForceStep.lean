@@ -24,6 +24,14 @@ def progressiveF (φ : HF.Formula (r+1)) : HF.Formula r :=
 def inductionF (φ : HF.Formula (r+1)) : HF.Formula r :=
   .imp (progressiveF φ) (.all φ)
 
+open private rename_comp from Q5Bounds.Q5.Lower.Frontend.CodeLineTheory
+
+theorem rename_induction (φ : HF.Formula (r+1)) (ρ : Fin r → Fin n) :
+    rename ρ (inductionF φ) = inductionF (rename (Fin.cases 0 (Fin.succ ∘ ρ)) φ) := by
+  simp only [inductionF, progressiveF, beforeF, rename, rename_comp]
+  congr 6
+  exact funext (Fin.cases rfl fun _ => rfl)
+
 /-- The new arguments are assignment, formula and current line. The
 remaining five arguments stay fixed throughout the induction. -/
 def rotate : Fin 8 → Fin 8 :=
@@ -37,8 +45,8 @@ def invariantF (B : HF.Formula 1) : HF.Formula 6 := .all (.all (lineF B))
 
 theorem depth_line {B : HF.Formula 1} {b : Nat} (h : depth B ≤ b) :
     depth (lineF B) ≤ b+970 := by
-  have r : depth replay.line ≤ 800 := by decide +kernel
-  have a : depth satF ≤ 800 := by decide +kernel
+  have r : depth replay.line ≤ 800 := replayDepth
+  have a : depth satF ≤ 800 := satDepth
   have u := book_depth
   rw [lineF,depth_rename,depth]
   simp only [response,premise,depth_and,depth_rename]

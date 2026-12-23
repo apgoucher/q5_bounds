@@ -63,7 +63,7 @@ theorem putLift (a : Pf Γ (ord y x p) 24) (b : Pf Γ (ord p z w) 0)
     simp only [payload, formula, Line.rename_ex, Line.rename_and, Order.renameOrdered, Order.renameEntry]
     rfl
   rw [t]
-  exact pad (g (of_decide_eq_true rfl)) (by omega)
+  exact Force.pad (g (of_decide_eq_true rfl)) (by omega)
 
 end Calc
 end Q5Bounds.Frontend.SetProof.Measure.Pinned.Signed

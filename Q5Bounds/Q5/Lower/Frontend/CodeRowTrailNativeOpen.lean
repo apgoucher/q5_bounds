@@ -59,18 +59,19 @@ private theorem openParameter {B : HF.Formula (n+1)} (h : Pf Γ (guard B) e)
   have a := body (Force.comp (bind Γ T) (Force.addContext Θ N))
     (AddSeed.get List.mem_cons_self) (extra N (t.right c))
   exact pad (Deriv.exE (p:=T) (q:=P) h (a.inlineProof (t.left c))
-    (room (small.trans (by decide))) (by unfold price Strong.K; omega)) (by omega)
+    (Strong.room (small.trans (by decide))) (by unfold price Strong.K; omega)) (by omega)
 
+set_option maxHeartbeats 4000000 in
 private theorem originAndLaw (t : Pf Γ (matrix r i l M w) 24) :
-    Pf Γ (point r l M w) 96 ∧ Pf Γ (MP.Witness.Reach.step i l M w) 96 := by
+    Pf Γ (DecoderArithmetic.Path.point r l M w) 96 ∧ Pf Γ (MP.Witness.Reach.step i l M w) 96 := by
   have s := matrixSize r i l M w
   have a := t.right (fit (s.trans (by decide)))
   rw [matrix,depth_and,depth_and,depth_and] at s
-  have b : price (andF (point r l M w) (andF (point i l M w)
+  have b : price (andF (DecoderArithmetic.Path.point r l M w) (andF (DecoderArithmetic.Path.point i l M w)
       (MP.Witness.Reach.step i l M w))) ≤ Strong.K := by
     apply fit
     rw [depth_and,depth_and]; omega
-  have c : price (andF (point i l M w) (MP.Witness.Reach.step i l M w)) ≤ Strong.K := by
+  have c : price (andF (DecoderArithmetic.Path.point i l M w) (MP.Witness.Reach.step i l M w)) ≤ Strong.K := by
     apply fit
     rw [depth_and]; omega
   exact ⟨pad (a.left b) (by decide),(a.right b).right c⟩
@@ -78,7 +79,7 @@ private theorem originAndLaw (t : Pf Γ (matrix r i l M w) 24) :
 theorem openPath (A : Base Γ) (a : Probe.LineData Γ X r r' i h k v) (s : depth P ≤ 2^245)
     (body : ∀ {m} {Δ : List (HF.Formula m)} {f : Fin n → Fin m}, Force.extend f Γ Δ →
       ∀ l M w, AddSeed.Pf Δ (number l) 0 → AddSeed.Pf Δ (number M) 0 →
-        AddSeed.Pf Δ (number w) 0 → Pf Δ (point (f r) l M w) 96 →
+        AddSeed.Pf Δ (number w) 0 → Pf Δ (DecoderArithmetic.Path.point (f r) l M w) 96 →
         Pf Δ (MP.Witness.Reach.step (f i) l M w) 96 → Pf Δ (rename f P) d) :
     Pf Γ P (d+2^230) := by
   have path := rootPath A a

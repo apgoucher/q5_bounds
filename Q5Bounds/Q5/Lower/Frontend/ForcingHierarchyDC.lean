@@ -63,9 +63,19 @@ private theorem predSmall {P Q : HF.Formula 5}
 
 theorem predicateDepth : depth predicate ≤ 503 := predSmall testDepth successDepth
 
-theorem badDepth (κ : Fin n) : depth (bad κ) ≤ 623 := by
-  rw [bad,depth_rename,depth_ex]
-  exact Nat.add_le_add_right Critical.containerDepth 3
+private theorem renamedDepth {u : HF.Formula 2} (κ : Fin n) (h : depth u ≤ 620) :
+    depth (rename (fun _ => κ) (ex u)) ≤ 623 := by
+  rw [depth_rename,depth_ex]
+  exact Nat.add_le_add_right h 3
+
+theorem badDepth (κ : Fin n) : depth (bad κ) ≤ 623 :=
+  renamedDepth κ Critical.containerDepth
+
+private theorem raisedBad (u : HF.Formula 1) :
+    rename Fin.succ (rename Fin.succ (rename (fun _ => (2 : Fin 3)) u)) =
+      rename (fun _ => (4 : Fin 5)) u := by
+  rw [Line.rename_comp,Line.rename_comp]
+  rfl
 
 private theorem locateSmall {P Q B : HF.Formula 5} {H : HF.Formula 4}
     (u : depth P ≤ 430) (v : depth Q ≤ 500) (p : depth H ≤ 503) (b : depth B ≤ 623) :
@@ -192,16 +202,28 @@ private theorem coordinate {Δ : List (HF.Formula 3)} {P Q : HF.Formula 5} {q : 
   simp only [price,K,p,depth,depth_ex,depth_and]
   omega
 
+private theorem beforeDepth {H : HF.Formula 4} (u : depth H ≤ 503) :
+    depth (beforeF H) ≤ 505 := by
+  rw [beforeF,depth,depth,depth,depth_rename]
+  omega
+
+private theorem progressAt {Δ : List (HF.Formula 3)} {P Q B' : HF.Formula 5}
+    {H : HF.Formula 4} {B : HF.Formula 3}
+    (p : depth P ≤ 430) (q : depth Q ≤ 500)
+    (m : depth H ≤ 505) (b : depth B ≤ 623)
+    (e : rename Fin.succ (rename Fin.succ B) = B')
+    (h : Pf Δ (.all (.imp H (.imp (.mem 0 3)
+      (.all (.imp P ((Q.imp .bot).imp B')))))) d)
+    (ban : Pf Δ (B.imp .bot) d) :
+    Pf Δ (.all (.imp H (.imp (.mem 0 3) (.all (P.imp Q))))) (d+34) := by
+  subst B'
+  exact progress p q m b h ban
+
 theorem first {Δ : List (HF.Formula 3)}
     (failure : Pf Δ locate d) (ban : Pf Δ ((bad 2).imp .bot) d) :
-    Pf Δ (progressiveF predicate) (d+34) := by
-  have s : depth (beforeF predicate) ≤ 505 := by
-    have u := predicateDepth
-    rw [beforeF,depth,depth,depth,depth_rename]
-    omega
-  apply progress testDepth successDepth s (badDepth 2) _ ban
-  rw [bad,Line.rename_comp,Line.rename_comp]
-  exact failure
+    Pf Δ (progressiveF predicate) (d+34) :=
+  progressAt (B':=bad 4) testDepth successDepth (beforeDepth predicateDepth)
+    (badDepth 2) (raisedBad (ex Critical.container)) failure ban
 
 theorem order {Δ : List (HF.Formula 3)}
     (lawIn : Order.closed 3 law ∈ Δ) (c : Pf Δ checks d)

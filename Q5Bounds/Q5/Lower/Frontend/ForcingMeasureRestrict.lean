@@ -1,8 +1,8 @@
 import Q5Bounds.Q5.Lower.Frontend.ForcingMeasureRestrictTransfer
 import Q5Bounds.Q5.Lower.Frontend.ForcingMeasureRestrictNumber
 import Q5Bounds.Q5.Lower.Frontend.ForcingMeasureRestrictGraph
-
 import Q5Bounds.Q5.Lower.Frontend.CodeSiteTagCode
+import Q5Bounds.Q5.Lower.Two.Theory
 
 /-! Restricting the huge-pair witnesses is one ordinary deduction at the
 measure rank. The live names are precisely the two old coordinates. -/
@@ -24,6 +24,7 @@ variable {r n m d e k : Nat} {Γ : List (HF.Formula n)} {Δ : List (HF.Formula m
   {σ : Fin r → Fin n} {i j l : Fin r} {p q : HF.Formula r} {v : HF.Formula (r+1)}
 
 open Superhuge
+open Two (domain orderType hugeAt)
 attribute [local irreducible] Guard
 
 theorem Abs.cardinal (i : Fin r) : Abs (uncountableCardinal i) := by
@@ -35,9 +36,11 @@ theorem Abs.cardinal (i : Fin r) : Abs (uncountableCardinal i) := by
       (Abs.bijective _ _ _)).neg
 
 theorem Abs.orderType (i j : Fin r) : Abs (orderType i j) := by
-  unfold Superhuge.orderType
-  refine Abs.exists (Guard.left (Guard.left (Guard.mapOn (Nat.succ_pos _) (Nat.succ_pos _))))
-    ((Abs.bijective _ _ _).and ?_)
+  unfold Two.orderType
+  refine Abs.exMem _ ?_
+  refine Abs.exists (Guard.left (Guard.left (Guard.mapOn (of_decide_eq_true rfl) (Nat.succ_pos _))))
+    ((Abs.bijective _ _ _).and (Abs.and ?_ (Abs.entry _ _ _)))
+  unfold Two.increasing
   refine Abs.all (Guard.antiAll (i:=0) (Guard.antiAll (i:=1) (Guard.antiAll (i:=2)
     (Guard.antiLeft (Guard.first (i:=4) (of_decide_eq_true rfl)))))) ?_
   refine Abs.all (Guard.antiAll (i:=0) (Guard.antiAll (i:=1)
@@ -47,7 +50,7 @@ theorem Abs.orderType (i j : Fin r) : Abs (orderType i j) := by
   exact (Abs.entry _ _ _).imp ((Abs.entry _ _ _).imp ((Abs.mem _ _).both (Abs.mem _ _)))
 
 theorem Abs.domain (i j l : Fin r) : Abs (domain i j l) := by
-  unfold Superhuge.domain
+  unfold Two.domain
   exact Abs.all (Guard.antiBoth (Guard.mem (Nat.succ_pos _))
     (Guard.left (Guard.subset (Nat.succ_pos _))))
     ((Abs.mem _ _).both ((Abs.subset _ _).and (Abs.orderType _ _)))
@@ -99,7 +102,7 @@ theorem Abs.normal (i j : Fin r) : Abs (normal i j) := by
       (Abs.forMem 0 (Abs.entry _ _ _)))))
 
 theorem Abs.huge (i j : Fin r) : Abs (hugeAt i j) := by
-  unfold Superhuge.hugeAt
+  unfold Two.hugeAt
   dsimp only
   refine (Abs.mem _ _).and ((Abs.cardinal i).and ((Abs.cardinal j).and ?_))
   refine Abs.exists (Guard.exists (i:=0) (Guard.left
@@ -108,9 +111,20 @@ theorem Abs.huge (i j : Fin r) : Abs (hugeAt i j) := by
   exact (Abs.domain _ _ _).and ((Abs.filter _ _).and ((Abs.fine _ _).and
     ((Abs.complete _ _).and (Abs.normal _ _))))
 
+private theorem renameRestrictRel (p : HF.Formula k) (U : Fin n) (ρ : Fin k → Fin n) (g : Fin n → Fin m) :
+    rename g (rel p U ρ) = rel p (g U) (g ∘ ρ) := by
+  induction p generalizing m n with
+  | bot | eq | mem => rfl
+  | imp p q ih jh => rw [rel,rename,ih,jh,rel]
+  | all p ih =>
+    rw [rel,rename,rename,rename,ih,rel]
+    refine congrArg HF.Formula.all (congrArg (HF.Formula.imp _) (congrArg (rel p (g U).succ) ?_))
+    funext i
+    exact Fin.cases rfl (fun _ => rfl) i
+
 private theorem innerAt (U x y : Fin n) :
     inner U x y = rel bigTest U (SetArithmetic.two x y) := by
-  rw [inner,innerTest,Prepared.Tag.renameRel,SetArithmetic.two_map]
+  rw [inner,innerTest,renameRestrictRel,SetArithmetic.two_map]
   rfl
 
 private theorem livePair (mx : Pr Γ (.mem x U) 0) (my : Pr Γ (.mem y U) 0) :

@@ -22,7 +22,7 @@ open private Force.trRename from Q5Bounds.Q5.Lower.Frontend.CodeSetForceProof
 variable {n h : Nat} {Γ : List (HF.Formula n)} {w : Site n} {j l s J x y p : Fin n}
     {ρ : Fin 7 → Fin n}
 
-open Superhuge (orderType)
+open Two (orderType)
 
 def receives (D k l : Fin n) : HF.Formula n :=
   .all (.imp (andF (subset 0 l.succ) (orderType 0 k.succ)) (.mem 0 D.succ))
@@ -54,16 +54,17 @@ private theorem atSeed : Pr tests (hit 0 5 1) 100 := by
 
 attribute [local irreducible] tr
 
-theorem domainHit (laws : Force.Laws Γ w) (vp : Pf Γ (Force.valid w p) T)
+theorem domainHit {m : Fin n} (laws : Force.Laws Γ w) (vp : Pf Γ (Force.valid w p) T)
     (names : ∀ i, Pf Γ (Force.named w (ρ i)) T)
     (liveD : Pf Γ (Force.named w D') T) (liveL : Pf Γ (Force.named w L') T)
+    (liveM : Pf Γ (Force.named w m) T)
     (image : Pf Γ (tr w p (three (ρ 5) (ρ 4) D') (entry 0 1 2)) h)
-    (law : Pf Γ (tr w p (three D' (ρ 2) L') (receives 0 1 2)) h)
+    (law : Pf Γ (tr w p (three D' m L') (receives 0 1 2)) h)
     (sub : Pf Γ (tr w p (two (ρ 6) L') (subset 0 1)) h)
-    (otp : Pf Γ (tr w p (two (ρ 6) (ρ 2)) (orderType 0 1)) h)
+    (otp : Pf Γ (tr w p (two (ρ 6) m) (orderType 0 1)) h)
     (room : 2*T ≤ h) : Pf Γ (tr w p ρ (hit 5 6 4)) (h+2000) := by
   let σ : Fin 6 → Fin n := Fin.cases (ρ 5) (Fin.cases (ρ 4) (Fin.cases D'
-    (three (ρ 2) L' (ρ 6))))
+    (three m L' (ρ 6))))
   have env : Bundle.Ready Γ w p σ tests h := by
     refine ⟨⟨fun q i => ?_⟩,vp,?_⟩
     · simp only [tests,List.mem_cons,List.not_mem_nil,or_false] at i
@@ -81,7 +82,7 @@ theorem domainHit (laws : Force.Laws Γ w) (vp : Pf Γ (Force.valid w p) T)
           Force.trRename,SetArithmetic.two_map]
         exact otp
     · exact Fin.cases (names 5) (Fin.cases (names 4) (Fin.cases liveD
-        (Fin.cases (names 2) (Fin.cases liveL (fun _ => names 6)))))
+        (Fin.cases liveM (Fin.cases liveL (fun _ => names 6)))))
   have t := env.force atSeed le_rfl (fun a i => (small a i).trans (by decide)) laws room
   rw [hit,Force.trRename,SetArithmetic.three_map] at t ⊢
   exact t

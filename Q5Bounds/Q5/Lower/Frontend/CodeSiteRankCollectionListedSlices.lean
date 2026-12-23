@@ -28,7 +28,7 @@ open Prepared.Bearing.HeadSite (graphSlots)
 open Prepared.Bearing.HeadSite.Five (names namesSize namesMap domainLaw nameDomain keptInitial)
 open private Line.rename_comp Line.rename_ex from Q5Bounds.Q5.Lower.Frontend.CodeLineTheory
 open private Prepared.Bearing.HeadSite.Five.Arrows Prepared.Bearing.HeadSite.Five.arrows
-    Prepared.Bearing.HeadSite.Five.Arrows.first Prepared.Bearing.HeadSite.Five.fixes
+    Prepared.Bearing.HeadSite.Five.fixes
     Prepared.Bearing.HeadSite.Five.Arrows.fixed
   from Q5Bounds.Q5.Lower.Frontend.CodeSiteChooseGraph
 variable {θ C D N A U : Fin n}
@@ -99,16 +99,10 @@ theorem withSlice (e : Force.extend α (expanded (target (site Ω))) Γ)
     omega
   exact pad (s.exE (q:=.bot) t b (of_decide_eq_true rfl)) (by unfold T;omega)
 
-theorem namesMove (e : Force.extend α (expanded (target (site Ω))) Γ)
-    (a : Pf Γ (names N (α 6)) 0) (b : Pf Γ (names S (α 8)) 0) :
+theorem namesMove {θ : Fin n} (e : Force.extend α (expanded (target (site Ω))) Γ)
+    (r : Pf Γ (entry (α 5) (α 6) θ) 192)
+    (a : Pf Γ (names N (α 6)) 0) (b : Pf Γ (names S θ) 0) :
     Pf Γ (entry (α 5) N S) (T+587) := by
-  have h := carry e (Prepared.Bearing.HeadSite.full _)
-  rw [Line.rename_comp] at h
-  let P := rename (α ∘ graphSlots) Prepared.Bearing.matrix
-  have k := Prepared.Bearing.HeadSite.Five.arrows (j:=α ∘ graphSlots)
-    (get (Γ:=P :: Γ) List.mem_cons_self)
-  have r : Pf Γ (entry (α 5) (α 6) (α 8)) (24+512) :=
-    (Prepared.Bearing.HeadSite.Five.Arrows.first k).inlineProof h
   exact ((Measure.Pinned.registryAt _).map e).maps ((Measure.Pinned.equalityAt (earlyTheory Ω)).map e)
     Measure.Pinned.namesDef (h:=T) (by decide) (pad r (by decide))
     (pad a (by decide)) (pad b (by decide))

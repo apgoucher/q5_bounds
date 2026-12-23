@@ -14,7 +14,6 @@ open LaverWA0 VonNeumannArithmetic
 open CodeInduction
 open GraphKit (depth)
 open Force (T pad)
-open private orderSize from Q5Bounds.Q5.Lower.Frontend.CodeSiteMeasureGraphOrder
 variable {r : Nat}
 
 private def preserves (g : Fin r) : HF.Formula r :=
@@ -38,22 +37,42 @@ private theorem downPreserves (g : Fin r) : Down (preserves g) (42*T) := by
     (of_decide_eq_true rfl)) (of_decide_eq_true rfl))
     (of_decide_eq_true rfl)) (of_decide_eq_true rfl) s pt ns yes) (by decide)
 
+open private firstShows from Q5Bounds.Q5.Lower.Frontend.CodeSiteMeasureMovesDown
 namespace High
 
-theorem downOrderType (i j : Fin r)
+/-- The outer witness is guarded by membership in the set, the inner one
+by the bounded graph of its bijection. -/
+theorem downPointed (i j : Fin r)
     (guard : ∀ {m} (a b : Fin m) (Q : HF.Formula (m+1)), depth Q ≤ 500 →
       Guard (andF (Superhuge.bijective 0 a.succ b.succ) Q)) :
-    Down (Superhuge.orderType i j) (180*T) := by
-  have sz := orderSize i j
-  have sm : depth (andF (Superhuge.bijective 0 j.succ i.succ) (preserves 0)) ≤ 1000 := by
-    unfold Superhuge.orderType at sz
-    rw [GraphKit.depth_ex] at sz
-    exact (Nat.le_add_right _ _).trans sz
-  have g : Guard (andF (Superhuge.bijective 0 j.succ i.succ) (preserves 0)) :=
-    guard j i (preserves 0) (of_decide_eq_true rfl)
+    Down (Two.orderType i j) (180*T) := by
+  let P := andF (preserves (0 : Fin (r+2))) (entry 0 j.succ.succ 1)
+  let Q := andF (Superhuge.bijective 0 1 i.succ.succ) P
+  have h₁ : depth P ≤ 100 := pointedPairSize r j
+  have h₂ : depth Q ≤ 200 := by
+    have b := bijectiveSize (0 : Fin (r+2)) 1 i.succ.succ
+    unfold Q
+    rw [GraphKit.depth_and]
+    omega
+  have h₃ : depth (ex Q) ≤ 300 := by rw [GraphKit.depth_ex];omega
+  have h₄ : depth (andF (.mem 0 i.succ) (ex Q)) ≤ 400 := by rw [GraphKit.depth_and,depth];omega
+  have h₅ : depth (ex (andF (.mem 0 i.succ) (ex Q))) ≤ 1000 := by
+    rw [GraphKit.depth_ex];omega
+  have g : Guard Q := guard 0 i.succ P (h₁.trans (by decide))
+  have e : Guard (andF (.mem 0 i.succ) (ex Q)) :=
+    liftGuard (guardShows (j:=i) (firstShows (B:=ex Q) 0 i.succ
+      (h₃.trans (by decide))) (by decide))
+  change Down (ex (andF (.mem 0 i.succ) (ex Q))) (180*T)
   intro n Γ α D S p c σ s pt ns yes
-  exact pad (downEx g (downAnd (liftDown (downBijection 0 j.succ i.succ))
-    (liftDown (downPreserves 0)) sm) sz s pt ns yes) (by decide)
+  exact pad (downEx e
+    (downAnd (downMem 0 i.succ)
+      (downEx g (downAnd (liftDown (downBijection 0 1 i.succ.succ))
+        (downAnd (liftDown (downPreserves (0 : Fin (r+2))))
+          (liftDown (Cross.downEntry 0 j.succ.succ 1)) (h₁.trans (by decide)))
+          (h₂.trans (by decide)))
+        (h₃.trans (by decide)))
+      (h₄.trans (by decide)))
+    h₅ s pt ns yes) (by decide)
 
 end High
 end Q5Bounds.Frontend.SetProof.Search.Reflection.Operation.Forward.Joint.Lookup.Listing.Collection.Cross

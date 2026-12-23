@@ -51,7 +51,7 @@ private theorem dropHead (A : Base Γ) (C : MP.Context Γ U)
   rw [rawMap]
   exact rewriteRaw (A.eq.map e) eq (y.right c)
 
-private theorem lower (A : Base Γ) (C : MP.Context Γ U)
+private theorem lowerLookup (A : Base Γ) (C : MP.Context Γ U)
     (step : Pf Γ (successor i j) 0) (u : Pf Γ (tagged 0 a j) 0)
     (v : Pf Γ (tagged 0 b i) 0) (r : Pf Γ (response x a h t) 0) :
     Pf Γ (raw t b x) (2^226+6024) := by
@@ -96,7 +96,7 @@ theorem boundTail (A : Base Γ) (G : Ground Γ U) (o : Pf Γ (ordered h t s) 24)
   · have c := Force.comp e (Force.addContext Δ P)
     have r := inspect (x:=x) (a:=f a) (envMap G.env c) (extra P o') (get List.mem_cons_self)
     have d := Force.comp c (Force.addContext _ (response x (f a) (f h) (f t)))
-    have w := lower (x:=x) (h:=f h) (t:=f t) (A.map d) ((context A G).map d)
+    have w := lowerLookup (x:=x) (h:=f h) (t:=f t) (A.map d) ((context A G).map d)
       (extra _ (extra P step')) (mapTag d u) (mapTag d v) (get List.mem_cons_self)
     exact (w.inlineProof r).impI.enlarge
       (max_le le_rfl (fit (by change depth (P.imp Q) ≤ _; unfold P Q; lookupSize))) (by decide)

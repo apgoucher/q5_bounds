@@ -130,7 +130,9 @@ theorem ordinary (h : GroundRules.Ready Γ [goodRunRule]) (w : Site n) (v σ s U
     (Fin.cases v (Fin.cases σ (Fin.cases s (Fin.cases U (three B T D)))))))
   have r := h.induct (P:=predicate) (a:=by decide)
     (s:=(claimSize ..).trans (by decide)) List.mem_cons_self ρ
-  simp only [inductionF,progressiveF,beforeF,predicate,rename,claimMap] at r
+  rw [Line.Ground.rename_induction,predicate,claimMap] at r
+  unfold inductionF progressiveF beforeF at r
+  rw [claimMap] at r
   exact r
 
 abbrev work := 2^246 + 2^245 + 2^244
@@ -214,4 +216,3 @@ theorem induction (h : GroundRules.Ready Γ [goodRunRule]) (a : Advance Γ w v �
 end RunProof
 end Q5Bounds.Frontend.SetProof.Search.Reflection.Operation.Forward.Joint.Lookup.Listing.Power.Recode.Common
 end
-

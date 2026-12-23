@@ -1,10 +1,6 @@
 import Q5Bounds.Q5.Lower.Frontend.CodeSiteChooseCut
 
-/-! # The two graph squares, before either pin is chosen
-
-The first source cut lies in the fixed level. For the other cut,
-the image of P_u is P_v by reflection and uniqueness of the carrier
-description. Downward closure of the graph supplies every member image. -/
+/-! The retained graph and its action on carrier members. -/
 noncomputable section
 namespace Q5Bounds.Frontend.SetProof.Prepared.Bearing.HeadSite.Five
 open Q5Bounds.Q5.Lower
@@ -41,7 +37,7 @@ private structure Arrows (Γ : List (HF.Formula n)) (j : Fin 8 → Fin n) : Prop
   gr : Registry Γ (j 0)
   fixed : Pf Γ (fixes (j 0) (j 7)) 512
   down : Pf Γ (downward (j 0)) 512
-  first : Pf Γ (entry (j 0) (j 1) (j 3)) 512
+  first : Pf Γ (twoStep (j 0) (j 1) (j 3)) 512
   second : Pf Γ (entry (j 0) (j 2) (j 5)) 512
 
 private theorem arrows {j : Fin 8 → Fin n} (h : Pf Γ (rename j matrix) 0) :
@@ -59,7 +55,7 @@ private theorem arrows {j : Fin 8 → Fin n} (h : Pf Γ (rename j matrix) 0) :
   rw [Premise.atIndex, Line.rename_comp] at t
   refine ⟨?_, pad (Given.pf (Given.right (Given.split s))) (by decide),
     pad (Given.pf (Given.left (Given.split v))) (by decide),
-    pad (Given.pf (Given.left (Given.split r))) (by decide),
+    pad (Given.pf (Given.left (Given.split (Given.left (Given.split r))))) (by decide),
     pad (Given.pf (Given.left (Given.split (Given.right (Given.split r))))) (by decide)⟩
   constructor
   intro cl m
@@ -67,14 +63,6 @@ private theorem arrows {j : Fin 8 → Fin n} (h : Pf Γ (rename j matrix) 0) :
     ((depth_rename ..).ge.trans (Given.size t)) m
   rw [tests.count] at z
   exact pad z (by decide)
-
-private theorem fixedImages (h : Pf Γ (fixes e N) 512) : Images Γ e N := by
-  intro m Δ g i a m₀
-  have z : Pf Δ (fixes (g e) (g N)) 512 := carry i h
-  have r := Hit.mk z (show depth (fixes (g e) (g N)) ≤ 430 from of_decide_eq_true rfl)
-  have k : Pf Δ (entry (g e) a a) (2^100+2331) := ((r.atSlot a).ap m₀).pf
-  exact pad (Deriv.exI (p:=entry (g e).succ a.succ 0) a k (of_decide_eq_true rfl))
-    (by decide)
 
 private theorem carrierImages
     (h : Pf Γ (downward e) 512) (j : Pf Γ (entry e u v) (1024+587)) :
@@ -96,25 +84,6 @@ private theorem eqs (i : Force.extend f (context (setupTheory Ω)) Γ) :
   rw [closedAtInput, Line.rename_comp, show (fun _ : Fin 1 => f 18) ∘ Fin.elim0 =
     Fin.elim0 from funext fun i => i.elim0] at r
   exact ⟨((groundAt Ω).map i).equality,r⟩
-
-/-- These laws hold even with arbitrary values in the two mix positions. -/
-theorem twoSquares {g : Fin 21 → Fin n}
-    (i : Force.extend (g ∘ shiftSlots 19 2) (context (setupTheory Ω)) Γ) :
-    Pf Γ (rename (g ∘ middle) Saved.commuteF) (2^105+72) ∧
-    Pf Γ (rename (g ∘ lastMix) Saved.commuteF) (2^105+72) := by
-  obtain ⟨h,v⟩ := graphFacts i
-  have r := arrows (j:=graphMap (g ∘ shiftSlots 19 2)) v
-  have t := tables i
-  have E := eqs i
-  have k := (groundAt Ω).map i
-  obtain ⟨reg,lev⟩ := PinBuild.firstData h
-  have src := PinBuild.source (σ:=g ∘ middle) k reg lev t.u.carrier
-  have first := commute (σ:=g ∘ middle) r.gr E r.first
-    (pad src (by decide)) (fixedImages r.fixed)
-  have im := r.gr.maps E Measure.Pinned.carrierDef (h:=1024) (by decide)
-    (pad r.second (by decide)) (pad t.u.carrier (by decide)) (pad t.v.carrier (by decide))
-  have next := (PinBuild.threeCuts k h t).1.source (σ:=g ∘ lastMix)
-  exact ⟨first,commute (σ:=g ∘ lastMix) r.gr E r.second next (carrierImages r.down im)⟩
 
 end Q5Bounds.Frontend.SetProof.Prepared.Bearing.HeadSite.Five
 end

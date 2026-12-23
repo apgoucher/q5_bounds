@@ -1,4 +1,5 @@
 import Q5Bounds.Q5.Lower.Frontend.CodeSiteChooseNames
+import Q5Bounds.Q5.Lower.Two.Accept
 
 /-! # A live check name in the retained forcing tables
 
@@ -22,7 +23,7 @@ variable {n m d : Nat} {Γ : List (HF.Formula n)} {Δ : List (HF.Formula m)}
 
 open private Pin.wrap Pin.lastOrder Pin.stages
   from Q5Bounds.Q5.Lower.Frontend.ForcingBearingPack
-open private Part both one from Q5Bounds.Q5.Lower.Frontend.CodePreparedPack
+open private Prepared.Part Prepared.both Prepared.one from Q5Bounds.Q5.Lower.Frontend.CodePreparedPack
 open private Search.orderDepth from Q5Bounds.Q5.Lower.Frontend.CodeSetSearchDepth
 open Pin (P)
 open Decide
@@ -36,11 +37,11 @@ private theorem retainedSite (i : Force.extend f (context (setupTheory Ω)) Γ)
   have h := (graphFacts i).1
   have g := (groundAt Ω).map i
   obtain ⟨l,v⟩ := Pin.stages (a:=graphMap f) g.equality h
-  have m : Part Γ (rename j Pin.lastOrder) P 48 := by
+  have m : Prepared.Part Γ (rename j Pin.lastOrder) P 48 := by
     simp only [Pin.lastOrder,Premise.atIndex,Line.rename_and,Line.rename_comp,SetArithmetic.two_map]
     have r := (tables i).lastSets (d:=N) (q:=N) (z:=N) (pad ns (by decide))
     simp only [terminal,Line.rename_and,Line.rename_comp,SetArithmetic.two_map] at r
-    exact both (one (pad l (by decide))) (both (one (pad v (by decide))) (one r))
+    exact Prepared.both (Prepared.one (pad l (by decide))) (Prepared.both (Prepared.one (pad v (by decide))) (Prepared.one r))
   have e : telescope 3 1 Pin.lastOrder = Link.orderF := rfl
   have s : depth (telescope 3 1 Pin.lastOrder) ≤ 2^254-64 := by
     rw [e]; exact Search.orderDepth.trans (by decide)
@@ -69,12 +70,7 @@ private theorem intoSite (N : Fin n) (i : Force.extend f (context Ω) Γ) :
 private theorem retainedNum (i : Force.extend f (context Ω) Γ) :
     Pf Γ (number (f 18)) 512 := by
   have a := get (d:=0) (original i _ List.mem_cons_self)
-  have r : price (rename (fun _ => f 18) Line.acceptable) ≤ K := by
-    rw [price,depth_rename]
-    have := Line.acceptable_depth245
-    unfold K; omega
-  rw [Line.acceptable,Line.rename_and,Line.rename_number] at a r
-  exact pad (a.left r) (by decide)
+  exact pad (readGuarded (k:=K) (f 18) (by decide) a).1 (by decide)
 
 private theorem live (Ω : List (HF.Formula 1)) :
     Live (atSite (setupTheory Ω)) progressSite :=

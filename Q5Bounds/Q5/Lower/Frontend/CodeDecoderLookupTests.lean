@@ -69,7 +69,10 @@ theorem termGraphDepth : depth termGraph = 199 := by
     (congrArg (· + 12) h)
 
 theorem formulaGraphDepth : depth formulaGraph = 201 := by
-  have t : depth Line.satF = 189 := by decide +kernel
+  have t : depth Line.satF = 189 := by
+    simp only [Line.satF,SyntaxStep.satF,SyntaxStep.historyF,Decoder.recursion,
+      depth_and,depth_ex,depth]
+    decide +kernel
   have h := (depth_rename (Decoder.four (3 : Fin 7) 4 1 0) Line.satF).trans t
   exact (graphDepth _ (le_trans (by decide : 19 ≤ 189) h.ge)).trans
     (congrArg (· + 12) h)

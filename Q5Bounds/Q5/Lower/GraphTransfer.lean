@@ -63,15 +63,15 @@ def transfer (P : Form U) (g : Cls F) (ρ η : Actual U F) : Form F :=
   guardList (links g ρ η) ((inst P ρ).iff (inst P η))
 
 def HasKey (C : Scope F V) (j : Fin (V+1)) (g : Cls F) :=
-  ∀ m x s, (C m).holds x s → ∃ D J G,
-    Relay tables s j D J G ∧ cls x g = .graph (key D J)
+  ∀ m x s, (C m).holds x s → ∃ r D J G,
+    Dual tables s j r D J G ∧ cls x g = .graph (key D J)
 
 private def sendCode : Op := lambda 0 (.declare (.call 0 [1]))
 
 private theorem relayPair {B : Scope F V} (P : Form U) (ρ η : Actual U F)
     (reach : formulaRank P + 1 < j.val)
     (wide : formulaRank ((inst P ρ).iff (inst P η)) + 1 ≤ V)
-    (ok : ∀ m x s, (B m).holds x s → ∃ D J G, Relay tables s j D J G ∧
+    (ok : ∀ m x s, (B m).holds x s → ∃ r D J G, Dual tables s j r D J G ∧
       Follows (key D J) (arguments ρ x) (arguments η x)) :
     Claim B ((inst P ρ).iff (inst P η)) 9 := by
   refine ⟨twoCuts 0 sendCode sendCode (.shuffle [1,0] 2 (.join (.call 1 [0]))),fun m => ?_⟩
@@ -84,7 +84,7 @@ private theorem relayPair {B : Scope F V} (P : Form U) (ρ η : Actual U F)
     intro x s E xs keep _ _ ctx frame
     obtain ⟨k,_,rfl,caller,next⟩ := frame.uncons
     obtain ⟨u,_,rfl,value,_⟩ := next.uncons
-    obtain ⟨_,_,_,rel,same⟩ := ok m x s ctx
+    obtain ⟨_,_,_,_,rel,same⟩ := ok m x s ctx
     exact rel.forward P reach same keep
       (keep.convert value (read_inst P ρ (fun _ => valueTerm_all _) x))
       (keep.convert caller (.kont (read_inst P η (fun _ => valueTerm_all _) x)))
@@ -94,7 +94,7 @@ private theorem relayPair {B : Scope F V} (P : Form U) (ρ η : Actual U F)
     intro x s E xs keep _ _ ctx frame
     obtain ⟨k,_,rfl,caller,next⟩ := frame.uncons
     obtain ⟨u,_,rfl,value,_⟩ := next.uncons
-    obtain ⟨_,_,_,rel,same⟩ := ok m x s ctx
+    obtain ⟨_,_,_,_,rel,same⟩ := ok m x s ctx
     exact rel.backward P reach same keep
       (keep.convert value (read_inst P η (fun _ => valueTerm_all _) x))
       (keep.convert caller (.kont (read_inst P ρ (fun _ => valueTerm_all _) x)))
@@ -113,8 +113,8 @@ theorem transfer_intro {g : Cls F} (P : Form U) (ρ η : Actual U F)
   refine relayPair P ρ η reach pair ?_
   intro m x s h
   obtain ⟨base,all⟩ := ok m x s h
-  obtain ⟨D,J,G,rel,hit⟩ := graph m x s base
-  refine ⟨D,J,G,rel,?_,?_,closed⟩
+  obtain ⟨r,D,J,G,rel,hit⟩ := graph m x s base
+  refine ⟨r,D,J,G,rel,?_,?_,closed⟩
   · intro i
     have fact : Graph (cls x g) (raw x (ρ i)) (raw x (η i)) :=
       all (.link g (ρ i) (η i))

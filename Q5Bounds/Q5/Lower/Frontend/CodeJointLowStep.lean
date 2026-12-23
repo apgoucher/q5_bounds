@@ -51,8 +51,8 @@ private theorem liftCut (a : Cut Γ q c L r) (ct : Pf Γ (coordinateF t) 0)
   exact pad ((left.imp.leftRight (done b).imp).all (small (dep_cut q t x))) (by decide)
 
 theorem trigger (a : Cut Γ q c L r) (ct : Pf Γ (coordinateF t) 0)
-    (l : Pf Γ (inLevelF t c) (2^102)) (k : Pf Γ (test g r t s) 0) :
-    Pf Γ (test g q t s) (2^103+84) := by
+    (l : Pf Γ (inLevelF t c) (2^102)) (k : Pf Γ (Order.Compose.test g r t s) 0) :
+    Pf Γ (Order.Compose.test g q t s) (2^103+84) := by
   let P := andF (cutF r.succ t.succ 0) (tripleF g.succ t.succ s.succ 0)
   have h := Hit.mk k (small (depthTest ..))
   have j := added P Γ
@@ -60,7 +60,7 @@ theorem trigger (a : Cut Γ q c L r) (ct : Pf Γ (coordinateF t) 0)
   rw [renCoord] at z
   have v := (a.map j).liftCut z (Rank.carryIn j l) h.opened.left
   refine h.elim (e:=2^103+36) ?_ (small (depthTest g q t s))
-  rw [renTest]
+  rw [Order.Compose.renTest]
   apply Goal.witness (P:=andF (cutF q.succ.succ t.succ.succ 0)
     (tripleF g.succ.succ t.succ.succ s.succ.succ 0)) 0
   rw [Line.rename_and,renCut,renTriple]
@@ -68,15 +68,15 @@ theorem trigger (a : Cut Γ q c L r) (ct : Pf Γ (coordinateF t) 0)
 
 private theorem agrees (a : Cut Γ q c L r) (h : Pf Γ (stepF g b q q) 0)
     (m : Pf Γ (.mem t b) 0) (ct : Pf Γ (coordinateF t) 0)
-    (k : Pf Γ (test g r t s) 0) (i y : Fin n) :
+    (k : Pf Γ (Order.Compose.test g r t s) 0) (i y : Fin n) :
     Goal Γ ((fires g r t s i y).imp
       (.all ((fires g.succ r.succ t.succ s.succ i.succ 0).imp (.eq y.succ 0)))) (2^104) := by
   let P := fires g r t s i y
   let Q := fires g.succ r.succ t.succ s.succ i.succ 0
   have f := Force.addContext Γ P
   have l := (a.map f).fireLow (g:=g) (t:=t) (s:=s) (i:=i) (y:=y) (get List.mem_cons_self)
-  have v := (a.map f).trigger (extra P ct) l (extra P k)
-  have eq := evalAt (extra P h) (extra P m) (extra P ct) v
+  have v := (a.map f).trigger (Order.extra P ct) l (Order.extra P k)
+  have eq := evalAt (Order.extra P h) (Order.extra P m) (Order.extra P ct) v
   have z := (Hit.mk eq (small (dep_con ..))).atSlot i
   rw [rename] at z
   have w := z.atSlot y
@@ -90,13 +90,13 @@ private theorem agrees (a : Cut Γ q c L r) (h : Pf Γ (stepF g b q q) 0)
 
 private theorem consistent (a : Cut Γ q c L r) (h : Pf Γ (stepF g b q q) 0)
     (m : Pf Γ (.mem t b) 0) (ct : Pf Γ (coordinateF t) 0)
-    (k : Pf Γ (test g r t s) 0) :
+    (k : Pf Γ (Order.Compose.test g r t s) 0) :
     Pf Γ (consistentF g r r t s) (2^104+32) := by
   have f := comp (up Γ) (up _)
   have v := carry f ct
   have w := carry f k
   rw [renCoord] at v
-  rw [renTest] at w
+  rw [Order.Compose.renTest] at w
   have left := (a.map f).agrees (stepCarry f h) (carry f m) v w 1 0
   let P := fires g.succ.succ r.succ.succ t.succ.succ s.succ.succ 1 0
   have right : Goal ((Γ.map (rename Fin.succ)).map (rename Fin.succ)) (P.imp P) 2 :=

@@ -21,7 +21,8 @@ variable {n m d : Nat} {Γ : List (HF.Formula n)} {Δ : List (HF.Formula m)}
 
 attribute [local irreducible] Force.tr Force.checkAt
 
-open Superhuge (subset domain orderType both)
+open Superhuge (subset both)
+open Two (domain orderType)
 open Force (edge carryValid carryEdge carryTr)
 open Atoms.EqLogic (memAt eqAt active carryEq carryActive)
 open Collection.Cross (Run ReadyRooms Boxes Up Down)
@@ -75,31 +76,51 @@ theorem takeBack (top : High Γ α S) (run : Run) (rooms : ReadyRooms Ω) (paid 
     (pad (carryTr z yes) (by decide))
   exact pad (up.take (sa.trans (by decide)) s q t old) (by unfold T at cost ⊢;omega)
 
-theorem literal (run : Upper.AtHead (Funded.inputs ps))
-    (a : Transport ps) (sm : depth P ≤ 99)
-    (guard : High.Up P (240*T)) : Raw ps P := by
-  intro n Γ α W M L H t ρ j S u c x y p vp pin lx ly h
+private theorem oneBack {l w : Fin n} (run : Upper.AtHead (Funded.inputs ps))
+    (a : Transport ps) (sm : depth P ≤ 99) (guard : High.Up P (240*T))
+    (c : TraceFrame ps Γ α W M L H t ρ j S u)
+    (vp : Pf Γ (Force.valid (targetSite α) p) 512)
+    (pin : Pf Γ (edge (targetSite α) p (α 13)) (4*T))
+    (lx : Inside Γ (targetSite α) (α 12) x (57+2^120))
+    (ly : Inside Γ (targetSite α) (α 12) y (57+2^120))
+    (k : Pf Γ (.mem l S) T) (arrow : Pf Γ (entry (α 5) l w) (21*T))
+    (h : Pf Γ (tr (targetSite α) p (three x y w) P) (80*T)) :
+    Pf Γ (tr (targetSite α) p (three x y l) P) (291*T) := by
   have e := c.frame.head.origin
   have g := c.dom
-  have k := pad (g.old c.frame.head.left) (show 0+0+2^115 ≤ T by decide)
-  have arrow := Boxes.checkEdge a.boxes e g k (pad c.frame.checks.1 (by decide))
-    (pad c.frame.checks.2 (by decide))
-  let Q := entry (α 5) (ρ 1) (ρ 2)
+  let Q := entry (α 5) l w
   have i := Force.addContext Γ Q
   have live := Collection.Cross.atThree (Q:=fun z => Pf (Q::Γ) (.mem z S) T)
-    (x:=x) (y:=y) (z:=ρ 1)
+    (x:=x) (y:=y) (z:=l)
     (Order.extra Q (g.small c.frame.head.un lx))
     (Order.extra Q (g.small c.frame.head.un ly)) (Order.extra Q k)
-  have links := Collection.Cross.atLinks (x:=x) (y:=y) (z:=ρ 1)
-    (x':=x) (y':=y) (z':=ρ 2) (Order.extra Q (Collection.fixed e lx))
+  have links := Collection.Cross.atLinks (x:=x) (y:=y) (z:=l)
+    (x':=x) (y':=y) (z':=w) (Order.extra Q (Collection.fixed e lx))
     (Order.extra Q (Collection.fixed e ly)) (get List.mem_cons_self)
   have top : High (Q::Γ) (id ∘ α) S :=
     ⟨ps,W,M,L,H,comp e i,Upper.move c.frame.head.high i,run,g.map i⟩
-  have sent := takeBack (σ:=three x y (ρ 1)) (τ:=three x y (ρ 2))
+  have sent := takeBack (σ:=three x y l) (τ:=three x y w)
     (P:=P) top a.run a.rooms a.paid (comp e i) (g.map i)
     (pad (Order.extra Q vp) (by decide)) (Order.extra Q pin)
     live links sm guard le_rfl (Order.extra Q h)
   exact pad (sent.inlineProof arrow) (by decide)
+
+theorem literal (run : Upper.AtHead (Funded.inputs ps))
+    (a : Transport ps) (sm : depth P ≤ 99)
+    (guard : High.Up P (240*T)) : Raw ps P := by
+  intro n Γ α W M L H t ρ j S u c x y p vp pin lx ly h
+  obtain ⟨m,_,_,ms,l,r⟩ := c.checkPair a
+  have k := pad (c.dom.old c.frame.head.left) (show 0+0+2^115 ≤ T by decide)
+  have h₂ := oneBack run a sm guard c vp pin lx ly ms r h
+  let B := tr (targetSite α) p (three x y m) P
+  have i := Force.addContext Γ B
+  have h₁ := oneBack (l:=ρ 1) (w:=m) (x:=x) (y:=y) (p:=p) run a sm guard (c.map i)
+    (Order.extra B vp) (Order.extra B pin) (lx.map i) (ly.map i)
+    (Order.extra B k) (Order.extra B l) (get List.mem_cons_self)
+  have d := lowTr (a:=P) (targetSite α) p (three x y m) (sm.trans (by decide))
+  have d' := lowTr (a:=P) (targetSite (id ∘ α)) p (three x y (ρ 1)) (sm.trans (by decide))
+  apply (h₂.cut h₁).enlarge _ (by decide)
+  simp only [price,Force.K,depth];omega
 
 end Back
 end Q5Bounds.Frontend.SetProof.Search.Reflection.Operation.Forward.Joint.Lookup.Listing.SeedTests

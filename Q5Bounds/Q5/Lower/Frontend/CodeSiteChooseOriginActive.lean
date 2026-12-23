@@ -1,8 +1,7 @@
 import Q5Bounds.Q5.Lower.Frontend.CodeSiteChooseOriginRead
 import Q5Bounds.Q5.Lower.Frontend.CodeSiteChooseOriginStep
 
-/-! A firing of the first mix is witnessed by a selector below the
-active refinement and an actual firing on its graph image. -/
+/-! Recover a selector and its image from a firing of the mixed guard. -/
 noncomputable section
 namespace Q5Bounds.Frontend.SetProof.Prepared.Bearing.HeadSite.Five.Mixing
 open Q5Bounds.Q5.Lower
@@ -66,25 +65,6 @@ theorem Guard.active (z : Stage Γ g δ V) (lt : Pf Γ (.mem τ δ) 0)
     (Order.Compose.small (dep_fire ..))
   rw [Line.rename_and,renHas,renTriple]
   exact (done u.source).leftRight (done h)
-
-variable {u : Fin n}
-
-theorem First.openActive (z : First Γ f g X U V h u) (E : EqEnv Γ)
-    (lt : Pf Γ (.mem τ (f 15)) 0)
-    (hit : Pf Γ (fires g u τ t i x) 0) (sz : depth Q ≤ 430)
-    (use : ∀ {m} {Δ : List (HF.Formula m)} {j : Fin n → Fin m},
-      Force.extend j Γ Δ → ∀ p y,
-      Active Δ (j g) (j (f 8)) (j (f 2)) (j (f 13)) (j (f 10)) (j τ) (j t) (j i) (j x) p y →
-      Pf Δ (rename j Q) d) : Pf Γ Q (d+400+144) := by
-  refine openFiring hit sz ?_
-  intro m Δ j v w b hw row r
-  have a := z.map v
-  have sm : depth (rename j Q) ≤ 430 := by rw [depth_rename]; exact sz
-  refine firstRow (E.map v) a.spec a.vacant hw row sm ?_
-  intro m' Δ' j' v' p y a' k
-  rw [Line.rename_comp]
-  have l := Force.comp v v'
-  exact use l p y (k.active ((z.map l).chain.middle) (carry l lt) (carry v' r))
 
 end Q5Bounds.Frontend.SetProof.Prepared.Bearing.HeadSite.Five.Mixing
 end

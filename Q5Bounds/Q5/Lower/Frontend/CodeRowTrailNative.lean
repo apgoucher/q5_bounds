@@ -33,6 +33,7 @@ def edge (k v y : Fin n) := (Definable.edge 1 0 2).compile (Fin.cases v (two k y
 
 end Native
 
+set_option maxHeartbeats 4000000 in
 theorem nativeNext (E : Order.EqEnv Γ)
     (step : Pf Γ (MP.Witness.Reach.step t l M D) 96)
     (ni : Pf Γ (number i) 512) (mark : Pf Γ (DecoderArithmetic.Path.point i l M D) 512)
@@ -64,7 +65,7 @@ theorem nativeNext (E : Order.EqEnv Γ)
   have o := ((b.inlineProof (extra L (extra R (z.right sm)))).inlineProof
     (extra R (z.left sm))).inlineProof u
   exact pad (Deriv.exE (p:=P) (q:=Q) next o
-    (room ((MP.Witness.Reach.onwardSize i l M D).trans (by decide))) size) (by omega)
+    (Strong.room ((MP.Witness.Reach.onwardSize i l M D).trans (by decide))) size) (by omega)
 
 end Q5Bounds.Frontend.SetProof.Row.Rejection.Trail
 end

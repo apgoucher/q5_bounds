@@ -1,4 +1,5 @@
 import Q5Bounds.Q5.Lower.Frontend.CodeScreened
+import Q5Bounds.Q5.Lower.Two.Theory
 
 /-! # Depth of the numerical screening test in set theory
 
@@ -41,7 +42,7 @@ open private Q5Bounds.Q5.Lower.MatrixEval.RejectPath.TheoryCode.matchesCode
 open Q5Bounds.Q5.Lower.MatrixEval.RejectPath.TheoryCode (matchesCode anyCore coreList)
 
 private theorem cBudget : depth WholenessProof.choiceFormula ≤ 210 := by decide +kernel
-private theorem hBudget : depth Superhuge.unbounded ≤ 210 := by decide +kernel
+private theorem hBudget : depth Two.unbounded ≤ 210 := by decide +kernel
 variable {B : SortContext sig} {n : Nat}
 
 private abbrev S := ArithmeticPath.canonical
@@ -368,7 +369,7 @@ private theorem fixedCost : cost TheoryCode.fixed ≤ 2^230 := by
   have h₂ := matchesCost _ cBudget
   have h₃ := matchesCost _ hBudget
   have limit210 : limit 210 = 2^222 := by decide +kernel
-  rw [TheoryCode.fixed,cost,cost,WholenessProof.choice,superhugeSentence]
+  rw [TheoryCode.fixed,cost,cost,WholenessProof.choice,superTwoSentence]
   rw [limit210] at h₁ h₂ h₃
   omega
 
@@ -412,12 +413,16 @@ theorem total : cost MatrixEval.reject ≤ 2^240 := by
 
 end ScreenDepth
 
-theorem acceptable_depth : depth acceptable ≤ 2^250 := by
-  have h := ScreenDepth.total
-  have a := ScreenDepth.search_depth MatrixEval.reject
+private theorem acceptableDepthCore (p : MatrixEval.P)
+    (a : depth (searchF p) ≤ 1020 + 400 * 2^240) :
+    depth (andF (VonNeumannArithmetic.number 0) (.imp (searchF p) .bot)) ≤ 2^250 := by
   have b : depth (VonNeumannArithmetic.number (0 : Fin 1)) ≤ 1000 := by decide +kernel
-  rw [acceptable,depth_and, depth, depth]
+  rw [depth_and, depth, depth]
   omega
+
+theorem acceptable_depth : depth acceptable ≤ 2^250 :=
+  acceptableDepthCore _ ((ScreenDepth.search_depth _).trans
+    (Nat.add_le_add_left (Nat.mul_le_mul_left 400 ScreenDepth.total) 1020))
 
 end Q5Bounds.Frontend.CodeInduction.Line
 end

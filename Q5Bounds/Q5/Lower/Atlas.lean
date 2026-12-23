@@ -46,13 +46,9 @@ structure FanSeed (family : BinaryFamily) (m : Nat) where
   points : PointChain m 8
   j : Nat
   K : Nat
-  zero : points.point 0 = 0
-  one : points.point 1 = 1
   j_signature : signature m j = points.point 0
-  K_signature : signature m K = points.point 0
   j_image : ∀ i, i ≤ 2 → act family m j (points.point i) = points.point (i + 1)
   K_image : ∀ i, i ≤ 5 → act family m K (points.point i) = points.point (i + 2)
-  square : congruent m (points.point 4) K ((family m).comp j j)
 
 def theta (family : BinaryFamily) (m : Nat) : Nat → Nat
   | 0 => 0
@@ -82,9 +78,8 @@ def fanSeed (family : BinaryFamily) (m : Nat) (hm : PeriodAtLeast32 (family m)) 
     | n + 8 => omega
   let points : PointChain m 8 := PointChain.ofAdjacent (theta family m) hadj
     (Nat.lt_trans hd.eight_lt_upper hd.upper_below)
-  refine ⟨points, 1, 11, rfl, rfl, ?_, ?_, ?_, ?_, hd.square⟩
+  refine ⟨points, 1, 11, ?_, ?_, ?_⟩
   · exact signature_from_nine m 1 0 h9 (by decide) (by decide)
-  · exact signature_from_nine m 11 0 h9 (by decide) (by decide)
   · intro i hi
     match i with
     | 0 => exact act_from_low family m 1 0 2 1 h9 (LowProducts.v1_1 (family 9)) (by decide) (by decide)

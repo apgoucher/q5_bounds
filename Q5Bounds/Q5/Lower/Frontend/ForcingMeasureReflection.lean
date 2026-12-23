@@ -1,6 +1,6 @@
 import Q5Bounds.Q5.Lower.Frontend.ForcingMeasureRules
 
-/-! # One ambient huge pair yields the relativized superhuge sentence
+/-! # One ambient huge pair yields the relativized two-step sentence
 
 The first reflected source stays fixed while the second ordinal bound
 varies. All witnesses are bound in the ordinary deduction before forcing.
@@ -110,7 +110,7 @@ theorem ordinary : Pr (inputs (0 : Fin 3) 1 2) (conclusion 0) 376 :=
 
 open Q5Bounds.Choice.Relativize (rel)
 
-def inRank := rel Superhuge.unbounded (0 : Fin 1) Fin.succ
+def inRank := rel Two.unbounded (0 : Fin 1) Fin.succ
 
 theorem rankDepth : depth inRank ≤ 530 := by
   rw [inRank, ← conclusion_exact]

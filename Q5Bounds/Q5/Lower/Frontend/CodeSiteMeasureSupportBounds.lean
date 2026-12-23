@@ -30,19 +30,19 @@ open private Nested.pw from Q5Bounds.Q5.Lower.Frontend.CodeSiteMeasureSeedSubset
 open private Checked.Card.above from Q5Bounds.Q5.Lower.Frontend.CodeSiteMeasureMoves
 open private closedAt from Q5Bounds.Q5.Lower.Frontend.CodeSiteMeasureTestReflect
 
-private def args (g δ i a : Fin n) (t : Fin 6 → Fin n) (ρ : Fin 7 → Fin n) : Fin 17 → Fin n :=
+private def supportArgs (g δ i a : Fin n) (t : Fin 6 → Fin n) (ρ : Fin 7 → Fin n) : Fin 17 → Fin n :=
   Fin.cases g (Fin.cases δ (Fin.cases i (Fin.cases a
     (Fin.cases (t 0) (Fin.cases (t 1) (Fin.cases (t 2) (Fin.cases (t 3)
     (Fin.cases (t 4) (Fin.cases (t 5) ρ)))))))))
 
 private theorem transitive (c : Frame ps Γ α W M L H t ρ j) (g δ i a q : Fin n) :
-    Pf Γ (tr (targetSite α) q (args g δ i a t ρ) (transitiveFormula 4)) (52*T) := by
+    Pf Γ (tr (targetSite α) q (supportArgs g δ i a t ρ) (transitiveFormula 4)) (52*T) := by
   let P := HF.Formula.mem (α 8) (α 9)
   have e := Force.addContext Γ P
   have o := Order.Compose.ordOfReg c.head.high.data.low.reg
   have l := Order.Compose.ordinalDown (Order.extra P o)
     (t:=α 8) (get (d:=0) List.mem_cons_self)
-  have z := Checked.Card.transitiveAt (p:=q) (args g δ i a t ρ) 4
+  have z := Checked.Card.transitiveAt (p:=q) (supportArgs g δ i a t ρ) 4
     (comp c.head.origin e) (c.head.un.map e)
     (pad (Order.extra P c.head.right.live) (by decide))
     (pad (Order.extra P c.head.cl) (by decide)) (pad l (by decide))
@@ -66,7 +66,7 @@ theorem Given.map (h : Given Γ α ρ q δ g) (e : Force.extend f Γ Δ) :
 
 private theorem context (c : Frame ps Γ α W M L H t ρ j) (h : Given Γ α ρ q δ g)
     (ni : Pf Γ (named (targetSite α) i) 512) (na : Pf Γ (named (targetSite α) a) 512) :
-    Bundle.Ready Γ (targetSite α) q (args g δ i a t ρ) tests (52*T) := by
+    Bundle.Ready Γ (targetSite α) q (supportArgs g δ i a t ρ) tests (52*T) := by
   have A := Listing.basis c.head.origin
   have v := pad h.live (show 512 ≤ T by decide)
   have pw (b : Fin 5) : Pf Γ (tr (targetSite α) q (three (t b.succ) (t b.castSucc) g)
@@ -92,7 +92,7 @@ private theorem context (c : Frame ps Γ α W M L H t ρ j) (h : Given Γ α ρ 
   · exact transitive c g δ i a q
   · let f : Fin 7 → Fin 17 := fun i => i.succ.succ.succ.succ.succ.succ.succ.succ.succ.succ
     rw [show defines (13 : Fin 17) 14 15 16 = rename f (defines 3 4 5 6) from rfl,Force.trRename]
-    have idx : args g δ i a t ρ ∘ f = ρ := funext fun _ => rfl
+    have idx : supportArgs g δ i a t ρ ∘ f = ρ := funext fun _ => rfl
     rw [idx]
     exact pad (Force.down A.order (by decide +kernel) c.ready.live v h.pin c.measureLaw)
       (by decide +kernel)
@@ -140,7 +140,7 @@ theorem Given.value (h : Given Γ α ρ q δ g) (c : Frame ps Γ α W M L H t ρ
     (row : Pf Γ (tr (targetSite α) q (three g i a) (entry 0 1 2)) (10*T)) :
     Pf Γ (memAt (targetSite α) q a (t 5)) (55*T) := by
   have b := context c h ni na
-  have r : Bundle.Ready Γ (targetSite α) q (args g δ i a t ρ) (entry 0 2 3 :: tests) (52*T) := by
+  have r : Bundle.Ready Γ (targetSite α) q (supportArgs g δ i a t ρ) (entry 0 2 3 :: tests) (52*T) := by
     refine ⟨⟨fun P m => ?_⟩,b.live,b.names⟩
     rcases List.mem_cons.mp m with rfl|m
     · rw [show entry (0 : Fin 17) 2 3 = rename (three 0 2 3) (entry 0 1 2) from rfl,

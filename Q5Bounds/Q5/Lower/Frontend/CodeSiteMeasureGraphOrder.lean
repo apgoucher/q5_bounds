@@ -32,7 +32,6 @@ open private atomicAt from Q5Bounds.Q5.Lower.Frontend.CodeSiteRankTrans
 open private Union.botAt from Q5Bounds.Q5.Lower.Frontend.CodeSiteRankUnionIntro
 attribute [local irreducible] memAt eqAt
 variable {w : Site n} {i j l : Fin r} {G : HF.Formula (r+1)}
-
 open private supportedTwo from Q5Bounds.Q5.Lower.Frontend.CodeSiteMeasureGraphOrderBijection
 
 private theorem entrySize (i j k : Fin r) : depth (entry i j k) = 24 := rfl
@@ -43,12 +42,6 @@ theorem bijectiveSize (g a b : Fin r) : depth (Superhuge.bijective g a b) ≤ 80
   simp only [Superhuge.bijective,Superhuge.mapOn,functional,GraphKit.depth_and,
     GraphKit.depth_ex,entrySize,pairSize,depth]
   decide
-
-private theorem orderSize (i j : Fin r) : depth (Superhuge.orderType i j) ≤ 1000 := by
-  have b := bijectiveSize 0 j.succ i.succ
-  simp only [Superhuge.orderType,Superhuge.both,GraphKit.depth_and,GraphKit.depth_ex,
-    entrySize,depth]
-  omega
 
 private theorem orderLaw (g : Fin r) :
     Up (.all (.all (.all (.all (.imp (entry g.succ.succ.succ.succ 3 1)
@@ -93,16 +86,38 @@ private theorem orderLaw (g : Fin r) :
         (of_decide_eq_true rfl))
       (of_decide_eq_true rfl) s pt ns yes) (by decide)
 
-/-- A forced isomorphism of the membership orders still witnesses the
-same order type in the target. Its four universally quantified arguments
-are covered by the two graph entries. -/
-theorem upOrderType (i j : Fin r) : Up (Superhuge.orderType i j) (150*T) := by
+theorem pointedPairSize (r : Nat) (j : Fin r) :
+    depth (andF (Two.increasing (0 : Fin (r+2))) (entry 0 j.succ.succ 1)) ≤ 100 := by
+  simp only [Two.increasing,Superhuge.both,GraphKit.depth_and,entrySize,depth]
+  decide
+
+set_option maxHeartbeats 320000 in
+/-- A source witness for the distinguished ordinal and the isomorphism
+also witnesses the pointed order type in the target. -/
+theorem upPointed (i j : Fin r) : Up (Two.orderType i j) (150*T) := by
+  let P := andF (Two.increasing (0 : Fin (r+2))) (entry 0 j.succ.succ 1)
+  let Q := andF (Superhuge.bijective 0 1 i.succ.succ) P
+  have h₁ : depth P ≤ 100 := pointedPairSize r j
+  have h₂ : depth Q ≤ 200 := by
+    have b := bijectiveSize (0 : Fin (r+2)) 1 i.succ.succ
+    unfold Q
+    rw [GraphKit.depth_and]
+    omega
+  have h₃ : depth (ex Q) ≤ 300 := by rw [GraphKit.depth_ex];omega
+  have h₄ : depth (andF (.mem 0 i.succ) (ex Q)) ≤ 400 := by rw [GraphKit.depth_and,depth];omega
+  have h₅ : depth (Two.orderType i j) ≤ 1000 := by
+    change depth (ex (andF (.mem 0 i.succ) (ex Q))) ≤ 1000
+    rw [GraphKit.depth_ex];omega
   intro n Γ α D S p c σ s pt ns yes
-  have sz := orderSize i j
-  unfold Superhuge.orderType at sz yes ⊢
-  exact pad (upEx (upAnd (upBijective 0 j.succ i.succ) (orderLaw 0)
-    (by rw [GraphKit.depth_ex] at sz; exact (Nat.le_add_right _ _).trans sz))
-    sz s pt ns yes) (by decide)
+  unfold Two.orderType Two.increasing at h₅ yes ⊢
+  exact pad (upEx
+    (upAnd (upMem 0 i.succ)
+      (upEx (upAnd (upBijective 0 1 i.succ.succ)
+        (upAnd (orderLaw (0 : Fin (r+2))) (upEntry 0 j.succ.succ 1)
+          (h₁.trans (by decide))) (h₂.trans (by decide)))
+        (h₃.trans (by decide)))
+      (h₄.trans (by decide)))
+    h₅ s pt ns yes) (by decide)
 
 end Cross
 
